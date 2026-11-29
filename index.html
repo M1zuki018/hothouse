@@ -4973,7 +4973,7 @@ class StoryPlayer{
 
 /* ============ 4.5 セーブ／ロード ============
    ・セーブするのは「いま出ている台詞の群の直前」の状態。ロードすると、その群（台詞と同時の演出ごと）を流し直す
-   ・隠し変数・パラメータ・ログ・画面（背景・立ち絵・スチル・流星群など）を持つ。棚の記録（Items）は周回の記録なので持たない
+   ・隠し変数・パラメータ・ログ・画面（背景・立ち絵・スチル・流星群など）・fx で上書きした演出を持つ。棚の記録（Items）は周回の記録なので持たない
    ・原稿を書き換えて order_id がずれても、保存した台詞の本文で近い行を探し直す
    ・localStorage の hothouse.saves に { v, slots:{ auto, 1..8 } } で書く */
 const SAVE_SLOTS = 8, LOG_KEEP = 300;
@@ -4990,7 +4990,8 @@ const Saves = (()=>{
       v: clone(S.v), p: clone(S.p), logLen: S.log.length, phase: S.phase || '', phaseRaw: S.phaseRaw || '',
       R: { scene:R.scene, bg:R.bg, cg:R.cg, cgA:R.cgA, shower:R.shower, sparkle:R.sparkle,
            chars: R.chars.map(c=>({id:c.id, a:c.a, s:c.s, g:c.g, c:[...c.c], sp:c.sp, fx:c.fx || 'Default'})) },
-      fader: parseFloat($('fader').style.opacity) || 0 };
+      fader: parseFloat($('fader').style.opacity) || 0,
+      fx: Stage?.saveState ? Stage.saveState() : null };   // fx で上書きした演出（js/stage.js）
   }
   // 書く。容量が足りなければ絵を外してもう一度
   function put(k, d){
@@ -5263,6 +5264,7 @@ function loadGame(d){
   const r = d.R || {};
   Object.assign(R, { scene: r.scene ?? (SCENES[r.bg] ?? 0), bg: r.bg || '', cg: r.cg || '', cgA: r.cgA || 0, shower: r.shower || 0, sparkle: r.sparkle || 0, meteor: 0 });
   (r.chars || []).forEach((c,i)=>{ if (R.chars[i]) Object.assign(R.chars[i], c); });
+  if (d.fx) Stage?.loadState?.(d.fx);   // R.bg と S.phase を戻したあとに。場面の既定値ではなく、セーブした時点の fx に戻す
   $('fader').style.opacity = 1;
   $('title').classList.add('hidden'); $('game').classList.remove('hidden');
   const p = player = new StoryPlayer(SCENE); p.i = idx;
