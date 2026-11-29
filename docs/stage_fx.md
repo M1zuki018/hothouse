@@ -42,7 +42,8 @@
 | school_gate / schoolyard / park | 鉄の門と丘の上の展望台 ／ 校舎と葉の落ちたプラタナス ／ ブランコとすべり台 |
 | back_alley | 夜の路地裏。濡れた石畳に看板の色 |
 | institute_night | 生前の研究所。研究室にそっくりで星だけがない。奥の硝子の箱（`fx glassbox`） |
-| observatory_dusk / observatory_night / slope_night | 画像の背景を場面の色調で |
+| observatory_dusk / slope_morning | 画像あり（夏の夕暮れの展望台 ／ 3月の朝の坂道） |
+| observatory_night / slope_night | 夜の画像を場面の色調で |
 
 ## fx コマンド
 

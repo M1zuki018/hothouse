@@ -1783,7 +1783,7 @@
 @fadeout .8
 +@clear .8
 @phase 第3章|坂道
-@bg slope
+@bg slope_morning
 @in ルネ Center .1
 +@in リヴ Left .1
 +@fadein 1
