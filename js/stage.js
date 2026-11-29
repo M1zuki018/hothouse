@@ -180,7 +180,7 @@ Stage.applyCues = function(orders){
         if ((o.order_type==='Talk' || o.order_type==='Descriptive') && o.dialog_text.startsWith(head)){ at = i; break; } }
     }
     if (at < 0){ this.missing.push(`行なし：${scene}「${head}」`); continue; }
-    const text = cmd.split(';').map(s=>s.trim()).filter(Boolean).map(s=>'fx '+s).join('; ');
+    const text = cmd.split(';').map(s=>s.trim()).filter(Boolean).map(s=>/^bgm\s/.test(s) ? s : 'fx '+s).join('; ');   // bgm は js/bgm.js へ
     inserts.push({ after: at, text, n: n++ });
   }
   // 後ろから差し込むと前の位置がずれない。同じ行に複数あれば書いた順に並ぶ
