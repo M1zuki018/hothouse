@@ -432,7 +432,11 @@ function fromScript(src, id){
       const [c, ...a] = L.slice(1).split(/\s+/), n = Number(a.at(-1));
       if (c==='bg'){ curBg = a[0]; add(join,'ChangeBackground',0,'','',a[0]); }
       else if ((c==='in' || c==='out') && !NAME2ID[a[0]]) console.warn('@'+c+' の名前が NAME2ID にありません（立ち絵を出せません）', a[0]);
-      else if (c==='in'){ on.add(NAME2ID[a[0]]); add(join,'CharacterEntry',NAME2ID[a[0]],'','','',a[1]||'Center',+(a[2]||.5),a[3]||'Default'); }
+      else if (c==='in'){ on.add(NAME2ID[a[0]]); add(join,'CharacterEntry',NAME2ID[a[0]],'','',a[4]||'',a[1]||'Center',+(a[2]||.5),a[3]||'Default'); }
+      // @face 名前 表情 [ポーズ] [秒]：出ている立ち絵の表情・ポーズを変える。表情を - にすると表情はそのまま
+      else if (c==='face' && !NAME2ID[a[0]]) console.warn('@face の名前が NAME2ID にありません', a[0]);
+      else if (c==='face'){ const sec = a.slice(2).find(x=>/^[\d.]+$/.test(x)), pose = a.slice(2).find(x=>!/^[\d.]+$/.test(x)) || '';
+        add(join,'ChangeFace',NAME2ID[a[0]],'','',pose,'Center',+(sec||0),a[1]||'-'); }
       else if (c==='out'){ on.delete(NAME2ID[a[0]]); add(join,'CharacterExit',NAME2ID[a[0]],'','','','Center',+(a[1]||.5)); }
       else if (c==='clear') clear(join, +(a[0]||.8));
       else if (c==='fadein')  add(join,'FadeIn',0,'','','','Center',n||1.4);
@@ -4917,9 +4921,9 @@ const SCENE = { resource_id: 'hh_0000000000001', orders: [
 }
 const Stage = window.HHStage && window.HHStageShaders ? window.HHStage : null;  // 演出エンジン（js/stage.js）
 Stage?.applyCues(SCENE.orders);   // 演出トラック（js/stage-cues.js）を原稿の行に差し込む
-const CHARS = { 1:{n:'カリル',c:[.86,.68,.33],s:1.12,cm:178,img:'assets/chr_01_khalil.png'}, 2:{n:'フィルウ',c:[.36,.56,.96],s:1.04,cm:177,img:'assets/chr_02_filou.png'},
-  3:{n:'テオ',c:[.96,.87,.6],s:.86,cm:152,img:'assets/chr_03_theo.png',fx:{Live:'assets/chr_03_theo_live.png'}}, 5:{n:'リヴ',c:[.84,.8,.76],s:.98,cm:166,img:'assets/chr_05_liv.png'},
-  6:{n:'レイフ',c:[.7,.76,.84],s:1,cm:177,img:'assets/chr_06_leif.png'}, 7:{n:'ルネ',c:[.97,.6,.7],s:.86,cm:150,img:'assets/chr_07_rene.png'} };
+const CHARS = { 1:{n:'カリル',c:[.86,.68,.33],s:1.12,cm:178,img:'assets/chr_01_khalil.png',fx:{Stargaze:'assets/chr_01_khalil_Stargaze.png'},layers:{faces:['Cold','Sad','Shock','Smile'], poses:{P2:[0,0],P3:[0,-1]}}}, 2:{n:'フィルウ',c:[.36,.56,.96],s:1.04,cm:177,img:'assets/chr_02_filou.png',layers:{faces:['Angry','Blank','Broken','Polite','Smirk'], poses:{P2:[0,7],P3:[-14,-4]}}},
+  3:{n:'テオ',c:[.96,.87,.6],s:.86,cm:152,img:'assets/chr_03_theo.png',fx:{Live:'assets/chr_03_theo_live.png'},layers:{faces:['Cry','Resolve','Smile'], poses:{P2:[0,-4],P3:[0,0]}}}, 5:{n:'リヴ',c:[.84,.8,.76],s:.98,cm:166,img:'assets/chr_05_liv.png',layers:{faces:['Sad','Sly','Smile','Worried'], poses:{P2:[-12,-8,false],P3:[-7,-5],P4:[0,1]}}},
+  6:{n:'レイフ',c:[.7,.76,.84],s:1,cm:177,img:'assets/chr_06_leif.png',layers:{faces:['Gentle','Lonely','Serious','Sing','Tease'], poses:{P2:[-2,2,false]}}}, 7:{n:'ルネ',c:[.97,.6,.7],s:.86,cm:150,img:'assets/chr_07_rene.png',layers:{faces:['Blush','Cry','HoldingTears','Pout','Pray','Smile'], poses:{P2:[0,0],P3:[0,0],P4:[3,3,false]}}} };
 /* ---- NPC の立ち絵
    ・固有の立ち絵：ルネのママ・島の医者。素材は chr_{ID}_{名前}.png
    ・NPC の絵は等倍で、画像の下端を画面の下端にそろえる（bustHeight:'native'）。背の差は絵の中の大きさのまま
@@ -4960,7 +4964,7 @@ const SPRITE_PX_PER_CM = 10.8, SPRITE_FEET_Y = 1080 + 880;
 // 縮尺は、いちばん背の高いカリルの絵の下端が画面の下端に届く値。これより背の低い人は下にはみ出る
 const SPRITE_ART_SCALE = .70;
 // scale：その絵だけ縮める（子どもは .75。頭が大人より一回り小さく、頭のてっぺんが大人より頭ひとつ分下に来る）
-const SPRITE_ART = { 'assets/chr_01_khalil.png':{top:25}, 'assets/chr_02_filou.png':{top:22}, 'assets/chr_03_theo.png':{top:55, scale:.75},
+const SPRITE_ART = { 'assets/chr_01_khalil.png':{top:25}, 'assets/chr_01_khalil_Stargaze.png':{top:25}, 'assets/chr_02_filou.png':{top:22}, 'assets/chr_03_theo.png':{top:55, scale:.75},
   'assets/chr_05_liv.png':{top:50}, 'assets/chr_06_leif.png':{top:40}, 'assets/chr_07_rene.png':{top:45, scale:.75},
   // NPC。等身が高い絵（頭が小さい）なので、頭ではなく肩幅がメインとそろう倍率にする
   'assets/chr_10_rene_mother.png':{top:14, scale:1.34}, 'assets/chr_11_island_doctor.png':{top:16, scale:1.34},
@@ -5227,8 +5231,15 @@ OrderHandler('Talk', o=>{
 OrderHandler('Descriptive', o=>{ R.chars.forEach(c=>c.sp=1); return view.setDialog('', '', fill(o.dialog_text), o.position); });
 OrderHandler('CharacterEntry', o=>{
   const ch = CHARS[o.speaker_id]; const c = R.chars[POS[o.position] ?? 1];
-  Object.assign(c, {id:o.speaker_id, s:ch.s, c:ch.c, g: R.scene===0 && R.bg!=='slope' && R.bg!=='observatory' ? 1 : 0, sp:1, fx:o.facial_expression||'Default'});
+  Object.assign(c, {id:o.speaker_id, s:ch.s, c:ch.c, g: R.scene===0 && R.bg!=='slope' && R.bg!=='observatory' ? 1 : 0, sp:1, fx:o.facial_expression||'Default', pose:o.file_path||''});
   return tween(o.duration, k=>c.a=k);
+});
+// 表情・ポーズの切り替え（@face）。出ていなければ何もしない。秒を書くと、その間だけ少し薄くして切り替える
+OrderHandler('ChangeFace', o=>{
+  const k = slotOf(o.speaker_id); if (k < 0) return;
+  const c = R.chars[k], set = ()=>{ if (o.facial_expression && o.facial_expression !== '-') c.fx = o.facial_expression; if (o.file_path) c.pose = o.file_path; };
+  if (!(o.duration > 0)) return set();
+  const a0 = c.a; return tween(o.duration/2, t=>c.a = a0*(1-.35*t)).then(()=>{ set(); return tween(o.duration/2, t=>c.a = a0*(.65+.35*t)); });
 });
 OrderHandler('CharacterExit', o=>{ const k=slotOf(o.speaker_id); if(k<0) return; const c=R.chars[k]; return tween(o.duration, t=>c.a=1-t).then(()=>c.id=0); });
 OrderHandler('ChangeBackground', o=>{ R.scene = SCENES[o.file_path] ?? 0; R.bg = o.file_path; });
@@ -5378,7 +5389,7 @@ const Saves = (()=>{
       line: { n: text.order_type==='Talk' ? (text.override_display_name || (ch ? ch.n : '{player}')) : '', t: text.dialog_text },
       v: clone(S.v), p: clone(S.p), logLen: S.log.length, phase: S.phase || '', phaseRaw: S.phaseRaw || '',
       R: { scene:R.scene, bg:R.bg, cg:R.cg, cgA:R.cgA, shower:R.shower, sparkle:R.sparkle,
-           chars: R.chars.map(c=>({id:c.id, a:c.a, s:c.s, g:c.g, c:[...c.c], sp:c.sp, fx:c.fx || 'Default'})) },
+           chars: R.chars.map(c=>({id:c.id, a:c.a, s:c.s, g:c.g, c:[...c.c], sp:c.sp, fx:c.fx || 'Default', pose:c.pose || ''})) },
       fader: parseFloat($('fader').style.opacity) || 0,
       fx: Stage?.saveState ? Stage.saveState() : null };   // fx で上書きした演出（js/stage.js）
   }
@@ -6404,6 +6415,48 @@ function tex(url, repeat){
   img.onerror = ()=>console.warn('画像を読み込めません', url);
   img.src = url; TEX[url] = t; return t;
 }
+/* ---- 重ねる立ち絵（胴体の上に表情）
+   ・CHARS の layers：{ faces:['Cold',…], poses:{ P2:[dx,dy], … } }。ファイルは img から決める
+       胴体：ポーズの指定があれば chr_xx_name_pose_{ポーズ}.png、なければ img（元の絵＝Default のポーズ）
+       表情：chr_xx_name_face_{表情}.png（顔のまわりだけの絵。リストにない表情は胴体の顔のまま）
+   ・表情は元の絵の頭の位置に合わせてある。ポーズの絵は頭が少しずれるので、[dx,dy] だけ動かして重ねる
+     [dx,dy,false] と書いたポーズ（手が顔にかかるもの）は、表情を重ねない
+   ・どちらも tools/sprite_layers.py で、ChatGPT などで作った差分の1枚絵から作る（layers の行も表示する）
+   ・重ねた絵は1枚のテクスチャにしてキャッシュする（最大 COMP_MAX 枚。古いものから消す） */
+const IMG = {}, COMP = new Map(), COMP_MAX = 12, slotTex = [];
+function loadImg(url){
+  if (IMG[url]) return IMG[url];
+  const r = IMG[url] = { img: new Image(), ok:false, failed:false };
+  r.img.onload = ()=>{ r.ok = true; }; r.img.onerror = ()=>{ r.failed = true; console.warn('立ち絵のレイヤーを読み込めません', url); };
+  r.img.src = url; return r;
+}
+function layerUrls(ch, fx, pose){
+  const L = ch.layers, base = ch.img.replace(/\.png$/, ''), poses = L.poses || {}, faces = L.faces || [];
+  const p = poses[pose] ? pose : '', off = p ? poses[p] : [0, 0];
+  const noFace = off[2] === false;   // 手が顔にかかるポーズは、表情を重ねずにポーズの絵の顔のまま出す
+  return { body: p ? base + '_pose_' + p + '.png' : ch.img, face: !noFace && faces.includes(fx) ? base + '_face_' + fx + '.png' : '', off };
+}
+function layered(ch, fx, pose){
+  const u = layerUrls(ch, fx, pose), key = u.body + '|' + u.face;
+  let m = COMP.get(key);
+  if (m){ COMP.delete(key); COMP.set(key, m); return m; }   // 使ったものを後ろへ（古い順に消すため）
+  if (!u.face && u.body === ch.img) return tex(ch.img);      // 重ねるものがなければ元の1枚絵のまま
+  const body = loadImg(u.body), face = u.face ? loadImg(u.face) : null;
+  if ((!body.ok && !body.failed) || (face && !face.ok && !face.failed)) return { ready:false };
+  if (!body.ok) return tex(ch.img);   // 胴体が読めなければ元の1枚絵
+  const cvs = document.createElement('canvas'), W = 1024, H = 1536;   // 立ち絵はすべてこの大きさに合わせる
+  cvs.width = W; cvs.height = H;
+  const g = cvs.getContext('2d'); g.drawImage(body.img, 0, 0, W, H);
+  if (face?.ok) g.drawImage(face.img, u.off[0], u.off[1], W, H);
+  m = { gl: gl.createTexture(), ready:true, w:cvs.width, h:cvs.height, url: ch.img };   // url は配置（SPRITE_ART）を引くため元の絵のもの
+  gl.bindTexture(gl.TEXTURE_2D, m.gl);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cvs);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  COMP.set(key, m);
+  while (COMP.size > COMP_MAX){ const [k0, old] = COMP.entries().next().value; if (slotTex.includes(old)) break; gl.deleteTexture(old.gl); COMP.delete(k0); }
+  return m;
+}
 function bindTex(unit, t){ gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D, t && t.ready ? t.gl : null); return !!(t && t.ready); }
 const tOn = new Float32Array(3), tR = new Float32Array(12);
 const gBuf = new Float32Array(56), gR = new Float32Array(14), gA = new Float32Array(14), gS = new Float32Array(56);
@@ -6465,7 +6518,14 @@ function frame(t){
   R.chars.forEach((c,i)=>{
     const ch = CHARS[c.id];
     let t = null;
-    if (ch && c.a>0){ const v = ch.fx && ch.fx[c.fx] ? tex(ch.fx[c.fx]) : null; t = v && v.ready ? v : tex(ch.img); }
+    if (ch && c.a>0){
+      const v = ch.fx && ch.fx[c.fx] ? tex(ch.fx[c.fx]) : null;   // 表情ごとに別の1枚絵（テオの Live など）
+      if (v && v.ready) t = v;
+      else if (ch.layers){   // 胴体・表情・腕を重ねる立ち絵。重ね終わるまでは、前に出していた絵のまま
+        const m = layered(ch, c.fx, c.pose);
+        t = m.ready ? (slotTex[i] = m) : (slotTex[i]?.ready && slotTex[i].url === ch.img ? slotTex[i] : tex(ch.img));
+      } else t = tex(ch.img);
+    }
     const ok = bindTex(2+i, t);
     tOn[i] = ok ? 1 : 0;
     const art = ok && SPRITE_ART[t.url];
