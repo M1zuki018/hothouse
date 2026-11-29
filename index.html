@@ -4917,9 +4917,9 @@ const SCENE = { resource_id: 'hh_0000000000001', orders: [
 }
 const Stage = window.HHStage && window.HHStageShaders ? window.HHStage : null;  // 演出エンジン（js/stage.js）
 Stage?.applyCues(SCENE.orders);   // 演出トラック（js/stage-cues.js）を原稿の行に差し込む
-const CHARS = { 1:{n:'カリル',c:[.86,.68,.33],s:1.12,cm:178,img:'assets/chr_01_khalil.png'}, 2:{n:'フィルウ',c:[.36,.56,.96],s:1.04,cm:176,img:'assets/chr_02_filou.png'},
-  3:{n:'テオ',c:[.96,.87,.6],s:.86,cm:140,img:'assets/chr_03_theo.png',fx:{Live:'assets/chr_03_theo_live.png'}}, 5:{n:'リヴ',c:[.84,.8,.76],s:.98,cm:162,img:'assets/chr_05_liv.png'},
-  6:{n:'レイフ',c:[.7,.76,.84],s:1,cm:168,img:'assets/chr_06_leif.png'}, 7:{n:'ルネ',c:[.97,.6,.7],s:.86,cm:137,img:'assets/chr_07_rene.png'} };
+const CHARS = { 1:{n:'カリル',c:[.86,.68,.33],s:1.12,cm:178,img:'assets/chr_01_khalil.png'}, 2:{n:'フィルウ',c:[.36,.56,.96],s:1.04,cm:177,img:'assets/chr_02_filou.png'},
+  3:{n:'テオ',c:[.96,.87,.6],s:.86,cm:152,img:'assets/chr_03_theo.png',fx:{Live:'assets/chr_03_theo_live.png'}}, 5:{n:'リヴ',c:[.84,.8,.76],s:.98,cm:166,img:'assets/chr_05_liv.png'},
+  6:{n:'レイフ',c:[.7,.76,.84],s:1,cm:177,img:'assets/chr_06_leif.png'}, 7:{n:'ルネ',c:[.97,.6,.7],s:.86,cm:150,img:'assets/chr_07_rene.png'} };
 /* ---- NPC の立ち絵
    ・固有の立ち絵：ルネのママ・島の医者。素材は chr_{ID}_{名前}.png
    ・それ以外は共通シルエット（NPC_SIL の4種）。sil に種類を書くと img がそのシルエットになる
@@ -4957,8 +4957,9 @@ const SPRITE_PX_PER_CM = 10.8, SPRITE_FEET_Y = 1080 + 880;
 // 頭のてっぺんを全身の立ち絵と同じ高さ（足もと − 身長）に置き、全員を同じ縮尺で描くので、背の差と頭の大きさがそろう
 // 縮尺は、いちばん背の高いカリルの絵の下端が画面の下端に届く値。これより背の低い人は下にはみ出る
 const SPRITE_ART_SCALE = .70;
-const SPRITE_ART = { 'assets/chr_01_khalil.png':{top:25}, 'assets/chr_02_filou.png':{top:22}, 'assets/chr_03_theo.png':{top:55},
-  'assets/chr_05_liv.png':{top:50}, 'assets/chr_06_leif.png':{top:40}, 'assets/chr_07_rene.png':{top:45} };
+// scale：その絵だけ縮める（子どもは .75。頭が大人より一回り小さく、頭のてっぺんが大人より頭ひとつ分下に来る）
+const SPRITE_ART = { 'assets/chr_01_khalil.png':{top:25}, 'assets/chr_02_filou.png':{top:22}, 'assets/chr_03_theo.png':{top:55, scale:.75},
+  'assets/chr_05_liv.png':{top:50}, 'assets/chr_06_leif.png':{top:40}, 'assets/chr_07_rene.png':{top:45, scale:.75} };
 
 /* ============ 2. 状態とビュー ============ */
 const $ = id => document.getElementById(id);
