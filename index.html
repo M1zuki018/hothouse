@@ -149,7 +149,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #flash{position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0}
 /* セーブ／ロード */
 #saveGrid{display:grid;grid-template-columns:repeat(4,400px);gap:18px 22px}
-.sslot{position:relative;display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:start;height:148px;padding:12px 14px;border-radius:22px;text-align:left;
+.sslot{position:relative;display:grid;grid-template-columns:192px minmax(0,1fr);gap:18px;align-items:start;height:160px;padding:12px 14px;border-radius:22px;text-align:left;
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);transition:border-color .25s,background .25s}
 .sslot .pick{position:absolute;inset:0;border-radius:22px}
 .sslot:not(.off):hover,.sslot:has(.pick:focus-visible){border-color:rgba(217,174,85,.75);background:rgba(217,174,85,.08)}
@@ -159,9 +159,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 @keyframes slotIn{from{background:rgba(217,174,85,.35)}}
 .sslot .th{width:192px;height:108px;margin-top:6px;border-radius:12px;background:#0b0b10 center/cover no-repeat;border:1px solid rgba(255,255,255,.08)}
 .sslot .no{display:block;font:600 22px/1 "Cormorant Garamond",serif;letter-spacing:.18em;color:var(--gold)}
-.sslot .at{display:block;margin-top:8px;font:500 18px/1 "Cormorant Garamond",serif;letter-spacing:.06em;color:var(--mute)}
-.sslot .ph{display:block;margin-top:10px;font-size:17px;color:var(--silver);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sslot .ln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:17px;line-height:1.5;color:var(--ink)}
+.sslot .at{display:block;margin-top:6px;font:500 18px/1 "Cormorant Garamond",serif;letter-spacing:.06em;color:var(--mute)}
+.sslot .ph{display:block;margin-top:8px;font-size:17px;color:var(--silver);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sslot .ln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-size:17px;line-height:1.45;color:var(--ink)}
 .sslot .empty{display:block;margin-top:32px;font-size:20px;color:var(--mute);letter-spacing:.2em}
 .sslot .del{z-index:1;position:absolute;right:10px;top:8px;padding:4px 10px;font-size:15px;color:var(--mute);border-radius:10px}
 .sslot .del:hover{color:var(--ink);background:rgba(255,255,255,.08)}
