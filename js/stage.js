@@ -47,8 +47,9 @@ const LOOKS = {
   park:           { bloom:.55, temp:.35, sat:.9, leaves:.25, rimC:[1,.8,.55], rimD:[.8,-.6], rimA:.55, amb:[1,.95,.88] },
   back_alley:     { bloom:.95, bloomTh:.55, grain:.36, ca:.22, temp:-.2, contrast:1.06, rimC:[1,.35,.7], rimD:[.9,-.2], rimA:.7, amb:[.66,.68,.82] },
   institute_night:{ bloom:.65, grain:.26, sat:.8, temp:-.1, rimC:[1,.72,.4], rimD:[-.9,-.3], rimA:.45, amb:[.78,.76,.8], bgx:.35 },
-  observatory_dusk: { bloom:.8, temp:.7, sat:.95, contrast:1.03, rimC:[1,.7,.4], rimA:.6, amb:[1,.92,.85], bgx:0 },
+  observatory_dusk: { bloom:.8, temp:.15, sat:.95, contrast:1.02, rimC:[1,.7,.4], rimA:.6, amb:[1,.92,.85], bgx:0 },
   observatory_night:{ bloom:.9, temp:-.25, grain:.2, rimC:[.75,.8,1], rimA:.5, amb:[.9,.92,1], bgx:0 },
+  slope_morning:  { bloom:.45, temp:-.05, sat:.9, grain:.16, rimC:[1,.97,.92], rimD:[-.8,-.5], rimA:.35, amb:[.98,.99,1], bgx:0 },
   slope_night:    { bloom:.7, temp:-.35, grain:.22, rimC:[.6,.7,1], rimA:.4, amb:[.9,.92,1], bgx:0 },
 };
 // fx の別名：小道具のパラメータは場面ごとに uP.x（bgx）へ

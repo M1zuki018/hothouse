@@ -2117,7 +2117,7 @@ const PROLOGUE = `
 @fadeout .8
 +@clear .8
 @phase 第3章|坂道
-@bg slope
+@bg slope_morning
 @in ルネ Center .1
 +@in リヴ Left .1
 +@fadein 1
@@ -4662,10 +4662,10 @@ const CHARS = { 1:{n:'カリル',c:[.86,.68,.33],s:1.12,cm:178,img:'assets/chr_0
 // 画像のない背景は、画像ができるまで手続き背景で代用する（0:研究室 1:夜空 2:教会）
 const SCENES = { lab:0, observatory:1, church:2, slope:1, room:1, classroom:2, base:1, corridor:0, corridor_night:0,
   fire_outside:1, dream:1, island:1, black:0, corridor_school:2, school_gate:1, observatory_dusk:1, counseling_room:2,
-  room_dusk:1, jonas_room:0, kitchen:2, schoolyard:1, park:1, observatory_night:1, slope_night:1, back_alley:1,
+  room_dusk:1, jonas_room:0, kitchen:2, schoolyard:1, park:1, observatory_night:1, slope_night:1, slope_morning:1, back_alley:1,
   institute_night:0, home_night:2, island_night:1 };
-const BG_IMG = { observatory:'assets/bg_observatory.jpg', observatory_dusk:'assets/bg_observatory.jpg', observatory_night:'assets/bg_observatory.jpg',
-  slope:'assets/bg_slope.jpg', slope_night:'assets/bg_slope.jpg' };
+const BG_IMG = { observatory:'assets/bg_observatory.jpg', observatory_dusk:'assets/bg_observatory_dusk.jpg', observatory_night:'assets/bg_observatory.jpg',
+  slope:'assets/bg_slope.jpg', slope_night:'assets/bg_slope.jpg', slope_morning:'assets/bg_slope_morning.jpg' };
 const CG_IMG = { cg_01:'assets/cg_01.jpg', cg_02:'assets/cg_02.jpg', cg_03:'assets/cg_03.jpg', cg_04:'assets/cg_04.jpg' };
 const FX_IMG = { meteor:'assets/fx_meteor.png', shower:'assets/fx_shower.png', sparkle:'assets/fx_sparkle.png' };
 const POS = { Left:0, Center:1, Right:2, Near:1 };
