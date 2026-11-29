@@ -4921,7 +4921,8 @@ const CHARS = { 1:{n:'カリル',c:[.86,.68,.33],s:1.12,cm:178,img:'assets/chr_0
   3:{n:'テオ',c:[.96,.87,.6],s:.86,cm:152,img:'assets/chr_03_theo.png',fx:{Live:'assets/chr_03_theo_live.png'}}, 5:{n:'リヴ',c:[.84,.8,.76],s:.98,cm:166,img:'assets/chr_05_liv.png'},
   6:{n:'レイフ',c:[.7,.76,.84],s:1,cm:177,img:'assets/chr_06_leif.png'}, 7:{n:'ルネ',c:[.97,.6,.7],s:.86,cm:150,img:'assets/chr_07_rene.png'} };
 /* ---- NPC の立ち絵
-   ・固有の立ち絵：ルネのママ・島の医者・ジョナスのママ。素材は chr_{ID}_{名前}.png
+   ・固有の立ち絵：ルネのママ・島の医者。素材は chr_{ID}_{名前}.png
+   ・NPC の絵は等倍で、画像の下端を画面の下端にそろえる（bustHeight:'native'）。背の差は絵の中の大きさのまま
    ・それ以外は顔を描かない共通の立ち絵（NPC_SIL）。sil に種類を書くと img がその絵になる。img を書けば固有の絵
    ・素材がまだない（読めない）ときは、c の色の仮立ち絵で出る
    ・n は名前欄に出す名前。原稿の話者名と同じにしておく（先生：→「先生」） */
@@ -4933,12 +4934,12 @@ const NPCS = {
   11:{n:'島の医者', c:[.62,.7,.66], s:1.06, cm:178, img:'assets/chr_11_island_doctor.png'},
   12:{n:'カウンセラーの先生', sil:'woman_coat', s:1, cm:165},
   13:{n:'先生', sil:'woman', s:1, cm:163},
-  14:{n:'ママ', c:[.86,.78,.6], s:1, cm:163, img:'assets/chr_14_jonas_mother.png'},
+  14:{n:'ママ', sil:'woman', s:1, cm:163},
   15:{n:'パパ', sil:'man', s:1.06, cm:176},
   16:{n:'クラスメイトA', sil:'girl', s:.84, cm:150},
   17:{n:'クラスメイトB', sil:'girl', s:.84, cm:150},
   18:{n:'クラスメイトC', sil:'boy', s:.86, cm:152} };
-for (const [id, ch] of Object.entries(NPCS)) CHARS[id] = { npc:true, c:SIL_C, ...ch, img: ch.img || NPC_SIL[ch.sil] };
+for (const [id, ch] of Object.entries(NPCS)) CHARS[id] = { npc:true, c:SIL_C, bustHeight:'native', ...ch, img: ch.img || NPC_SIL[ch.sil] };
 // 背景キー → 手続き背景の番号（画像が読めないときの代替）と画像
 // 画像のない背景は、画像ができるまで手続き背景で代用する（0:研究室 1:夜空 2:教会）
 const SCENES = { lab:0, observatory:1, church:2, slope:1, room:1, classroom:2, base:1, corridor:0, corridor_night:0,
@@ -4960,11 +4961,8 @@ const SPRITE_PX_PER_CM = 10.8, SPRITE_FEET_Y = 1080 + 880;
 const SPRITE_ART_SCALE = .70;
 // scale：その絵だけ縮める（子どもは .75。頭が大人より一回り小さく、頭のてっぺんが大人より頭ひとつ分下に来る）
 const SPRITE_ART = { 'assets/chr_01_khalil.png':{top:25}, 'assets/chr_02_filou.png':{top:22}, 'assets/chr_03_theo.png':{top:55, scale:.75},
-  'assets/chr_05_liv.png':{top:50}, 'assets/chr_06_leif.png':{top:40}, 'assets/chr_07_rene.png':{top:45, scale:.75},
-  // NPC。元の絵が小さい（高さ 724 / 887）ので、頭の大きさがメインとそろうように拡大する
-  'assets/chr_10_rene_mother.png':{top:14, scale:1.71}, 'assets/chr_11_island_doctor.png':{top:16, scale:1.71}, 'assets/chr_14_jonas_mother.png':{top:13, scale:1.71},
-  'assets/npc_man_suit.png':{top:11, scale:2.4}, 'assets/npc_man_labcoat.png':{top:13, scale:2.4}, 'assets/npc_woman_cardigan.png':{top:61, scale:2.4},
-  'assets/npc_woman_coat.png':{top:30, scale:2.4}, 'assets/npc_boy.png':{top:161, scale:2.4}, 'assets/npc_girl.png':{top:176, scale:2.4} };
+  'assets/chr_05_liv.png':{top:50}, 'assets/chr_06_leif.png':{top:40}, 'assets/chr_07_rene.png':{top:45, scale:.75}
+};
 
 /* ============ 2. 状態とビュー ============ */
 const $ = id => document.getElementById(id);
