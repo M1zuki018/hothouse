@@ -432,7 +432,11 @@ function fromScript(src, id){
       const [c, ...a] = L.slice(1).split(/\s+/), n = Number(a.at(-1));
       if (c==='bg'){ curBg = a[0]; add(join,'ChangeBackground',0,'','',a[0]); }
       else if ((c==='in' || c==='out') && !NAME2ID[a[0]]) console.warn('@'+c+' の名前が NAME2ID にありません（立ち絵を出せません）', a[0]);
-      else if (c==='in'){ on.add(NAME2ID[a[0]]); add(join,'CharacterEntry',NAME2ID[a[0]],'','','',a[1]||'Center',+(a[2]||.5),a[3]||'Default'); }
+      else if (c==='in'){ on.add(NAME2ID[a[0]]); add(join,'CharacterEntry',NAME2ID[a[0]],'','',a[4]||'',a[1]||'Center',+(a[2]||.5),a[3]||'Default'); }
+      // @face 名前 表情 [ポーズ] [秒]：出ている立ち絵の表情・ポーズを変える。表情を - にすると表情はそのまま
+      else if (c==='face' && !NAME2ID[a[0]]) console.warn('@face の名前が NAME2ID にありません', a[0]);
+      else if (c==='face'){ const sec = a.slice(2).find(x=>/^[\d.]+$/.test(x)), pose = a.slice(2).find(x=>!/^[\d.]+$/.test(x)) || '';
+        add(join,'ChangeFace',NAME2ID[a[0]],'','',pose,'Center',+(sec||0),a[1]||'-'); }
       else if (c==='out'){ on.delete(NAME2ID[a[0]]); add(join,'CharacterExit',NAME2ID[a[0]],'','','','Center',+(a[1]||.5)); }
       else if (c==='clear') clear(join, +(a[0]||.8));
       else if (c==='fadein')  add(join,'FadeIn',0,'','','','Center',n||1.4);
@@ -5227,8 +5231,15 @@ OrderHandler('Talk', o=>{
 OrderHandler('Descriptive', o=>{ R.chars.forEach(c=>c.sp=1); return view.setDialog('', '', fill(o.dialog_text), o.position); });
 OrderHandler('CharacterEntry', o=>{
   const ch = CHARS[o.speaker_id]; const c = R.chars[POS[o.position] ?? 1];
-  Object.assign(c, {id:o.speaker_id, s:ch.s, c:ch.c, g: R.scene===0 && R.bg!=='slope' && R.bg!=='observatory' ? 1 : 0, sp:1, fx:o.facial_expression||'Default'});
+  Object.assign(c, {id:o.speaker_id, s:ch.s, c:ch.c, g: R.scene===0 && R.bg!=='slope' && R.bg!=='observatory' ? 1 : 0, sp:1, fx:o.facial_expression||'Default', pose:o.file_path||''});
   return tween(o.duration, k=>c.a=k);
+});
+// 表情・ポーズの切り替え（@face）。出ていなければ何もしない。秒を書くと、その間だけ少し薄くして切り替える
+OrderHandler('ChangeFace', o=>{
+  const k = slotOf(o.speaker_id); if (k < 0) return;
+  const c = R.chars[k], set = ()=>{ if (o.facial_expression && o.facial_expression !== '-') c.fx = o.facial_expression; if (o.file_path) c.pose = o.file_path; };
+  if (!(o.duration > 0)) return set();
+  const a0 = c.a; return tween(o.duration/2, t=>c.a = a0*(1-.35*t)).then(()=>{ set(); return tween(o.duration/2, t=>c.a = a0*(.65+.35*t)); });
 });
 OrderHandler('CharacterExit', o=>{ const k=slotOf(o.speaker_id); if(k<0) return; const c=R.chars[k]; return tween(o.duration, t=>c.a=1-t).then(()=>c.id=0); });
 OrderHandler('ChangeBackground', o=>{ R.scene = SCENES[o.file_path] ?? 0; R.bg = o.file_path; });
@@ -5378,7 +5389,7 @@ const Saves = (()=>{
       line: { n: text.order_type==='Talk' ? (text.override_display_name || (ch ? ch.n : '{player}')) : '', t: text.dialog_text },
       v: clone(S.v), p: clone(S.p), logLen: S.log.length, phase: S.phase || '', phaseRaw: S.phaseRaw || '',
       R: { scene:R.scene, bg:R.bg, cg:R.cg, cgA:R.cgA, shower:R.shower, sparkle:R.sparkle,
-           chars: R.chars.map(c=>({id:c.id, a:c.a, s:c.s, g:c.g, c:[...c.c], sp:c.sp, fx:c.fx || 'Default'})) },
+           chars: R.chars.map(c=>({id:c.id, a:c.a, s:c.s, g:c.g, c:[...c.c], sp:c.sp, fx:c.fx || 'Default', pose:c.pose || ''})) },
       fader: parseFloat($('fader').style.opacity) || 0,
       fx: Stage?.saveState ? Stage.saveState() : null };   // fx で上書きした演出（js/stage.js）
   }
@@ -6404,6 +6415,47 @@ function tex(url, repeat){
   img.onerror = ()=>console.warn('画像を読み込めません', url);
   img.src = url; TEX[url] = t; return t;
 }
+/* ---- 重ねる立ち絵（胴体／表情／腕）
+   ・CHARS の layers：{ faces:['Smile',…], arms:['P1','P2',…] }。ファイルは img から決める
+       胴体：腕のレイヤーがあれば chr_xx_name_body.png、なければ img そのもの
+       表情：chr_xx_name_face_{表情}.png（Default は胴体の顔のまま）
+       腕  ：chr_xx_name_arms_{ポーズ}.png（ポーズの指定がなければ P1）
+   ・すべて元の立ち絵と同じ大きさ（1024×1536）の透過PNGで、同じ位置に重ねる。順番は 胴体 → 表情 → 腕（顔に手がかかるポーズでも手が上に来る）
+   ・tools/sprite_layers.py で、ChatGPT などで作った差分の1枚絵から自動で切り出せる
+   ・重ねた絵は1枚のテクスチャにしてキャッシュする（最大 COMP_MAX 枚。古いものから消す） */
+const IMG = {}, COMP = new Map(), COMP_MAX = 12, slotTex = [];
+function loadImg(url){
+  if (IMG[url]) return IMG[url];
+  const r = IMG[url] = { img: new Image(), ok:false, failed:false };
+  r.img.onload = ()=>{ r.ok = true; }; r.img.onerror = ()=>{ r.failed = true; console.warn('立ち絵のレイヤーを読み込めません', url); };
+  r.img.src = url; return r;
+}
+function layerUrls(ch, fx, pose){
+  const L = ch.layers, base = ch.img.replace(/\.png$/, ''), arms = L.arms || [];
+  const p = arms.includes(pose) ? pose : (arms.length ? 'P1' : '');
+  return [ arms.length ? base + '_body.png' : ch.img,
+           (L.faces || []).includes(fx) ? base + '_face_' + fx + '.png' : '',
+           p ? base + '_arms_' + p + '.png' : '' ].filter(Boolean);
+}
+function layered(ch, fx, pose){
+  const urls = layerUrls(ch, fx, pose), key = urls.join('|');
+  let m = COMP.get(key);
+  if (m){ COMP.delete(key); COMP.set(key, m); return m; }   // 使ったものを後ろへ（古い順に消すため）
+  const parts = urls.map(loadImg);
+  if (parts.some(r=>!r.ok && !r.failed)) return { ready:false };
+  const ok = parts.filter(r=>r.ok);
+  if (!parts[0].ok) return tex(ch.img);   // 胴体が読めなければ元の1枚絵
+  const cvs = document.createElement('canvas'); cvs.width = ok[0].img.width; cvs.height = ok[0].img.height;
+  const g = cvs.getContext('2d'); for (const r of ok) g.drawImage(r.img, 0, 0, cvs.width, cvs.height);
+  m = { gl: gl.createTexture(), ready:true, w:cvs.width, h:cvs.height, url: ch.img };   // url は配置（SPRITE_ART）を引くため元の絵のもの
+  gl.bindTexture(gl.TEXTURE_2D, m.gl);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cvs);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  COMP.set(key, m);
+  while (COMP.size > COMP_MAX){ const [k0, old] = COMP.entries().next().value; if (slotTex.includes(old)) break; gl.deleteTexture(old.gl); COMP.delete(k0); }
+  return m;
+}
 function bindTex(unit, t){ gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D, t && t.ready ? t.gl : null); return !!(t && t.ready); }
 const tOn = new Float32Array(3), tR = new Float32Array(12);
 const gBuf = new Float32Array(56), gR = new Float32Array(14), gA = new Float32Array(14), gS = new Float32Array(56);
@@ -6465,7 +6517,14 @@ function frame(t){
   R.chars.forEach((c,i)=>{
     const ch = CHARS[c.id];
     let t = null;
-    if (ch && c.a>0){ const v = ch.fx && ch.fx[c.fx] ? tex(ch.fx[c.fx]) : null; t = v && v.ready ? v : tex(ch.img); }
+    if (ch && c.a>0){
+      const v = ch.fx && ch.fx[c.fx] ? tex(ch.fx[c.fx]) : null;   // 表情ごとに別の1枚絵（テオの Live など）
+      if (v && v.ready) t = v;
+      else if (ch.layers){   // 胴体・表情・腕を重ねる立ち絵。重ね終わるまでは、前に出していた絵のまま
+        const m = layered(ch, c.fx, c.pose);
+        t = m.ready ? (slotTex[i] = m) : (slotTex[i]?.ready && slotTex[i].url === ch.img ? slotTex[i] : tex(ch.img));
+      } else t = tex(ch.img);
+    }
     const ok = bindTex(2+i, t);
     tOn[i] = ok ? 1 : 0;
     const art = ok && SPRITE_ART[t.url];
