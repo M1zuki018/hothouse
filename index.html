@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 /* title */
 #title .logo{position:absolute;left:0;right:0;top:590px;text-align:center;font:600 132px/1 "Cormorant Garamond",serif;letter-spacing:.32em;padding-left:.32em;background:linear-gradient(180deg,#f6e2ad,#b8892f 70%,#7a5a1d);-webkit-background-clip:text;background-clip:text;color:transparent}
-#title .menu{position:absolute;left:760px;top:810px;width:400px;display:grid;gap:16px}
+#title .menu{position:absolute;left:760px;top:790px;width:400px;display:grid;gap:14px}
 #title .menu .gbtn{height:68px}
 .gbtn{position:relative;height:76px;border-radius:38px;font-size:28px;letter-spacing:.2em;color:var(--ink)}
 .gbtn:hover{color:#fff;text-shadow:0 0 18px rgba(255,236,190,.7)}
@@ -49,16 +49,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #tMenuBtn[aria-expanded=true] span:nth-child(1){transform:translateY(10px) rotate(45deg)}
 #tMenuBtn[aria-expanded=true] span:nth-child(2){opacity:0}
 #tMenuBtn[aria-expanded=true] span:nth-child(3){transform:translateY(-10px) rotate(-45deg)}
-#tConf{position:absolute;right:56px;top:144px;width:520px;padding:36px 44px 40px;border-radius:32px}
-#tConf h3{margin:0 0 16px;font-size:20px;font-weight:600;letter-spacing:.3em;color:var(--gold)}
-#tConf .seg{display:flex;gap:12px;margin-bottom:32px}
-#tConf .seg button{flex:1;height:56px;border-radius:28px;font-size:22px;letter-spacing:.1em;border:1px solid rgba(255,255,255,.2);color:var(--silver)}
-#tConf .seg button[aria-pressed=true]{border-color:var(--gold);color:var(--ink);background:rgba(217,174,85,.14)}
-#tConf .seg button:disabled{cursor:default;opacity:.45}
-#tConf .seg small{margin-left:8px;font-size:15px;letter-spacing:.05em}
-#tConf .vol{display:grid;grid-template-columns:72px 1fr 48px;align-items:center;gap:18px;height:52px;font-size:22px}
-#tConf .vol output{text-align:right;font:600 22px/1 "Cormorant Garamond",serif;color:var(--silver);font-variant-numeric:tabular-nums}
-#tConf input[type=range]{width:100%;height:28px;margin:0;background:none;accent-color:var(--gold);cursor:pointer}
+#tConf{position:absolute;right:56px;top:144px;width:540px;max-height:900px;overflow-y:auto;padding:32px 44px 30px;border-radius:32px}
+/* 設定の中身（タイトルの板とゲーム中の設定で同じ部品を使う） */
+.conf h3{margin:0 0 12px;font-size:20px;font-weight:600;letter-spacing:.3em;color:var(--gold)}
+.conf section{margin-bottom:26px}
+.conf section:last-child{margin-bottom:0}
+.conf .seg{display:flex;gap:12px}
+.conf .seg button{flex:1;height:52px;border-radius:26px;font-size:21px;letter-spacing:.1em;border:1px solid rgba(255,255,255,.2);color:var(--silver)}
+.conf .seg button[aria-pressed=true]{border-color:var(--gold);color:var(--ink);background:rgba(217,174,85,.14)}
+.conf .seg button:disabled{cursor:default;opacity:.45}
+.conf .seg small{margin-left:8px;font-size:15px;letter-spacing:.05em}
+.conf .vol{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:18px;height:48px;font-size:21px}
+.conf .vol output{text-align:right;font:600 22px/1 "Cormorant Garamond",serif;color:var(--silver);font-variant-numeric:tabular-nums;white-space:nowrap}
+.conf input[type=range]{width:100%;height:28px;margin:0;background:none;accent-color:var(--gold);cursor:pointer}
+.conf .hint{margin:8px 0 0;font-size:16px;color:var(--mute);letter-spacing:.04em}
+#dConf .conf{display:grid;grid-template-columns:560px 560px;gap:0 72px}
 /* in-game */
 #phase{left:64px;top:56px;display:flex;align-items:baseline;gap:18px;font-size:25px;letter-spacing:.12em;text-shadow:0 2px 18px #000}
 #phase b{color:var(--gold);font-weight:600}
@@ -143,8 +148,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #fader{position:absolute;inset:0;background:#000;pointer-events:none;opacity:1}
 #flash{position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0}
 /* セーブ／ロード */
-#saveGrid{display:grid;grid-template-columns:repeat(3,440px);gap:22px}
-.sslot{position:relative;display:grid;grid-template-columns:224px 1fr;gap:18px;align-items:start;height:176px;padding:14px;border-radius:22px;text-align:left;
+#saveGrid{display:grid;grid-template-columns:repeat(4,400px);gap:18px 22px}
+.sslot{position:relative;display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:start;height:148px;padding:12px 14px;border-radius:22px;text-align:left;
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);transition:border-color .25s,background .25s}
 .sslot .pick{position:absolute;inset:0;border-radius:22px}
 .sslot:not(.off):hover,.sslot:has(.pick:focus-visible){border-color:rgba(217,174,85,.75);background:rgba(217,174,85,.08)}
@@ -152,12 +157,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .sslot > :not(button){pointer-events:none}
 .sslot.flash{animation:slotIn .9s ease-out}
 @keyframes slotIn{from{background:rgba(217,174,85,.35)}}
-.sslot .th{width:224px;height:126px;margin-top:10px;border-radius:12px;background:#0b0b10 center/cover no-repeat;border:1px solid rgba(255,255,255,.08)}
+.sslot .th{width:192px;height:108px;margin-top:6px;border-radius:12px;background:#0b0b10 center/cover no-repeat;border:1px solid rgba(255,255,255,.08)}
 .sslot .no{display:block;font:600 22px/1 "Cormorant Garamond",serif;letter-spacing:.18em;color:var(--gold)}
 .sslot .at{display:block;margin-top:8px;font:500 18px/1 "Cormorant Garamond",serif;letter-spacing:.06em;color:var(--mute)}
 .sslot .ph{display:block;margin-top:10px;font-size:17px;color:var(--silver);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sslot .ln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:17px;line-height:1.5;color:var(--ink)}
-.sslot .empty{display:block;margin-top:44px;font-size:20px;color:var(--mute);letter-spacing:.2em}
+.sslot .empty{display:block;margin-top:32px;font-size:20px;color:var(--mute);letter-spacing:.2em}
 .sslot .del{z-index:1;position:absolute;right:10px;bottom:8px;padding:4px 10px;font-size:15px;color:var(--mute);border-radius:10px}
 .sslot .del:hover{color:var(--ink);background:rgba(255,255,255,.08)}
 #dConfirm{background:rgba(0,0,0,.6)}
@@ -166,6 +171,53 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #confirmMsg{margin:0;min-width:620px;font-size:28px;line-height:1.7;text-align:center;white-space:pre-line}
 #toast{z-index:5;left:50%;bottom:120px;translate:-50% 0;padding:20px 40px;border-radius:30px;font-size:22px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.shake,.prow.glitch,#dialog .nx{animation:none}}
+/* ゲーム中のメニュー：3列 */
+#dMenu .row{display:grid;grid-template-columns:repeat(3,260px);gap:18px 20px}
+#dMenu .gbtn[aria-disabled=true]{color:var(--mute);cursor:default}
+/* ログ：選んだ選択肢と、その場面からやり直す印 */
+#logList p{position:relative;padding-right:150px}
+#logList p.pick{color:var(--gold);font-size:23px;letter-spacing:.06em}
+#logList p.pick::before{content:"";display:inline-block;width:9px;height:9px;margin:0 14px 4px 2px;background:var(--gold);rotate:45deg}
+#logList .jump{position:absolute;right:0;top:0;padding:4px 14px;font-size:16px;letter-spacing:.08em;color:var(--mute);border:1px solid rgba(255,255,255,.14);border-radius:12px;opacity:0;transition:opacity .2s}
+#logList p:hover .jump,#logList .jump:focus-visible{opacity:1}
+#logList .jump:hover{color:var(--ink);border-color:rgba(217,174,85,.7)}
+/* 結末：スタッフロール */
+#staff{z-index:4;background:linear-gradient(rgba(4,4,7,.92),rgba(4,4,7,.82) 40%,rgba(4,4,7,.92))}
+#staffRoll{position:absolute;left:0;right:0;top:100%;text-align:center;will-change:transform}
+#staffRoll .logo{font:600 92px/1 "Cormorant Garamond",serif;letter-spacing:.32em;padding-left:.32em;margin-bottom:220px;background:linear-gradient(180deg,#f6e2ad,#b8892f 70%,#7a5a1d);-webkit-background-clip:text;background-clip:text;color:transparent}
+#staffRoll .role{margin-bottom:96px}
+#staffRoll .role h4{margin:0 0 18px;font-size:22px;font-weight:600;letter-spacing:.4em;color:var(--gold)}
+#staffRoll .role p{margin:0;font-size:32px;line-height:1.8;letter-spacing:.14em}
+#staffRoll .end{margin-top:260px;font:500 34px/1 "Cormorant Garamond",serif;letter-spacing:.4em;color:var(--silver)}
+#staffSkip{position:absolute;right:60px;bottom:44px;font-size:18px;letter-spacing:.2em;color:var(--mute)}
+#dEnd .rec{margin-top:18px;font-size:20px;color:var(--mute);text-align:center;letter-spacing:.1em}
+#dEnd .rec b{color:var(--gold);font-weight:600}
+/* EXTRA（スチル・回想・音楽・結末） */
+#dExtra .panel{width:1560px;height:900px;padding:48px 60px;display:grid;grid-template-rows:auto auto 1fr auto}
+#dExtra h2{margin-bottom:18px}
+.xtabs{display:flex;gap:12px;margin-bottom:26px}
+.xtabs button{min-width:150px;height:52px;padding:0 24px;border-radius:26px;font-size:21px;letter-spacing:.2em;border:1px solid rgba(255,255,255,.18);color:var(--silver)}
+.xtabs button[aria-selected=true]{border-color:var(--gold);color:var(--ink);background:rgba(217,174,85,.14)}
+#xBody{overflow-y:auto;padding-right:12px}
+#dExtra .row{margin-top:24px}
+.xcg{display:grid;grid-template-columns:repeat(4,340px);gap:24px}
+.xcg button{width:340px;height:191px;border-radius:16px;background:#0b0b10 center/cover no-repeat;border:1px solid rgba(255,255,255,.12);font:600 40px/1 "Cormorant Garamond",serif;color:var(--mute)}
+.xcg button:not(:disabled):hover{border-color:rgba(217,174,85,.75)}
+.xcg button:disabled{cursor:default}
+.xch{margin:0 0 10px;font-size:21px;font-weight:600;letter-spacing:.3em;color:var(--gold)}
+.xlist{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 14px;margin-bottom:26px}
+.xlist button{height:56px;padding:0 20px;border-radius:16px;text-align:left;font-size:20px;letter-spacing:.06em;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xlist button:not(:disabled):hover,.xlist button.on{border-color:rgba(217,174,85,.75);background:rgba(217,174,85,.08)}
+.xlist button.on{color:var(--gold)}
+.xlist button:disabled{color:var(--mute);cursor:default}
+.xlist.wide{grid-template-columns:repeat(2,1fr)}
+.xlist .num{display:inline-block;width:64px;font:600 20px/1 "Cormorant Garamond",serif;letter-spacing:.1em;color:var(--gold)}
+.xnote{margin:0 0 20px;font-size:18px;color:var(--mute)}
+#cgView{z-index:6;background:#000 center/contain no-repeat;cursor:pointer}
+/* 硝子の板は WebGL で描くので、後ろの DOM の文字が板越しに透ける。大きな板を開いている間は後ろの文字を隠す */
+#stage:has(> .dlg:not(.hidden)) #title > :not(#tConf),
+#title:has(#tConf:not(.hidden)) > .logo,#title:has(#tConf:not(.hidden)) > .menu,#title:has(#tConf:not(.hidden)) > #shelf{visibility:hidden}
+#stage:has(> #dSave:not(.hidden), > #dLog:not(.hidden), > #dConf:not(.hidden), > #staff:not(.hidden)) #dialog{visibility:hidden}
 
 /* ---- デバッグウィンドウ（Aube の AubeDebugWindow 相当）---- */
 #debug{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.45);font:20px/1.5 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;color:#e8e8ee}
@@ -202,21 +254,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <div class="menu">
       <button class="gbtn glass" id="bStart">はじめから</button>
       <button class="gbtn glass" id="bLoad">つづきから</button>
+      <button class="gbtn glass hidden" id="bExtra">EXTRA</button>
     </div>
     <button id="tMenuBtn" class="glass" aria-label="設定" aria-controls="tConf" aria-expanded="false"><span></span><span></span><span></span></button>
-    <div id="tConf" class="glass hidden" role="dialog" aria-label="設定">
-      <h3>言語</h3>
-      <div class="seg" role="group" aria-label="言語">
-        <button data-lang="ja" aria-pressed="true">日本語</button>
-        <button data-lang="en" aria-pressed="false" disabled>English<small>準備中</small></button>
-      </div>
-      <h3>音量</h3>
-      <div class="vols">
-        <label class="vol"><span>全体</span><input type="range" min="0" max="100" step="5" data-vol="master"><output></output></label>
-        <label class="vol"><span>BGM</span><input type="range" min="0" max="100" step="5" data-vol="bgm"><output></output></label>
-        <label class="vol"><span>SE</span><input type="range" min="0" max="100" step="5" data-vol="se"><output></output></label>
-      </div>
-    </div>
+    <!-- 中身は CONF_HTML から組み立てる（ゲーム中の設定 #dConf と同じ部品） -->
+    <div id="tConf" class="glass hidden conf" role="dialog" aria-label="設定"></div>
   </div>
 
   <div id="game" class="layer hidden">
@@ -253,11 +295,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <div class="row"><button class="gbtn glass" data-close="dLog">閉じる</button></div></div></div>
 
   <div id="dMenu" class="dlg hidden"><div class="glass panel"><h2>MENU</h2>
-    <div class="row"><button class="gbtn glass" data-close="dMenu">再開</button><button class="gbtn glass" id="mSave">セーブ</button><button class="gbtn glass" id="mLoad">ロード</button><button class="gbtn glass" id="mTitle">タイトルへ</button></div></div></div>
+    <div class="row"><button class="gbtn glass" data-close="dMenu">再開</button><button class="gbtn glass" id="mSave">セーブ</button><button class="gbtn glass" id="mLoad">ロード</button>
+      <button class="gbtn glass" id="mConf">設定</button><button class="gbtn glass" id="mBack">前の選択肢へ</button><button class="gbtn glass" id="mTitle">タイトルへ</button></div></div></div>
+
+  <div id="dConf" class="dlg hidden"><div class="glass panel"><h2>設定</h2>
+    <div class="conf"></div>
+    <div class="row"><button class="gbtn glass" data-close="dConf">閉じる</button></div></div></div>
+
+  <div id="staff" class="dlg hidden" aria-live="off"><div id="staffRoll"></div><div id="staffSkip"></div></div>
 
   <div id="dEnd" class="dlg hidden"><div class="glass panel"><h2>おわり</h2>
-    <div id="endName" style="font-size:24px;color:var(--silver);text-align:center"></div>
+    <div id="endName" style="font-size:30px;letter-spacing:.2em;color:var(--silver);text-align:center"></div>
+    <div id="endRec" class="rec"></div>
     <div class="row"><button class="gbtn glass" id="eTitle">タイトルへ</button></div></div></div>
+
+  <div id="dExtra" class="dlg hidden"><div class="glass panel"><h2>EXTRA</h2>
+    <div class="xtabs" role="tablist">
+      <button role="tab" data-xtab="cg">スチル</button><button role="tab" data-xtab="scene">回想</button><button role="tab" data-xtab="music">音楽</button><button role="tab" data-xtab="end">結末</button>
+    </div>
+    <div id="xBody"></div>
+    <div class="row"><button class="gbtn glass" data-close="dExtra">閉じる</button></div></div></div>
+  <div id="cgView" class="dlg hidden" role="img" aria-label="スチル"></div>
 
   <!-- セーブ／ロード：同じ画面を mode で切り替える。枠のカードは硝子にしない（硝子の数に上限があるため） -->
   <div id="dSave" class="dlg hidden"><div class="glass panel">
@@ -299,7 +357,7 @@ const J = 'Join';
    @in 名前 位置 秒 表情（表情は省略可：Default / Live など）
    @meteor 秒  @flash 秒  @shake  @wait 秒  @phase 大|小  @head 場面|題|説明
    @cmd 命令（GameCommand をそのまま渡す。例：@cmd param love_j 10; param mourn 6）
-   @cg 名前 秒 / @cg off 秒  @shower 強さ 秒  @sparkle 強さ 秒  @monologue 本文
+   @cg 名前 秒 / @cg off 秒  @shower 強さ 秒  @sparkle 強さ 秒  @monologue 本文  @se 名前 [音量] / @se stop
    ＞ラベル（連続行で複数）。直後の ｜行 はその選択肢だけの分岐、分岐後は次の行に合流
    ＞「台詞」のようにラベルを「」で囲むと、選んだあと主人公の台詞として表示
    「台詞」だけの行（または ジョナス：台詞）は、選択肢1つの選択になる。主人公のセリフはすべてプレイヤーが選んで言う
@@ -356,6 +414,8 @@ function fromScript(src, id){
       else if (c==='cg')      add(join,'ShowCG',0,'','',a[0],'Center',a[1]!==undefined?+a[1]:1);
       else if (c==='shower')  add(join,'Effect',0,'Shower:'+a[0],'','','Center',a[1]!==undefined?+a[1]:1.5);
       else if (c==='sparkle') add(join,'Effect',0,'Sparkle:'+a[0],'','','Center',a[1]!==undefined?+a[1]:1.5);
+      // 効果音：@se 名前 [音量 0〜1] ／ @se stop（鳴っている SE をすべて止める）。名前は assets/se/名前.mp3
+      else if (c==='se')      add(join,'PlaySE',0,a[0]||'','',a[1]||'');
       continue;
     }
     if (L[0] === '＞'){
@@ -4842,6 +4902,56 @@ const Items = (()=>{
   load();
   return { has: k => !!mem[k], get: k => !!mem[k], set(k, v){ if (v) mem[k] = true; else delete mem[k]; save(); }, all: () => ({...mem}), reset(){ mem = {}; save(); } };
 })();
+/* ---- 既読：読んだ台詞・地の文・選択肢を、話者と本文のハッシュで覚える（原稿を書き換えて order_id がずれても残る）
+   ・localStorage の hothouse.read に配列で持つ。書き込みはまとめて（0.8秒おき）
+   ・同じ本文の行（「……」など）はひとつとして扱う */
+const Read = (()=>{
+  const KEY = 'hothouse.read'; let set = new Set(), timer = 0;
+  try { set = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { }
+  const flush = () => { timer = 0; try { localStorage.setItem(KEY, JSON.stringify([...set])); } catch { } };
+  const hash = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
+  return {
+    key: o => hash(o.order_type + '\u0001' + (o.override_display_name || o.speaker_id) + '\u0001' + o.dialog_text),
+    has: k => set.has(k),
+    add(k){ if (set.has(k)) return; set.add(k); if (!timer) timer = setTimeout(flush, 800); },
+    size: () => set.size,
+    clear(){ set = new Set(); flush(); },
+    flush,
+  };
+})();
+addEventListener('pagehide', ()=>Read.flush());
+/* ---- 周回をまたいで残る、EXTRA の記録（見たスチル・通った場面・見た結末）。BGM は js/bgm.js が覚える ---- */
+const Extra = (()=>{
+  const KEY = 'hothouse.extra'; let mem = { cg:{}, scene:{}, end:{} };
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) for (const k of Object.keys(mem)) mem[k] = d[k] || {}; } catch { }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { } };
+  return {
+    has: (kind, k) => !!mem[kind]?.[k],
+    add(kind, k){ if (!k || mem[kind][k]) return false; mem[kind][k] = Date.now(); save(); return true; },
+    count: kind => Object.keys(mem[kind]).length,
+    unlocked: () => Object.keys(mem.end).length > 0,   // 結末をひとつでも見たら、タイトルに EXTRA を出す
+    reset(){ mem = { cg:{}, scene:{}, end:{} }; save(); },
+    unlockAll(){ for (const k of Object.keys(CG_IMG)) mem.cg[k] ||= 1; for (const a of ANCHORS) mem.scene[a.label] ||= 1; for (const e of ENDINGS) mem.end[e.id] ||= 1; save(); },
+  };
+})();
+/* ---- 結末の一覧。@end を通ったときの @phase で、どの結末かを決める（docs/plot.md「結末と分岐」） ----
+   roll：スタッフロールを流す */
+const ENDINGS = [
+  {id:'E1', phase:'結末｜温室',       n:'温室',        roll:false},
+  {id:'E2', phase:'結末｜海峡',       n:'海峡',        roll:false},
+  {id:'E3', phase:'結末｜診療所',     n:'流れ星の夜',  roll:true},
+  {id:'X1', phase:'結末｜開花',       n:'開花',        roll:true},
+  {id:'X2', phase:'結末｜割れた花',   n:'割れた花',    roll:true},
+];
+const endingOf = ph => ENDINGS.find(e=>e.phase === ph) || {id:'?'+ph, n: ph || 'おわり', roll:false, unlisted:true};
+/* ---- スタッフロール（仮の表記。正式なクレジットに差し替える） ---- */
+const STAFF = [
+  ['原作・シナリオ', ['CryStar']],
+  ['ディレクション', ['CryStar']],
+  ['プログラム', ['CryStar']],
+  ['アート', ['CryStar']],
+  ['音楽', ['CryStar']],
+];
 // 条件式：a>=3 / a==1 / a（0以外なら真）/ !a / item:liv。&& と || が使える（&& が先）
 function evalCond(expr){
   const val = n => n.startsWith('item:') ? (Items.has(n.slice(5)) ? 1 : 0) : (Number(S.v[n]) || 0);
@@ -4890,12 +5000,15 @@ const view = {
     this.lastName = name;
     this.show(d, !!text);
     S.log.push({n:name, t:text, c:color});
-    const quick = S.skip || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sp = Settings.get('textSpeed');
+    const quick = S.skip || sp >= 100 || matchMedia('(prefers-reduced-motion: reduce)').matches;
     tx.classList.toggle('done', quick);
     tx.textContent = '';
+    const chars = text ? [...new Intl.Segmenter('ja', {granularity:'grapheme'}).segment(text)].map(g=>g.segment) : [];
+    S.lastLen = chars.length;   // オートの待ち時間に使う
     if (!text) return;
-    const chars = [...new Intl.Segmenter('ja', {granularity:'grapheme'}).segment(text)].map(g=>g.segment);
-    const step = Math.min(26, 1100 / chars.length);   // 長い文でも1.1秒ほどで出しきる
+    // 既定（50）で 1 文字 26ms・長い文でも 1.1 秒ほどで出しきる。設定の「文字の速さ」で倍率を掛ける
+    const step = Math.min(26, 1100 / chars.length) * speedK(sp);
     const frag = document.createDocumentFragment();
     chars.forEach((c, i)=>{
       if (c === '\n'){ frag.append(document.createElement('br')); return; }
@@ -4983,12 +5096,17 @@ const slotOf = id => R.chars.findIndex(c=>c.id===id && c.a>0);
 const GameCommandSink = { exec(cmd){
   for (const line of cmd.split(';')){
     const [op, ...a] = line.trim().split(/\s+/);
-    if (op==='phase'){ view.setPhase(a.join(' ')); Saves.autoPending = true; }
+    if (op==='phase'){
+      const label = a.join(' ');
+      // 回想は、ひとつの場面だけを流す。次の場面に入ったら EXTRA に戻る
+      if (S.replay && label !== S.replay.label){ if (player) player.alive = false; setTimeout(finishReplay); return; }
+      view.setPhase(label); Saves.autoPending = true; Extra.add('scene', label);
+    }
     else if (op==='var'){   // var 名前 +1 / var 名前 =1
       const n = a[0], v = a[1] || '+1';
       S.v[n] = v[0]==='=' ? Number(v.slice(1)) : (Number(S.v[n]) || 0) + Number(v);
     }
-    else if (op==='item'){ Items.set(a[0], true); }
+    else if (op==='item'){ if (!S.replay) Items.set(a[0], true); }   // 回想では棚の記録を増やさない
     else if (op==='param' || op==='anomaly'){
       S.p[a[0]] = Math.max(0, Math.min(100, S.p[a[0]] + Number(a[1])));
     }
@@ -5013,7 +5131,7 @@ OrderHandler('ChangeBackground', o=>{ R.scene = SCENES[o.file_path] ?? 0; R.bg =
 // スチル：file_path にCG名、'off' で消す
 OrderHandler('ShowCG', o=>{
   if (o.file_path === 'off') return tween(o.duration, k=>R.cgA = 1-k).then(()=>R.cg='');
-  R.cg = o.file_path; return tween(o.duration, k=>R.cgA = k);
+  R.cg = o.file_path; Extra.add('cg', o.file_path); return tween(o.duration, k=>R.cgA = k);
 });
 OrderHandler('FadeIn', o=>tween(o.duration, k=>$('fader').style.opacity=1-k));
 // 暗転：テキストも画面と一緒に消し（独白は暗幕より手前にあるため個別に薄める）、暗転しきったら表示をリセット
@@ -5052,17 +5170,55 @@ OrderHandler('Choice', o=>{
     items = items.filter((it,k)=>!c[k] || evalCond(c[k]));
     if (!items.length) return {jump: after};
   }
-  return view.showChoices(items, o.override_display_name.split('|')).then(id=>({jump:id}));
+  const rk = Read.key(o), read = Read.has(rk);
+  if (S.skip || skipHeld){
+    // 主人公の台詞（選択肢がひとつ）は、既読ならスキップ中にそのまま選ぶ。未読なら止める
+    if (!read && !Settings.get('skipUnread')) stopSkip('未読の選択肢です');
+    else if (items.length === 1){ Read.add(rk); return {jump: items[0].id}; }
+  }
+  // 選択肢が2つ以上なら「前の選択肢へ」で戻れる地点として覚える（一択の台詞は戻る意味がないので覚えない）
+  if (items.length >= 2 && player) ChoiceHistory.push(Saves.snapshot(player.curAt, o), player.mark);
+  return view.showChoices(items, o.override_display_name.split('|')).then(id=>{
+    Read.add(rk);
+    const it = items.find(x=>x.id === id);
+    // 選んだ言葉をログに残す。「」の台詞はこのあと本文として流れるので、ここでは残さない
+    if (it && !/^「.*」$/.test(it.label)) S.log.push({n:'', t:fill(it.label), pick:true});
+    return {jump:id};
+  });
 });
-for (const t of ['PlaySE','ChangeBGM','StopBGM','ChangeLighting']) OrderHandler(t, ()=>{}); // 音素材なしのため空実装
+/* 効果音：assets/se/名前.mp3 を鳴らす（名前に拡張子を付ければそのファイル）。音量は設定の 全体×SE ×行の指定
+   ・スキップ中は鳴らさない ・file:// でも鳴る（<audio> で再生するため） ・読めないファイルは一度だけ警告 */
+const SE = (()=>{
+  const playing = new Set(), missing = new Set();
+  function play(name, vol = 1){
+    if (!name) return;
+    if (name === 'stop' || name === 'off'){ for (const a of playing){ a.pause(); } playing.clear(); return; }
+    if (S.skip || skipHeld || missing.has(name)) return;
+    const v = Settings.volume('se') * (Number(vol) || 1);
+    if (v <= 0) return;
+    const a = new Audio(name.includes('.') ? name : `assets/se/${name}.mp3`);
+    a.volume = Math.max(0, Math.min(1, v));
+    a.onended = () => playing.delete(a);
+    a.onerror = () => { playing.delete(a); if (!missing.has(name)){ missing.add(name); console.warn('[HHSe] 読めませんでした', a.src); } };
+    playing.add(a);
+    a.play().catch(()=>playing.delete(a));
+  }
+  return { play, stopAll: () => play('stop') };
+})();
+OrderHandler('PlaySE', o=>{ SE.play(o.dialog_text, o.file_path); });
+for (const t of ['ChangeBGM','StopBGM','ChangeLighting']) OrderHandler(t, ()=>{}); // BGM は js/bgm.js が @phase と GameCommand で受ける
 
 /* ============ 4. 実行（Append で群を区切り、Join は同時に走る） ============ */
 let advance = null, autoT = 0;
+// 設定の値（0〜100、既定 50）→ 倍率。50 で 1、0 で 4 倍遅く、100 で 1/4
+const speedK = v => 2 ** ((50 - (Number(v) || 0)) / 25);
+// オートの待ち時間：文字数に比例させる（短い一言はすぐ、長い文はゆっくり）
+const autoDelay = () => (600 + 40 * (S.lastLen || 0)) * speedK(Settings.get('autoWait'));
 function waitAdvance(){
   return new Promise(res=>{
     advance = res;
     if (S.skip) autoT = setTimeout(fireAdvance, 60);
-    else if (S.auto) autoT = setTimeout(fireAdvance, 1500);
+    else if (S.auto) autoT = setTimeout(fireAdvance, autoDelay());
   });
 }
 function fireAdvance(){
@@ -5078,10 +5234,19 @@ class StoryPlayer{
       const at = this.i, g = this.group();
       // 台詞の群の直前を「いまの場所」として覚える。セーブはこの状態を書き、ロードするとこの群から流し直す
       const text = g.find(o=>o.order_type==='Talk' || o.order_type==='Descriptive');
-      let auto = false;
-      if (text){ this.mark = Saves.snapshot(at, text); if (Saves.autoPending){ Saves.autoPending = false; auto = true; Saves.write('auto', this.mark); } }
+      let auto = false, rk = '';
+      this.curAt = at;   // 選択肢の地点を覚えるため（Choice ハンドラが使う）
+      if (text){
+        this.mark = Saves.snapshot(at, text);
+        Jumps.put(this.mark);   // ログの「ここから」で戻れるように
+        if (Saves.autoPending){ Saves.autoPending = false; if (!S.replay){ auto = true; Saves.write('auto', this.mark); } }
+        // 既読スキップ：未読の文に来たらスキップを止める（設定で「未読も」にしていれば止めない）
+        rk = Read.key(text);
+        if ((S.skip || skipHeld) && !Read.has(rk) && !Settings.get('skipUnread')) stopSkip('未読の文章です');
+      }
       const res = await Promise.all(g.map(o=>{ const h=Handlers.get(o.order_type); if(!h){ console.warn('未対応のオーダー', o.order_type); return null; } return h(o); }));
       if (!this.alive) return;
+      if (rk) Read.add(rk);
       if (auto) Saves.thumbAuto();   // 台詞が出て立ち絵がそろってから、オートセーブに絵をつける
       const jump = res.find(x=>x && x.jump), end = res.find(x=>x && x.end);
       if (end){ onEnd(); return; }
@@ -5095,8 +5260,8 @@ class StoryPlayer{
    ・セーブするのは「いま出ている台詞の群の直前」の状態。ロードすると、その群（台詞と同時の演出ごと）を流し直す
    ・隠し変数・パラメータ・ログ・画面（背景・立ち絵・スチル・流星群など）・fx で上書きした演出を持つ。棚の記録（Items）は周回の記録なので持たない
    ・原稿を書き換えて order_id がずれても、保存した台詞の本文で近い行を探し直す
-   ・localStorage の hothouse.saves に { v, slots:{ auto, 1..8 } } で書く */
-const SAVE_SLOTS = 8, LOG_KEEP = 300;
+   ・localStorage の hothouse.saves に { v, slots:{ auto, quick, 1..10 } } で書く（quick は F5 のクイックセーブ） */
+const SAVE_SLOTS = 10, LOG_KEEP = 300;
 const clone = o => JSON.parse(JSON.stringify(o ?? null));
 const Saves = (()=>{
   const KEY = 'hothouse.saves', VER = 1; let mem = {};
@@ -5146,6 +5311,27 @@ const Saves = (()=>{
     clear(){ mem = {}; flush(); },
     all: () => clone(mem),
     thumbAuto(){ captureShot().then(t=>{ if (t && mem.auto && !mem.auto.thumb){ mem.auto.thumb = t; if (!flush()){ mem.auto.thumb = ''; flush(); } } }); },
+  };
+})();
+/* ---- ログの「ここから」：台詞ごとの snapshot を、ログの行番号（S.log の添字）で引けるようにする。メモリだけで持つ ---- */
+const Jumps = (()=>{
+  const map = new Map();
+  return {
+    put(m){ map.set(m.logLen, m); if (map.size > LOG_KEEP){ const k = map.keys().next().value; map.delete(k); } },
+    get: k => map.get(k),
+    prune(len){ for (const k of [...map.keys()]) if (k >= len) map.delete(k); },   // 戻ったあと、先の行は無効にする
+    clear(){ map.clear(); },
+  };
+})();
+/* ---- 前の選択肢へ：2つ以上の選択肢を出す直前の状態を積む（直近 30 か所）。メモリだけで持つ ---- */
+const ChoiceHistory = (()=>{
+  let list = [];
+  return {
+    push(mark, prevMark){ list.push({mark, prevMark}); if (list.length > 30) list.shift(); },
+    pop: () => list.pop(),
+    any: () => list.length > 0,
+    prune(len){ list = list.filter(h=>h.mark.logLen < len); },
+    clear(){ list = []; },
   };
 })();
 /* セーブ枠の絵：WebGL の画面を次のフレームで縮めて撮る（文字や硝子のパネルが映らないよう、パネルを開く前に撮る） */
@@ -5260,13 +5446,33 @@ function markMode(){
   if (t) m.textContent = t; m.classList.toggle('on', !!t);
   for (const [id, v] of [['hAuto', S.auto], ['hSkip', S.skip]]){ $(id).classList.toggle('on', v); $(id).setAttribute('aria-pressed', String(v)); }
 }
-function setAuto(v){ S.auto = v; markMode(); if (v && advance && !view.finishReveal){ clearTimeout(autoT); autoT = setTimeout(fireAdvance,1500); } }
-function setSkip(v){ S.skip = v; markMode(); if (v) fireAdvance(); }
+function setAuto(v){ S.auto = v; markMode(); clearTimeout(autoT); if (v && advance && !view.finishReveal) autoT = setTimeout(fireAdvance, autoDelay()); }
+function setSkip(v){ S.skip = v; markMode(); if (v) fireAdvance(); else if (advance && !S.auto) clearTimeout(autoT); }
+// 未読に来たときなど、スキップを止めて知らせる（Ctrl を押している間のスキップも止まる。もう一度押せば再開）
+function stopSkip(msg){
+  if (!S.skip && !skipHeld) return;
+  S.skip = false; skipHeld = false; clearTimeout(autoT); markMode();
+  if (msg) view.toast(msg + '。スキップを止めました');
+}
 function setHideText(v){ $('game').classList.toggle('hidetext', v); if (v) setHud(false); }
 const textHidden = () => $('game').classList.contains('hidetext');
 function openLog(){
   const list=$('logList'); list.innerHTML='';
-  for (const l of S.log){ const p=document.createElement('p'); if(l.n){ const b=document.createElement('b'); b.textContent=l.n; p.append(b); } p.append(document.createTextNode(l.t)); list.append(p); }
+  S.log.forEach((l, i)=>{
+    if (!l.t) return;
+    const p=document.createElement('p'); if (l.pick) p.className = 'pick';
+    if(l.n){ const b=document.createElement('b'); b.textContent=l.n; p.append(b); }
+    p.append(document.createTextNode(l.t));
+    // この台詞まで戻ってやり直す（今回のプレイで通った行だけ。ロードした分のログには付かない）
+    const m = Jumps.get(i);
+    if (m && player){
+      const j = document.createElement('button'); j.className = 'jump'; j.textContent = 'ここから';
+      j.setAttribute('aria-label', 'この台詞からやり直す');
+      j.onclick = e => { e.stopPropagation(); ask('この台詞からやり直しますか？\nここから先の進行は失われます', ()=>{ ChoiceHistory.prune(m.logLen); resumeFrom(m, m.i, {from:'jump'}); }); };
+      p.append(j);
+    }
+    list.append(p);
+  });
   openDlg('dLog'); list.scrollTop = list.scrollHeight;
 }
 function openDlg(id){ $(id).classList.remove('hidden'); S.modal = true; }
@@ -5275,7 +5481,8 @@ function closeDlg(id){ $(id).classList.add('hidden'); S.modal = !$('choices').cl
 function haltPlayer(){
   if (player) player.alive = false;
   playGen++; advance = null; clearTimeout(autoT);
-  for (const id of ['dMenu','dEnd','dLog','dName','dSave','dConfirm']) $(id).classList.add('hidden');
+  for (const id of ['dMenu','dEnd','dLog','dName','dSave','dConfirm','dConf','staff','dExtra','cgView']) $(id).classList.add('hidden');
+  SE.stopAll();
   $('choices').classList.add('hidden'); $('game').classList.remove('choosing','silent'); view.resetDialog();
   S.modal = false; S.auto = S.skip = false; skipHeld = false; markMode(); setHideText(false);
   setHud(false);
@@ -5283,10 +5490,13 @@ function haltPlayer(){
   R.chars.forEach(c=>{ c.a=0; c.id=0; }); R.cg=''; R.cgA=0; R.shower=0; R.sparkle=0; R.meteor=0;
 }
 function toTitle(){
-  haltPlayer(); player = null;
+  const wasReplay = !!S.replay;
+  haltPlayer(); player = null; S.replay = null;
+  Jumps.clear(); ChoiceHistory.clear();
   R.scene=0; R.bg=''; $('fader').style.opacity=0;
   $('game').classList.add('hidden'); $('title').classList.remove('hidden');
   renderShelf(); renderTitleMenu();
+  if (wasReplay) openExtra('scene');   // 回想から戻ったときは、回想の一覧に戻す
 }
 /* ---- タイトルの棚：鉢のつぼみと、入手した物。テオの鉢はひらかない ---- */
 const SHELF_ART = {
@@ -5311,7 +5521,9 @@ function renderShelf(){
 renderShelf();
 /* ---- セーブ／ロード画面 ---- */
 let saveMode = 'save';
-const SAVE_KEYS = ['auto', ...Array.from({length: SAVE_SLOTS}, (_,i)=>String(i+1))];
+const SAVE_KEYS = ['auto', 'quick', ...Array.from({length: SAVE_SLOTS}, (_,i)=>String(i+1))];
+const SYS_SLOT = { auto:{label:'AUTO', empty:'場面のはじめ'}, quick:{label:'QUICK', empty:'F5 で保存'} };   // セーブ画面からは書けない枠
+const slotLabel = k => SYS_SLOT[k]?.label || 'No.' + pad2(k);
 const pad2 = n => String(n).padStart(2,'0');
 const fmtAt = t => { const d = new Date(t); return `${d.getFullYear()}.${pad2(d.getMonth()+1)}.${pad2(d.getDate())}　${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 const esc = t => String(t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5323,21 +5535,21 @@ function renderSaves(flashKey){
   $('saveHead').textContent = saveMode === 'save' ? 'SAVE' : 'LOAD';
   const grid = $('saveGrid'); grid.innerHTML = '';
   for (const k of SAVE_KEYS){
-    const d = Saves.get(k), isAuto = k === 'auto';
+    const d = Saves.get(k), isAuto = !!SYS_SLOT[k];
     const off = saveMode === 'save' ? isAuto : !d;
     const el = document.createElement('div');
     el.className = 'sslot' + (off ? ' off' : '') + (k === flashKey ? ' flash' : ''); el.setAttribute('role','listitem');
-    const label = isAuto ? 'AUTO' : 'No.' + pad2(k);
+    const label = slotLabel(k);
     el.innerHTML = `<div class="th"${d && d.thumb ? ` style="background-image:url(${d.thumb})"` : ''}></div><div>`
       + `<span class="no">${label}</span>`
       + (d ? `<span class="at">${fmtAt(d.at)}</span><span class="ph">${esc(d.phase || '—')}</span><span class="ln">${esc(lineOf(d))}</span>`
-           : `<span class="empty">${isAuto ? '章のはじめで自動' : 'NO DATA'}</span>`) + '</div>';
+           : `<span class="empty">${isAuto ? SYS_SLOT[k].empty : 'NO DATA'}</span>`) + '</div>';
     const pick = document.createElement('button'); pick.className = 'pick';
     pick.setAttribute('aria-label', `${label}　${d ? fmtAt(d.at) + '　' + (d.phase || '') : '空き'}`);
     if (off) pick.setAttribute('aria-disabled', 'true');
     pick.onclick = e => { e.stopPropagation(); if (!off) pickSlot(k); };
     el.prepend(pick);
-    if (d && !isAuto){
+    if (d && k !== 'auto'){
       const del = document.createElement('button'); del.className = 'del'; del.textContent = '消す'; del.setAttribute('aria-label', label + ' を消す');
       del.onclick = e => { e.stopPropagation(); ask(`${label} を消しますか？`, ()=>{ Saves.remove(k); renderSaves(); renderTitleMenu(); }); };
       el.append(del);
@@ -5346,7 +5558,7 @@ function renderSaves(flashKey){
   }
 }
 function openSaves(mode){
-  if (mode === 'save' && !player?.mark){ view.toast('まだセーブできません'); S.modal = !!document.querySelector('.dlg:not(.hidden)'); return; }
+  if (mode === 'save' && (S.replay || !player?.mark)){ view.toast(S.replay ? '回想中はセーブできません' : 'まだセーブできません'); S.modal = !!document.querySelector('.dlg:not(.hidden)') || !$('choices').classList.contains('hidden'); return; }
   saveMode = mode; $('dMenu').classList.add('hidden'); renderSaves(); openDlg('dSave');
   $('saveGrid').querySelector('.sslot:not(.off) .pick')?.focus({preventScroll:true});
 }
@@ -5376,10 +5588,19 @@ $('cNo').onclick = e => { e.stopPropagation(); confirmYes = null; closeDlg('dCon
 function loadGame(d){
   const {idx, moved} = Saves.resolve(d);
   if (idx < 0){ view.toast('この記録の場所がシナリオに見つかりません'); return false; }
+  S.replay = null; Jumps.clear(); ChoiceHistory.clear();
+  resumeFrom(d, idx, {moved});
+  return true;
+}
+/* 保存した状態（セーブ枠・ログの「ここから」・前の選択肢）から流し直す
+   ・セーブ枠は log と player を持っている。メモリの snapshot は持っていないので、いまのログを logLen で切る */
+function resumeFrom(d, idx, {moved = false, from = 'load', prevMark = null} = {}){
+  const log = d.log ? clone(d.log) : S.log.slice(0, d.logLen);
   haltPlayer();
-  S.player = d.player || 'ジョナス';
+  S.player = d.player || S.player || 'ジョナス';
   S.v = clone(d.v) || {}; S.p = { love_j:30, love_t:30, mourn:20, limit:100, ...(clone(d.p) || {}) };
-  S.log = clone(d.log) || []; S.phase = d.phase || ''; S.phaseRaw = d.phaseRaw || '';
+  S.log = log; S.phase = d.phase || ''; S.phaseRaw = d.phaseRaw || '';
+  Jumps.prune(S.log.length);
   Saves.autoPending = false;
   const r = d.R || {};
   Object.assign(R, { scene: r.scene ?? (SCENES[r.bg] ?? 0), bg: r.bg || '', cg: r.cg || '', cgA: r.cgA || 0, shower: r.shower || 0, sparkle: r.sparkle || 0, meteor: 0 });
@@ -5388,50 +5609,122 @@ function loadGame(d){
   $('fader').style.opacity = 1;
   $('title').classList.add('hidden'); $('game').classList.remove('hidden');
   const p = player = new StoryPlayer(SCENE); p.i = idx;
+  if (prevMark) p.mark = prevMark;   // 選択肢で止まっている間もセーブできるように、直前の台詞を持たせる
   const to = Math.min(1, Math.max(0, d.fader || 0));
   tween(.7, k=>$('fader').style.opacity = 1 - (1-to)*k).then(()=>{
     if (!p.alive || player !== p) return;
-    if (S.phaseRaw) view.setPhase(S.phaseRaw);
+    if (S.phaseRaw && from === 'load') view.setPhase(S.phaseRaw);
     if (moved) view.toast('シナリオが変わったため、近い場所から再開します');
     p.run();
   });
-  return true;
 }
-function renderTitleMenu(){ $('bLoad').setAttribute('aria-disabled', String(!Saves.any())); }
+function backToChoice(){
+  if (!ChoiceHistory.any()){ view.toast('戻れる選択肢がありません'); return; }
+  ask('前の選択肢まで戻りますか？\nここから先の進行は失われます', ()=>{ const h = ChoiceHistory.pop(); resumeFrom(h.mark, h.mark.i, {from:'choice', prevMark:h.prevMark}); });
+}
+function renderTitleMenu(){
+  $('bLoad').setAttribute('aria-disabled', String(!Saves.any()));
+  $('bExtra').classList.toggle('hidden', !Extra.unlocked());   // 結末をひとつ見たら出る
+}
 renderTitleMenu();
-function onEnd(){ S.auto=S.skip=false; skipHeld=false; markMode(); $('endName').textContent = S.phase || ''; openDlg('dEnd'); }
+
+/* ---- 結末：記録 → （正規の結末なら）スタッフロール → おわりの板 ---- */
+function onEnd(){
+  S.auto=S.skip=false; skipHeld=false; markMode(); clearTimeout(autoT);
+  if (S.replay){ finishReplay(); return; }
+  const e = endingOf(S.phase), firstEver = !Extra.unlocked(), isNew = Extra.add('end', e.id);
+  const show = () => {
+    $('endName').textContent = e.n;
+    const listed = ENDINGS.filter(x=>Extra.has('end', x.id)).length;
+    $('endRec').innerHTML = (isNew && !e.unlisted ? '<b>新しい結末を記録しました</b>　' : '') + `結末 ${listed} / ${ENDINGS.length}`
+      + (firstEver ? '<br>タイトルに EXTRA が開きました' : '');
+    openDlg('dEnd'); $('eTitle').focus({preventScroll:true});
+  };
+  e.roll ? staffRoll(!isNew).then(show) : show();
+}
+// 初めて見た結末は最後まで流す。見たことのある結末は、クリック／Enter／Esc で飛ばせる
+let staffDone = null;
+function staffRoll(skippable){
+  const roll = $('staffRoll');
+  const tracks = Object.values(window.HHBgm?.TRACKS || {}).map(t=>t.title);
+  roll.innerHTML = '<div class="logo">HOTHOUSE</div>'
+    + STAFF.map(([role, names])=>`<div class="role"><h4>${esc(role)}</h4>${names.map(n=>`<p>${esc(n)}</p>`).join('')}</div>`).join('')
+    + (tracks.length ? `<div class="role"><h4>使用曲</h4>${tracks.map(n=>`<p>${esc(n)}</p>`).join('')}</div>` : '')
+    + '<div class="end">Thank you for playing</div>';
+  $('staffSkip').textContent = skippable ? 'クリックで飛ばす' : '';
+  setHud(false); openDlg('staff');
+  const dist = 1080 + roll.offsetHeight - 540 + roll.lastElementChild.offsetHeight / 2;   // 最後の一行が画面の中央で止まる
+  const dur = Math.max(18, dist / 70);   // 毎秒 70px
+  return new Promise(res=>{
+    const anim = roll.animate([{transform:'translateY(0)'}, {transform:`translateY(${-dist}px)`}], {duration: dur*1000, easing:'linear', fill:'forwards'});
+    let done = false;
+    const finish = () => { if (done) return; done = true; staffDone = null; anim.cancel(); closeDlg('staff'); res(); };
+    anim.onfinish = () => setTimeout(finish, 2400);   // 最後の一行を少し見せてから
+    staffDone = skippable ? finish : null;
+  });
+}
+$('staff').addEventListener('click', e=>{ e.stopPropagation(); staffDone?.(); });
 
 $('bStart').onclick = ()=>{ openDlg('dName'); $('nameIn').focus(); };
-/* ---- タイトル右上のハンバーガー：言語・音量 ----
-   言語・全体・SE は hothouse.settings に保存。BGM の音量は js/bgm.js が持っている値をそのまま読み書きする */
+/* ---- 設定：タイトル右上の板（#tConf）と、ゲーム中の MENU › 設定（#dConf）で同じ部品を使う ----
+   言語・全体・SE・文章・スキップは hothouse.settings に保存。BGM の音量は js/bgm.js が持っている値をそのまま読み書きする
+   textSpeed / autoWait は 0〜100（既定 50）。textSpeed 100 は一瞬で全文を出す */
 const Settings = (()=>{
-  const KEY = 'hothouse.settings', DEF = { lang:'ja', master:100, se:80 };
+  const KEY = 'hothouse.settings', DEF = { lang:'ja', master:100, se:80, textSpeed:50, autoWait:50, skipUnread:false };
   const mem = {...DEF};
   try { Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { }
   return {
     get: k => mem[k],
     set(k, v){ mem[k] = v; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { } },
-    volume: kind => (mem.master/100) * ((mem[kind] ?? 100)/100)   // SE が入ったら Settings.volume('se') を掛けて鳴らす
+    volume: kind => (mem.master/100) * ((mem[kind] ?? 100)/100)
   };
 })();
 const VOL = {
   master: { get: ()=>Settings.get('master'), set: v=>{ Settings.set('master', v); window.HHBgm?.setMaster?.(v/100); } },
   bgm:    { get: ()=>window.HHBgm?.getVolume ? Math.round(HHBgm.getVolume()*100) : 0, set: v=>window.HHBgm?.setVolume?.(v/100) },
-  se:     { get: ()=>Settings.get('se'), set: v=>Settings.set('se', v) }
+  se:     { get: ()=>Settings.get('se'), set: v=>Settings.set('se', v) },
+  textSpeed: { get: ()=>Settings.get('textSpeed'), set: v=>Settings.set('textSpeed', v), show: v=>v >= 100 ? '瞬時' : v },
+  autoWait:  { get: ()=>Settings.get('autoWait'),  set: v=>Settings.set('autoWait', v) },
+};
+const SEG = {
+  lang:       { get: ()=>Settings.get('lang'), set: v=>Settings.set('lang', v) },
+  skipUnread: { get: ()=>Settings.get('skipUnread') ? '1' : '0', set: v=>Settings.set('skipUnread', v === '1') },
+  screen:     { get: ()=>document.fullscreenElement ? 'full' : 'win', set: v=>setFullscreen(v === 'full') },
 };
 window.HHBgm?.setMaster?.(Settings.get('master')/100);
+const range = (key, label, step = 5) => `<label class="vol"><span>${label}</span><input type="range" min="0" max="100" step="${step}" data-vol="${key}"><output></output></label>`;
+const seg = (key, label, opts) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, t, dis])=>`<button data-seg="${key}" data-v="${v}" aria-pressed="false"${dis ? ' disabled' : ''}>${t}</button>`).join('')}</div>`;
+const CONF_TEXT = `<section><h3>文章</h3>${range('textSpeed', '文字送り', 10)}${range('autoWait', 'オート', 10)}<p class="hint">右ほど速い。文字送りを右端にすると一度に全文が出ます</p></section>
+  <section><h3>スキップ</h3>${seg('skipUnread', 'スキップ', [['0','既読だけ'],['1','未読も']])}<p class="hint">Ctrl を押している間と SKIP。未読の文に来ると止まります</p></section>
+  <section><h3>画面</h3>${seg('screen', '画面', [['win','ウィンドウ'],['full','全画面']])}<p class="hint">F キーでも切り替えられます</p></section>`;
+const CONF_VOL  = `<section><h3>音量</h3>${range('master', '全体')}${range('bgm', 'BGM')}${range('se', 'SE')}</section>`;
+const CONF_LANG = `<section><h3>言語</h3>${seg('lang', '言語', [['ja','日本語'],['en','English<small>準備中</small>', true]])}</section>`;
+$('tConf').innerHTML = CONF_LANG + CONF_VOL + CONF_TEXT;
+$('dConf').querySelector('.conf').innerHTML = `<div>${CONF_TEXT}</div><div>${CONF_VOL}${CONF_LANG}</div>`;
+const confRoots = () => [$('tConf'), $('dConf')];
+function syncConf(){
+  document.documentElement.lang = Settings.get('lang');
+  for (const root of confRoots()){
+    for (const b of root.querySelectorAll('[data-seg]')) b.setAttribute('aria-pressed', String(SEG[b.dataset.seg].get() === b.dataset.v));
+    for (const r of root.querySelectorAll('[data-vol]')){ const c = VOL[r.dataset.vol]; r.value = c.get(); r.nextElementSibling.textContent = c.show ? c.show(Number(r.value)) : r.value; }
+  }
+}
+for (const root of confRoots()){
+  for (const b of root.querySelectorAll('[data-seg]')) b.onclick = e=>{ e.stopPropagation(); if (b.disabled) return; SEG[b.dataset.seg].set(b.dataset.v); syncConf(); };
+  for (const r of root.querySelectorAll('[data-vol]')) r.oninput = ()=>{ const c = VOL[r.dataset.vol]; c.set(Number(r.value)); r.nextElementSibling.textContent = c.show ? c.show(Number(r.value)) : r.value; };
+}
+function setFullscreen(on){
+  const el = document.documentElement;
+  const p = on ? (el.requestFullscreen ? el.requestFullscreen() : null) : (document.fullscreenElement && document.exitFullscreen ? document.exitFullscreen() : null);
+  Promise.resolve(p).catch(()=>view.toast('全画面にできませんでした')).finally(syncConf);
+}
+document.addEventListener('fullscreenchange', syncConf);
 function setConf(open){
   if (open) syncConf();
   $('tConf').classList.toggle('hidden', !open); $('tMenuBtn').setAttribute('aria-expanded', String(open));
 }
 const confOpen = () => !$('tConf').classList.contains('hidden');
-function syncConf(){
-  const l = Settings.get('lang'); document.documentElement.lang = l;
-  for (const b of $('tConf').querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang===l));
-  for (const r of $('tConf').querySelectorAll('[data-vol]')){ r.value = VOL[r.dataset.vol].get(); r.nextElementSibling.textContent = r.value; }
-}
-for (const b of $('tConf').querySelectorAll('[data-lang]')) b.onclick = ()=>{ if (b.disabled) return; Settings.set('lang', b.dataset.lang); syncConf(); };
-for (const r of $('tConf').querySelectorAll('[data-vol]')) r.oninput = ()=>{ r.nextElementSibling.textContent = r.value; VOL[r.dataset.vol].set(Number(r.value)); };
+function openConf(){ syncConf(); $('dMenu').classList.add('hidden'); openDlg('dConf'); $('dConf').querySelector('input')?.focus({preventScroll:true}); }
 $('tMenuBtn').onclick = e=>{ e.stopPropagation(); setConf(!confOpen()); };
 $('tConf').addEventListener('click', e=>e.stopPropagation());
 $('title').addEventListener('click', ()=>{ if (confOpen()) setConf(false); });   // 板の外を押したら閉じる
@@ -5441,7 +5734,8 @@ $('nDef').onclick = ()=>{ $('nameIn').value='ジョナス'; };
 $('nOk').onclick = ()=>{
   const v = $('nameIn').value.trim(); if (!v){ view.toast('名前を入力してください'); return; }
   S.player = v; closeDlg('dName');
-  S.p = { love_j:30, love_t:30, mourn:20, limit:100 }; S.v = {}; S.log=[];
+  S.p = { love_j:30, love_t:30, mourn:20, limit:100 }; S.v = {}; S.log=[]; S.replay = null;
+  Jumps.clear(); ChoiceHistory.clear();
   $('fader').style.opacity = 1; $('title').classList.add('hidden'); $('game').classList.remove('hidden');
   player = new StoryPlayer(SCENE); player.run();
 };
@@ -5454,10 +5748,96 @@ $('hSave').onclick = e=>{ e.stopPropagation(); openSavesWithShot('save'); };
 $('hLoad').onclick = e=>{ e.stopPropagation(); openSavesWithShot('load'); };
 $('mSave').onclick = e=>{ e.stopPropagation(); openSaves('save'); };
 $('mLoad').onclick = e=>{ e.stopPropagation(); openSaves('load'); };
+$('mConf').onclick = e=>{ e.stopPropagation(); openConf(); };
+$('mBack').onclick = e=>{ e.stopPropagation(); if (ChoiceHistory.any()){ closeDlg('dMenu'); backToChoice(); } };
 $('bLoad').onclick = ()=>{ Saves.any() ? openSaves('load') : view.toast('セーブデータがありません'); };
+$('bExtra').onclick = e=>{ e.stopPropagation(); setConf(false); openExtra(); };
 // メニューを開く前に画面を撮っておく（メニューからセーブしたときの絵にする）
-function openMenu(){ S.modal = true; setHud(false); captureShot().then(t=>{ lastShot = t; openDlg('dMenu'); }); }
-$('mTitle').onclick = toTitle; $('eTitle').onclick = toTitle;
+function openMenu(){
+  S.modal = true; setHud(false);
+  $('mBack').setAttribute('aria-disabled', String(!ChoiceHistory.any()));
+  $('mSave').setAttribute('aria-disabled', String(!!S.replay));
+  $('mTitle').textContent = S.replay ? '回想を終える' : 'タイトルへ';
+  captureShot().then(t=>{ lastShot = t; openDlg('dMenu'); });
+}
+// クイックセーブ／ロード（F5 / F9）
+function quickSave(){
+  if (S.replay){ view.toast('回想中はセーブできません'); return; }
+  if (!player?.mark){ view.toast('まだセーブできません'); return; }
+  const mark = player.mark;
+  captureShot().then(t=>{ view.toast(Saves.write('quick', mark, t) ? 'クイックセーブしました' : 'セーブできませんでした（保存領域がいっぱいです）'); renderTitleMenu(); });
+}
+function quickLoad(){
+  const d = Saves.get('quick'); if (!d){ view.toast('クイックセーブがありません'); return; }
+  ask('クイックセーブをロードしますか？\nいまの進行のうち、セーブしていないところは失われます', ()=>loadGame(d));
+}
+$('mTitle').onclick = e=>{ e.stopPropagation(); if (S.replay){ toTitle(); return; } ask('タイトルに戻りますか？\nいまの進行のうち、セーブしていないところは失われます', toTitle); };
+$('eTitle').onclick = toTitle;
+
+/* ---- EXTRA：スチル／回想／音楽／結末。見たもの・通ったもの・聴いたものだけ開く ---- */
+let xTab = 'cg';
+function openExtra(tab){
+  if (tab) xTab = tab;
+  renderExtra(); openDlg('dExtra');
+  $('dExtra').querySelector(`[data-xtab="${xTab}"]`)?.focus({preventScroll:true});
+}
+for (const b of document.querySelectorAll('[data-xtab]')) b.onclick = e=>{ e.stopPropagation(); xTab = b.dataset.xtab; renderExtra(); };
+function renderExtra(){
+  for (const b of document.querySelectorAll('[data-xtab]')) b.setAttribute('aria-selected', String(b.dataset.xtab === xTab));
+  const body = $('xBody'); body.innerHTML = ''; body.scrollTop = 0;
+  const btn = (text, on, f, cls = '') => { const b = document.createElement('button'); b.innerHTML = text; b.className = cls; if (!on) b.disabled = true; else b.onclick = e=>{ e.stopPropagation(); f(); }; return b; };
+  if (xTab === 'cg'){
+    const g = document.createElement('div'); g.className = 'xcg';
+    for (const [k, url] of Object.entries(CG_IMG)){
+      const on = Extra.has('cg', k), b = btn(on ? '' : '？', on, ()=>{ $('cgView').style.backgroundImage = `url(${url})`; openDlg('cgView'); });
+      if (on) b.style.backgroundImage = `url(${url})`; b.setAttribute('aria-label', on ? 'スチル ' + k : '未開放');
+      g.append(b);
+    }
+    body.append(g);
+  } else if (xTab === 'scene'){
+    const p = document.createElement('p'); p.className = 'xnote'; p.textContent = '通った場面を、その場面の終わりまでもう一度見られます（隠し変数はすべて満たした状態で流れます。セーブはできません）';
+    body.append(p);
+    let list = null, ch = '';
+    for (const a of ANCHORS){
+      const [chapter, scene = ''] = a.label.split('|');
+      const group = chapter === '回想' ? ch : chapter;   // 回想は、その章の中の場面として並べる
+      if (group !== ch || !list){ ch = group; const h = document.createElement('h3'); h.className = 'xch'; h.textContent = group; list = document.createElement('div'); list.className = 'xlist'; body.append(h, list); }
+      const on = Extra.has('scene', a.label);
+      list.append(btn(on ? esc(chapter === '回想' ? '回想｜' + scene : scene || chapter) : '？？？', on, ()=>startReplay(a)));
+    }
+  } else if (xTab === 'music'){
+    const T = window.HHBgm?.TRACKS || {}, now = window.HHBgm?.now?.() || '';
+    const list = document.createElement('div'); list.className = 'xlist wide';
+    Object.entries(T).forEach(([k, t], i)=>{
+      const on = window.HHBgm.heard(k);
+      list.append(btn(`<span class="num">${pad2(i+1)}</span>${on ? esc(t.title) : '？？？'}`, on, ()=>{ HHBgm.play(k + ' 1'); setTimeout(renderExtra, 50); }, now === k ? 'on' : ''));
+    });
+    const p = document.createElement('p'); p.className = 'xnote'; p.textContent = 'ゲームの中で流れた曲を聴けます。閉じるとタイトルの曲に戻ります';
+    body.append(p, list);
+    if (!window.HHBgm) p.textContent = 'BGM を読み込めませんでした';
+  } else {
+    const list = document.createElement('div'); list.className = 'xlist wide';
+    for (const e of ENDINGS){
+      const on = Extra.has('end', e.id);
+      list.append(btn(`<span class="num">${e.id}</span>${on ? esc(e.n) : '？？？'}`, false, null));
+    }
+    const p = document.createElement('p'); p.className = 'xnote'; p.textContent = `見た結末　${ENDINGS.filter(e=>Extra.has('end', e.id)).length} / ${ENDINGS.length}`;
+    body.append(p, list);
+  }
+}
+// EXTRA を閉じたら、音楽室で鳴らした曲をやめてタイトルの曲に戻す
+new MutationObserver(()=>{ if ($('dExtra').classList.contains('hidden')) window.HHBgm?.release?.(); }).observe($('dExtra'), {attributes:true, attributeFilter:['class']});
+$('cgView').addEventListener('click', e=>{ e.stopPropagation(); closeDlg('cgView'); });
+// 回想：隠し変数はすべて満たした状態で、選んだ @phase から次の @phase の手前まで流す
+const REPLAY_VARS = { filou:5, liv:4, leif:4, karil:3 };
+function startReplay(a){
+  closeDlg('dExtra'); window.HHBgm?.release?.();
+  S.v = {...REPLAY_VARS}; S.p = { love_j:30, love_t:30, mourn:20, limit:100 }; S.log = [];
+  Jumps.clear(); ChoiceHistory.clear();
+  S.replay = { label: a.label };
+  playFrom(a.order_id, a.bg);
+}
+function finishReplay(){ if (!S.replay) return; toTitle(); }
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); closeDlg(b.dataset.close); });
 const inGame = () => !$('game').classList.contains('hidden');
 let pressT = 0, longPressed = false;
@@ -5483,10 +5863,16 @@ stage.addEventListener('wheel', e=>{
 }, {passive:true});
 addEventListener('keydown', e=>{
   // 重なったダイアログは上から閉じる（タイトルのロード画面も）
-  if (e.key==='Escape'){ for (const id of ['dConfirm','dSave']) if (!$(id).classList.contains('hidden')){ if (id==='dConfirm') confirmYes = null; closeDlg(id); return; } }
+  if (!$('staff').classList.contains('hidden')){ if (['Escape','Enter',' '].includes(e.key)){ e.preventDefault(); staffDone?.(); } return; }   // スタッフロール中は飛ばす操作だけ
+  if (e.key==='Escape'){ for (const id of ['dConfirm','cgView','dSave','dConf','dExtra']) if (!$(id).classList.contains('hidden')){ if (id==='dConfirm') confirmYes = null; closeDlg(id); return; } }
+  if ((e.key==='f' || e.key==='F') && !e.target.closest('input') && !e.ctrlKey && !e.metaKey){ setFullscreen(!document.fullscreenElement); return; }
   if (!inGame() || e.target.closest('input')) return;
   if (e.key==='Escape'){ if (textHidden()){ setHideText(false); return; } for(const id of ['dLog','dMenu']) if(!$(id).classList.contains('hidden')){ closeDlg(id); return; } if(!S.modal) openMenu(); return; }
+  // F5 / F9：クイックセーブ／ロード（ブラウザの再読み込みは止める）
+  if (e.key==='F5'){ e.preventDefault(); if (!document.querySelector('.dlg:not(.hidden)')) quickSave(); return; }
+  if (e.key==='F9'){ e.preventDefault(); if (!document.querySelector('.dlg:not(.hidden)')) quickLoad(); return; }
   if (S.modal) return;
+  if (e.key==='Backspace'){ e.preventDefault(); backToChoice(); return; }
   if (e.key==='Control' && !e.repeat){ skipHeld = true; S.skip = true; markMode(); fireAdvance(); return; }
   if (e.key==='h' || e.key==='H'){ setHideText(!textHidden()); return; }
   if (textHidden()){ setHideText(false); return; }
@@ -5496,6 +5882,12 @@ addEventListener('keydown', e=>{
 });
 addEventListener('keyup', e=>{ if (e.key==='Control' && skipHeld){ skipHeld = false; S.skip = false; markMode(); } });
 addEventListener('blur', ()=>{ if (skipHeld){ skipHeld = false; S.skip = false; markMode(); } });
+// タブが裏に回ったら、オートとスキップを止めておく（戻ったらオートだけ再開）。BGM は js/bgm.js が止める
+let autoPaused = false;
+document.addEventListener('visibilitychange', ()=>{
+  if (document.hidden){ if (S.auto){ autoPaused = true; setAuto(false); } if (S.skip || skipHeld){ skipHeld = false; setSkip(false); } SE.stopAll(); }
+  else if (autoPaused){ autoPaused = false; if (inGame() && player) setAuto(true); }
+});
 
 /* ============ 5.5 デバッグ（Aube の AubeDebugWindow を踏襲） ============
    ・登録簿（DebugRegistry）と画面（DebugWindow）を分ける。登録はいつでもでき、画面は開くたびに組み直す
@@ -5614,6 +6006,15 @@ addEventListener('keydown', e=>{
   for (const ev of ['pointerup','pointercancel']) stage.addEventListener(ev, e=>{ fingers.delete(e.pointerId); clearTimeout(t); }, true);
 }
 
+// 飛び先の背景：@phase の直後（最初の台詞まで）に @bg があればそれ、なければ直前の背景（回想とデバッグで使う）
+for (const a of ANCHORS){
+  let k = SCENE.orders.findIndex(o=>o.order_id===a.order_id);
+  for (; k >= 0 && k < SCENE.orders.length; k++){
+    const o = SCENE.orders[k];
+    if (o.order_type==='Talk' || o.order_type==='Descriptive' || o.order_type==='Choice') break;
+    if (o.order_type==='ChangeBackground'){ a.bg = o.file_path; break; }
+  }
+}
 /* ---- HOTHOUSE のデバッグコマンド ---- */
 // 指定の order_id から再生する。途中から入るので、背景と画面の状態だけ整えてから始める
 function playFrom(orderId, bg){
@@ -5631,15 +6032,6 @@ function registerHothouseDebug(){
   const ADV = 'シーン', SYS = 'システム', INFO = '情報';
   // シーン：@phase ごとに飛び先を並べる。章の切れ目に見出しを入れる
   const seenChapters = new Set(); let order = 0;
-  // 飛び先の背景：@phase の直後（最初の台詞まで）に @bg があればそれ、なければ直前の背景
-  for (const a of ANCHORS){
-    let k = SCENE.orders.findIndex(o=>o.order_id===a.order_id);
-    for (; k >= 0 && k < SCENE.orders.length; k++){
-      const o = SCENE.orders[k];
-      if (o.order_type==='Talk' || o.order_type==='Descriptive' || o.order_type==='Choice') break;
-      if (o.order_type==='ChangeBackground'){ a.bg = o.file_path; break; }
-    }
-  }
   for (const a of ANCHORS){
     const [chapter, scene=''] = a.label.split('|');
     // 見出しは章ごとに一度だけ。回想は、その章の中の場面として扱う
@@ -5673,6 +6065,16 @@ function registerHothouseDebug(){
   DebugService.toggle(FLAG, 'タイトルに棚を出す', ()=>!$('shelf').classList.contains('hidden'), v=>$('shelf').classList.toggle('hidden', !v), {order:19, note:'結末の回収要素。通常は隠している'});
   DebugService.button(FLAG, '棚の記録を消す', ()=>{ Items.reset(); renderShelf(); }, {buttonText:'消す', order:30});
 
+  // 周回の記録：既読と EXTRA
+  const REC = '記録';
+  DebugService.int(REC, '既読の行数', ()=>Read.size(), null, {order:0});
+  DebugService.button(REC, '既読をすべて消す', ()=>{ Read.clear(); view.toast('既読を消しました'); }, {buttonText:'消す', order:1});
+  DebugService.button(REC, '全文を既読にする', ()=>{ for (const o of SCENE.orders) if (['Talk','Descriptive','Choice'].includes(o.order_type)) Read.add(Read.key(o)); Read.flush(); view.toast('すべて既読にしました'); }, {buttonText:'既読にする', order:2});
+  DebugService.int(REC, '見た結末', ()=>ENDINGS.filter(e=>Extra.has('end', e.id)).length, null, {order:10});
+  DebugService.button(REC, 'EXTRA をすべて開く', ()=>{ Extra.unlockAll(); window.HHBgm?.heardAll?.(); renderTitleMenu(); view.toast('EXTRA をすべて開きました'); }, {buttonText:'開く', order:11, note:'スチル・回想・音楽・結末'});
+  DebugService.button(REC, 'EXTRA の記録を消す', ()=>{ Extra.reset(); window.HHBgm?.heardReset?.(); renderTitleMenu(); view.toast('EXTRA の記録を消しました'); }, {buttonText:'消す', order:12});
+  DebugService.button(REC, 'スタッフロールを流す', ()=>{ DebugService.close(); staffRoll(true); }, {buttonText:'流す', order:20});
+
   DebugService.string(INFO, '現在の場面', ()=>S.phase || '—', null, {order:10});
   DebugService.int(INFO, '現在の order_id', ()=>player ? (SCENE.orders[Math.max(0, player.i-1)]?.order_id ?? 0) : 0, null, {order:11});
   DebugService.string(INFO, '背景', ()=>R.bg || '—', null, {order:20});
@@ -5680,7 +6082,7 @@ function registerHothouseDebug(){
   DebugService.int(INFO, 'オーダー総数', ()=>SCENE.orders.length, null, {order:30});
   DebugService.view(INFO, 'ログ全文', ()=>S.log.map(l=>(l.n ? '【'+l.n+'】' : '')+l.t).join('\n'), {order:40});
 }
-if (DebugService.isAvailable){ registerHothouseDebug(); window.HH = { R, S, SCENE, ANCHORS, playFrom, setSkip, setAuto, Items, evalCond, renderShelf, Saves, loadGame, get player(){ return player; } }; } // コンソールから触るための入口
+if (DebugService.isAvailable){ registerHothouseDebug(); window.HH = { R, S, SCENE, ANCHORS, playFrom, setSkip, setAuto, Items, evalCond, renderShelf, Saves, loadGame, Read, Extra, Settings, ChoiceHistory, Jumps, SE, staffRoll, openExtra, get player(){ return player; } }; } // コンソールから触るための入口
 Stage?.install({ R, S, GameCommandSink, DebugService });   // fx コマンドを GameCommand で受ける
 window.HHBgm?.install({ R, S, GameCommandSink, DebugService, toast: m=>view.toast(m) });   // BGM（js/bgm.js）
 
@@ -5846,7 +6248,7 @@ function frame(t){
   for (const el of document.querySelectorAll('.glass')){
     if (n >= 14) break;
     const b = el.getBoundingClientRect(); if (!b.width) continue;
-    const op = parseFloat(getComputedStyle(el).opacity); if (op <= 0) continue;
+    const cs = getComputedStyle(el), op = parseFloat(cs.opacity); if (op <= 0 || cs.visibility === 'hidden') continue;
     gBuf.set([(b.left-sr.left)/scale, (b.top-sr.top)/scale, b.width/scale, b.height/scale], n*4);
     gR[n] = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0; gA[n] = op; n++;
   }
