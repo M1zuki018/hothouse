@@ -32,7 +32,7 @@ body{font:16px/1.55 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;c
 :is(#title,#game){transition:filter .35s,opacity .35s}
 #title > :is(.logo,.menu){transition:filter .35s}
 #title.conf-open > :is(.logo,.menu){filter:blur(6px)}
-#phase,#dialog,#toast,.panel{position:absolute}
+#dialog,#toast,.panel{position:absolute}
 .nogl .glass{background:rgba(255,255,255,.07);backdrop-filter:blur(14px) saturate(1.8) brightness(1.05);border:1px solid rgba(255,255,255,.2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.3)}
 .nogl #gl{background:radial-gradient(circle at 50% 28%,#2a2a33,#050507 60%)}
 .fadeable{opacity:0;pointer-events:none}
@@ -81,9 +81,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .conf .hint{margin:8px 0 0;font-size:16px;color:var(--mute);letter-spacing:.04em}
 #dConf .conf{display:grid;grid-template-columns:560px 560px;gap:0 72px}
 /* in-game */
-#phase{left:64px;top:56px;display:flex;align-items:baseline;gap:18px;font-size:25px;letter-spacing:.12em;text-shadow:0 2px 18px #000}
-#phase b{color:var(--gold);font-weight:600}
-#phase span{color:var(--ink)}
 #hud{position:absolute;z-index:1;right:54px;bottom:10px;display:flex;align-items:center;gap:12px}
 #hudItems{display:flex;gap:10px}
 #hudItems[hidden]{display:none}
@@ -107,7 +104,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 @keyframes breathe{50%{opacity:.25}}
 #dialog.ready .nx{animation:breathe 2s ease-in-out infinite}
 #game:has(#hud.awake) #modeMark{visibility:hidden}
-#game.hidetext #dialog,#game.hidetext #phase,#game.hidetext #hud,#game.hidetext #modeMark{visibility:hidden}
+#game.hidetext #dialog,#game.hidetext #hud,#game.hidetext #modeMark{visibility:hidden}
 #dialog{inset:0;transition:opacity .2s}
 #dialog,#dialog.on{pointer-events:none}
 #dialog::before{content:"";position:absolute;inset:59% 0 0;background:linear-gradient(transparent,rgba(8,7,12,.88))}
@@ -134,7 +131,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #dialog .tx{min-height:1.65em;font-size:42px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:pretty}
 #dialog.still .tx{font-size:36px}
 #dialog .tx.long{text-align:left}
-.silent #hud,.silent #phase{visibility:hidden}
+.silent #hud{visibility:hidden}
 #dialog .nx{position:absolute;top:100%;left:50%;translate:-50% 4px;color:var(--gold);font-size:19px;opacity:0}
 #dialog.ready .nx{opacity:1}
 #dialog.still .nx{visibility:hidden}
@@ -182,7 +179,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 @media (prefers-reduced-motion:reduce){.ink .lb,.ink .lb::before,.ink .t::after{transition-duration:.01s!important;animation:none!important}}
 .choosing #dialog::before{inset:0;background:radial-gradient(ellipse at center,rgba(8,7,12,.83),transparent 64%)}
 .choosing #dialog .caption{top:50%;bottom:auto;translate:-50% -50%;width:900px}
-.choosing #phase,.choosing #hud{visibility:hidden}
+.choosing #hud{visibility:hidden}
 .choosing #dialog.on{transition:opacity .45s ease-out}
 .nogl .ink .hit{background:rgba(5,5,8,.85)}.nogl .ink{opacity:0;transition:opacity .8s,color .25s}.nogl .ink.on{opacity:1}.nogl #choices.picking .ink{opacity:0;transition:opacity .6s .3s}
 /* dialogs */
@@ -318,7 +315,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   </div>
 
   <div id="game" class="layer hidden">
-    <div id="phase" class="fadeable"><b></b><span></span></div>
     <canvas id="hudSky" aria-hidden="true"></canvas>
     <div id="hud">
       <div id="hudItems" hidden>
@@ -5174,8 +5170,6 @@ const view = {
     }
     prompt.classList.remove('long');
     const showPrompt = hasHead ? !!prompt.textContent : lastShown;
-    clearTimeout(this.phaseTimer);
-    this.show($('phase'), false);
     const box = $('choices'); box.innerHTML = '';
     const slots = {1:[3], 2:[0,3], 3:[0,1,3], 4:[0,1,2,3]}[Math.min(items.length,4)];
     const now = performance.now();
@@ -5216,13 +5210,7 @@ const view = {
   setPhase(t){
     const [chapter, scene = ''] = t.split('|');
     S.phase = scene ? chapter + '｜' + scene : chapter;
-    S.phaseRaw = t;
-    const phase = $('phase');
-    phase.querySelector('b').textContent = chapter;
-    phase.querySelector('span').textContent = scene;
-    this.show(phase, true);
-    clearTimeout(this.phaseTimer);
-    this.phaseTimer = setTimeout(()=>this.show(phase, false), 2400);
+    S.phaseRaw = t;   // 章題は画面に出さない（場面名はセーブ・BGM・結末の判定に使う）
   },
   toast(t){ const el=$('toast'); el.textContent=t; this.show(el,true); clearTimeout(this._tt); this._tt=setTimeout(()=>this.show(el,false),1800); }
 };
@@ -5633,7 +5621,7 @@ function haltPlayer(){
   $('choices').classList.add('hidden'); $('game').classList.remove('choosing','silent'); view.resetDialog();
   S.modal = false; S.auto = S.skip = false; skipHeld = false; markMode(); setHideText(false);
   setHud(false);
-  clearTimeout(view.phaseTimer); clearTimeout(view.choicePromptTimer); view.show($('phase'), false);
+  clearTimeout(view.choicePromptTimer);
   R.chars.forEach(c=>{ c.a=0; c.id=0; }); R.cg=''; R.cgA=0; R.shower=0; R.sparkle=0; R.meteor=0;
 }
 function toTitle(){
