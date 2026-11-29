@@ -821,7 +821,7 @@ void main(){vec2 uv=gl_FragCoord.xy*uTexel;vec2 d=uDir*uTexel;
    uK の並びは stage.js の POST_KEYS と同じ */
 const POST = `precision highp float;
 uniform sampler2D uSrc,uBloomA,uBloomB;uniform vec2 uRes,uView;uniform float uTime;
-uniform float uK[34];uniform vec3 uLift,uGain;
+uniform float uK[38];uniform vec3 uLift,uGain;
 #define EXPO uK[0]
 #define CON uK[1]
 #define SAT uK[2]
@@ -856,6 +856,10 @@ uniform float uK[34];uniform vec3 uLift,uGain;
 #define DIM uK[31]
 #define COLD uK[32]
 #define MOTION uK[33]
+#define HAND uK[34]
+#define HANDGAP uK[35]
+#define HANDFLINCH uK[36]
+#define SHUT uK[37]
 #define TAU 6.2831853
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n*17.31+3.7));}
@@ -916,6 +920,38 @@ vec3 flowers(vec2 p,float prog,float t){vec3 s=vec3(0.);
   f+=exp(-r*r/(bud*bud))*1.2;
   s+=mix(vec3(1.,.72,.82),vec3(1.,.9,.6),h21(vec2(fk,9.)))*f*ph;}
  return s;}
+// 目の前にかざされた手（4章、レイフが目を隠す）。返り値：x 縁までの距離（内側が負）、y 指の丸み（-1〜1）、z 指に沿った位置、w 覆い具合
+// 指はほぼ水平に4本。HANDGAP で指先側ほど広く開く。HAND が 0 に向かうと左へ外れる
+vec4 hand(vec2 p,float t){
+ float g=clamp(HANDGAP-HANDFLINCH*.9,0.,1.3);
+ vec2 o=vec2(-(1.-HAND)*2600.,-(1.-HAND)*220.);
+ if(MOTION>.5){
+  o+=(vec2(vn(vec2(t*1.5,1.)),vn(vec2(t*1.8,7.)))-.5)*vec2(18.,14.);   // 手の震え
+  o.y+=sin(t*1.1)*5.;                                                  // 息
+  o+=vec2(-10.,8.)*HANDFLINCH*sin(t*38.);                              // 殴る音でびくっとする
+  g+=(vn(vec2(t*.7,3.))-.5)*.16;                                       // 指がときどき動く
+ }
+ vec2 q=p-o;
+ float sd=1e5,acr=0.,along=0.;
+ for(int i=0;i<4;i++){float fi=float(i);
+  // 人さし指・中指・くすり指・小指
+  float Y=i==0?172.:i==1?448.:i==2?720.:982.;
+  float G=i==0?-240.:i==1?-80.:i==2?80.:240.;
+  float W=i==0?144.:i==1?142.:i==2?136.:124.;
+  float L=i==0?2330.:i==1?2520.:i==2?2420.:1790.;
+  float yc=Y-.05*(q.x-960.)+g*G*(q.x+400.)/1400.+.000028*(q.x-760.)*(q.x-760.)+sin(q.x*.0021+fi*1.7)*7.;
+  float w=W*(1.06-.13*clamp((q.x+400.)/2400.,0.,1.))+9.*exp(-pow((q.x-430.-fi*35.)/110.,2.))+7.*exp(-pow((q.x-1240.+fi*25.)/95.,2.));
+  float dy=q.y-yc;
+  float tipX=L-w*.9;
+  float e=q.x<tipX?abs(dy)-w:length(vec2((q.x-tipX)*1.15,dy))-w;   // 指先は丸く
+  if(e<sd){sd=e;acr=clamp(dy/w,-1.,1.);along=q.x;}
+ }
+ // 手のひら（画面の左端）
+ float pe=(length((q-vec2(-380.,590.))/vec2(620.,700.))-1.)*620.;
+ if(pe<sd){sd=pe;acr=0.;along=-1e4;}
+ float soft=24.+12.*vn(q*.004+3.);   // 目の前なのでピントが合わない
+ return vec4(sd,acr,along,1.-smoothstep(-soft,soft,sd));
+}
 void main(){
  vec2 fc=gl_FragCoord.xy;vec2 uv=fc/uView;vec2 p=vec2(uv.x,1.-uv.y)*uRes;
  float t=uTime;
@@ -958,6 +994,20 @@ void main(){
   float crack=max(exp(-sa*sa*.18),exp(-rr*rr*.12)*step(.5,h21(vec2(floor(a/TAU*13.),floor(r/180.)))));
   crack*=step(r,SHATTER*1500.)*(1.-smoothstep(.35,1.,SHATTER));
   col+=vec3(1.,.82,.9)*crack*1.3;col*=1.-SHATTER*.25;}
+ // 目の前の手：ピンぼけの影、縁から赤く透ける光、表に少し回るまわりの明かり
+ if(HAND>.001){vec4 hd=hand(p,t);
+  if(hd.x>0.)col*=1.-.42*exp(-hd.x/40.)*smoothstep(0.,.08,HAND);   // すきまの縁は指の影で暗い
+  if(hd.w>.001){float inside=max(-hd.x,0.);
+   // 手の向こうの光は、ぼかし済みの明るいところだけで拾う（景色をずらして混ぜると、人物の輪郭が手に透けてしまう）
+   vec3 behind=texture2D(uBloomA,uv).rgb*.7+texture2D(uBloomB,uv).rgb*1.5;
+   float lb=dot(behind,vec3(.3,.59,.11));
+   float cyl=1.-hd.y*hd.y;
+   vec3 hc=vec3(.075,.044,.038)*(.4+.6*cyl)*(1.+(vn(p*.018+3.)-.5)*.3);
+   hc*=1.-.4*cyl*(exp(-pow((hd.z-1240.)/16.,2.))+exp(-pow((hd.z-455.)/18.,2.)));   // 関節のしわ
+   hc+=behind*.09*(.25+.75*cyl);                                                    // まわりの明かり
+   hc+=vec3(1.,.26,.12)*(lb*1.3+.06)*exp(-inside/30.)*1.1;                         // 縁から透ける血の色
+   col=mix(col,hc,hd.w*smoothstep(0.,.08,HAND));}
+ }
  // 色調
  col*=EXPO*(1.-DIM*.6);
  float tmp=TEMP-COLD*.9;
@@ -982,8 +1032,10 @@ void main(){
  // ビネット・鼓動
  vec2 v=uv-.5;float vg=dot(v,v);col*=1.-vg*(VIG+PULSE*1.6+DIM*.4);
  // まぶた（目覚め）
- if(WAKE<.999){float op=WAKE;float x=(uv.x-.5)*2.;float lid=op*.62*sqrt(max(1.-x*x*.7,0.));
-  float y=abs(uv.y-.5);float m=smoothstep(lid-.03,lid+.02,y);col*=1.-m;}
+ // まぶた（目覚め・目をつぶる）
+ float op=min(WAKE,1.-SHUT);
+ if(op<.999){float x=(uv.x-.5)*2.;float lid=op*.62*sqrt(max(1.-x*x*.7,0.));
+  float y=abs(uv.y-.5);float m=smoothstep(lid-.03,lid+.02,y);col*=(1.-m)*smoothstep(0.,.06,op);}
  // 粒状感
  col+=(h21(fc+fract(t*7.3)*91.)-.5)*GRAIN*.09;
  col+=(h21(fc*1.37+3.)-.5)/255.;
