@@ -28,8 +28,8 @@ body{font:16px/1.55 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;c
 .dlg:not(.hidden) .panel{animation:glassIn .55s cubic-bezier(.25,1.35,.4,1) both}
 @keyframes glassIn{from{opacity:0;scale:.9}to{opacity:1;scale:1}}
 /* ダイアログを開いたら、奥の文字は硝子の後ろへ退く（暗幕はWebGL側で、硝子だけ避けて掛ける） */
-#stage:has(.dlg:not(.hidden)) :is(#title,#game){filter:blur(7px) brightness(.62);transition:filter .35s}
-:is(#title,#game){transition:filter .35s}
+#stage:has(.dlg:not(.hidden)) :is(#title,#game){filter:blur(8px) brightness(.6);opacity:.3}
+:is(#title,#game){transition:filter .35s,opacity .35s}
 #phase,#dialog,#toast,.panel{position:absolute}
 .nogl .glass{background:rgba(255,255,255,.07);backdrop-filter:blur(14px) saturate(1.8) brightness(1.05);border:1px solid rgba(255,255,255,.2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.3)}
 .nogl #gl{background:radial-gradient(circle at 50% 28%,#2a2a33,#050507 60%)}
@@ -6283,17 +6283,19 @@ function frame(t){
   const dt = t - lastFrame; lastFrame = t;
   const sr = stage.getBoundingClientRect(); let n = 0;
   const ease = reducedMotion.matches ? 1 : 1 - Math.exp(-dt/70);
-  for (const el of document.querySelectorAll('.glass')){
-    if (n >= 14) break;
-    if (el.closest('.hidden')) continue;
+  /* 14枚まで。あふれたら開いているダイアログ（とトースト）を優先し、後ろの硝子から落とす。並びは奥→手前 */
+  const isTop = el => !!el.closest('.dlg') || el.id === 'toast';
+  const live = [...document.querySelectorAll('.glass')].filter(el => !el.closest('.hidden'));
+  const order = [...live.filter(el => !isTop(el)), ...live.filter(isTop)].slice(-14);
+  for (const el of order){
     const b = el.getBoundingClientRect(); if (!b.width) continue;
     const cs = getComputedStyle(el), op = parseFloat(cs.opacity); if (op <= 0 || cs.visibility === 'hidden') continue;
     gBuf.set([(b.left-sr.left)/scale, (b.top-sr.top)/scale, b.width/scale, b.height/scale], n*4);
     gR[n] = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0; gA[n] = op;
-    const live = el.getAttribute('aria-disabled') !== 'true' && el.tagName === 'BUTTON';
+    const act = el.getAttribute('aria-disabled') !== 'true' && el.tagName === 'BUTTON';
     const st = glassState.get(el) || { h:0, p:0 }; glassState.set(el, st);
-    st.h += ((live && el.matches(':hover')) - st.h) * ease; st.p += ((live && el.matches(':active')) - st.p) * ease;
-    gS.set([st.h, st.p, el.classList.contains('panel') ? 1 : 0, (el.closest('.dlg') || el.id === 'toast') ? 1 : 0], n*4); n++;
+    st.h += ((act && el.matches(':hover')) - st.h) * ease; st.p += ((act && el.matches(':active')) - st.p) * ease;
+    gS.set([st.h, st.p, el.classList.contains('panel') ? 1 : 0, isTop(el) ? 1 : 0], n*4); n++;
   }
   dimNow += ((document.querySelector('.dlg:not(.hidden)') ? .45 : 0) - dimNow) * (reducedMotion.matches ? 1 : 1 - Math.exp(-dt/120));
   cP.fill(0); cH.fill(0);
