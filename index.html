@@ -5742,10 +5742,16 @@ $('nDef').onclick = ()=>{ $('nameIn').value='ジョナス'; };
 $('nOk').onclick = ()=>{
   const v = $('nameIn').value.trim(); if (!v){ view.toast('名前を入力してください'); return; }
   S.player = v; closeDlg('dName');
-  S.p = { love_j:30, love_t:30, mourn:20, limit:100 }; S.v = {}; S.log=[]; S.replay = null;
+  S.p = { love_j:30, love_t:30, mourn:20, limit:100 }; S.v = {}; S.log=[]; S.replay = null; S.phase = ''; S.phaseRaw = '';
   Jumps.clear(); ChoiceHistory.clear();
-  $('fader').style.opacity = 1; $('title').classList.add('hidden'); $('game').classList.remove('hidden');
-  player = new StoryPlayer(SCENE); player.run();
+  // タイトルから本編へ：画面と曲を一緒に暗くし、黒で一拍おいてから始める
+  if (S.starting) return; S.starting = true;
+  window.HHBgm?.leaveTitle?.(1.6);
+  tween(1.3, k=>$('fader').style.opacity = k).then(()=>sleep(.6)).then(()=>{
+    S.starting = false;
+    $('fader').style.opacity = 1; $('title').classList.add('hidden'); $('game').classList.remove('hidden');
+    player = new StoryPlayer(SCENE); player.run();
+  });
 };
 $('nameIn').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.stopPropagation(); $('nOk').click(); } });
 $('hLog').onclick = e=>{ e.stopPropagation(); openLog(); };
