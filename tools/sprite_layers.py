@@ -1,49 +1,61 @@
 #!/usr/bin/env python3
-"""立ち絵の差分（1枚絵）から、胴体・表情・腕のレイヤーを切り出す。
+"""立ち絵の差分（1枚絵）から、表情とポーズのレイヤーを作る。
 
 使い方：
     python3 tools/sprite_layers.py assets/chr_01_khalil.png 差分のフォルダ [--out assets]
 
-差分のフォルダには、元の立ち絵と同じ大きさ（1024×1536）・同じ構図の1枚絵を置く。
-    chr_01_khalil_Smile.png   … 表情差分（顔まわりだけ変えた絵）
-    chr_01_khalil_P2.png      … ポーズ差分（腕まわりだけ変えた絵）。P1 は元の立ち絵の腕
-ファイル名の「_」より後ろが表情名・ポーズ名になる（P と数字ならポーズ）。
+差分のフォルダには、元の立ち絵と同じ構図の1枚絵を置く（大きさが1〜2px違っても合わせる）。
+    chr_01_khalil_Cold.png   … 表情差分
+    chr_01_khalil_P2.png     … ポーズ差分（P と数字）
+ファイル名の「_」より後ろが表情名・ポーズ名になる。
 
-書き出すもの（--out。既定は元の立ち絵と同じフォルダ）：
-    chr_01_khalil_body.png         胴体：表情で変わる範囲と、ポーズで変わる範囲を抜いた絵
-    chr_01_khalil_face_Default.png 表情：表情で変わる範囲（すべての表情を合わせた範囲）だけ。Default は元の絵
-    chr_01_khalil_face_Smile.png …
-    chr_01_khalil_arms_P1.png …    腕：ポーズで変わる範囲だけ。P1 は元の絵
-胴体・表情・腕を重ねると、差分の1枚絵とぴったり同じになる（ふちはぼかさない）。
-
-生成ツールの差分は、目・口などが離れた小さな塊になったり、髪の流れまで少し変わったりする。
-違う画素を大きくつないで（--close）ひとかたまりの範囲にし、その範囲をまるごと差し替える。
-体に残る小さな色のずれ（--threshold 未満・--min-area 未満）は無視する。
-
-すでに書き出したレイヤーがあれば、そこから前の差分を組み立て直して、新しい差分と一緒に切り出し直す
-（範囲が広がっても、前の表情・ポーズがずれない）。差分の元の1枚絵を取っておく必要はない。
+生成ツールの差分は、顔だけと頼んでも体や髪まで少しずつ描き直されている。なので：
+  表情：顔の範囲（tools/sprite_faces.json に書いた楕円）だけを、頭の位置を合わせて切り出し、ふちをぼかす
+        → chr_01_khalil_face_Cold.png（元の絵と同じ大きさ。顔のまわり以外は透明）
+  ポーズ：絵をまるごと胴体として使う。元の絵とくらべた頭のずれ（dx, dy）を測って sprite_faces.json に残す
+        → chr_01_khalil_pose_P2.png
+ゲームは「胴体（元の絵 か ポーズの絵）」の上に「表情」を、ポーズの頭のずれだけ動かして重ねる。
+最後に、index.html の CHARS に書く layers を表示する（前に作った表情・ポーズも出力先から拾って含める）。
 """
-import argparse, os, re, sys
+import argparse, json, os, re, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-
-def load(path):
-    return np.asarray(Image.open(path).convert('RGBA')).astype(np.float32)
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def diff_mask(a, b, threshold, min_area, close):
-    """a と b で違う範囲。色は不透明度を掛けてから比べる。細い髪の違いもつないでひとかたまりにする"""
-    pa = a[..., :3] * (a[..., 3:] / 255); pb = b[..., :3] * (b[..., 3:] / 255)
-    d = np.maximum(np.abs(pa - pb).max(-1), np.abs(a[..., 3] - b[..., 3])) > threshold
-    m = ndimage.binary_closing(d, iterations=close)
-    m = ndimage.binary_fill_holes(m)
-    lab, n = ndimage.label(m)
-    if n == 0: return m
-    area = ndimage.sum(m, lab, range(1, n + 1))
-    keep = np.zeros(n + 1, bool); keep[1:] = area >= min_area
-    return keep[lab]
+def load(path, size=None):
+    im = Image.open(path).convert('RGBA')
+    if size and im.size != size: im = im.resize(size, Image.LANCZOS)
+    return np.asarray(im).astype(np.float32)
+
+
+def edges(a):
+    g = a[..., :3].mean(-1) * a[..., 3] / 255
+    return np.hypot(ndimage.sobel(g, 0), ndimage.sobel(g, 1))
+
+
+def head_shift(D, V, face, r):
+    """顔の範囲で、V の頭が D の頭からどれだけずれているか（輪郭の重なりがいちばん大きい位置）"""
+    cx, cy, rx, ry = face
+    y0, y1, x0, x1 = cy - ry, cy + ry, cx - rx, cx + rx
+    a = edges(D)[y0:y1, x0:x1]; b = edges(V); best = (0, 0, -1.0)
+    na = np.sqrt((a * a).sum()) + 1e-9
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            w = b[y0 + dy:y1 + dy, x0 + dx:x1 + dx]
+            if w.shape != a.shape: continue
+            c = float((a * w).sum() / (na * (np.sqrt((w * w).sum()) + 1e-9)))
+            if c > best[2]: best = (dx, dy, c)
+    return best
+
+
+def ellipse(shape, face, feather):
+    cx, cy, rx, ry = face
+    yy, xx = np.mgrid[:shape[0], :shape[1]]
+    m = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1
+    return np.clip(ndimage.gaussian_filter(m.astype(np.float32), feather), 0, 1)
 
 
 def save(arr, path):
@@ -51,73 +63,47 @@ def save(arr, path):
     print('  書き出し', path)
 
 
-def rebuild(out, stem, D):
-    """書き出し済みのレイヤーから、前の差分の1枚絵を組み立て直す。
-    その種類の範囲 ＝ 既定のレイヤー（face_Default / arms_P1）に絵がある画素（元の絵が不透明な範囲）
-                   ＋ このレイヤーに絵がある画素（元の絵が透明なところにはみ出した髪など）"""
-    faces, poses = {}, {}
-    for kind, first, dst in (('face', 'Default', faces), ('arms', 'P1', poses)):
-        fp = os.path.join(out, f'{stem}_{kind}_{first}.png')
-        if not os.path.exists(fp): continue
-        base = load(fp)[..., 3] > 0
-        for f in os.listdir(out):
-            m = re.fullmatch(re.escape(stem) + '_' + kind + r'_([A-Za-z0-9]+)\.png', f)
-            if not m or m.group(1) == first: continue
-            L = load(os.path.join(out, f)); r = base | (L[..., 3] > 0)
-            V = D.copy(); V[r] = L[r]; dst[m.group(1)] = V
-    return faces, poses
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('default', help='元の立ち絵（Default）')
-    ap.add_argument('variants', help='差分の1枚絵を置いたフォルダ')
+    ap.add_argument('variants', nargs='?', help='差分の1枚絵を置いたフォルダ（省略すると layers の行だけ表示）')
     ap.add_argument('--out', help='書き出し先（既定：元の立ち絵と同じフォルダ）')
-    ap.add_argument('--threshold', type=float, default=28, help='これより小さな色の違いは無視（0〜255）')
-    ap.add_argument('--min-area', type=int, default=300, help='これより小さな違いの塊は無視（画素数）')
-    ap.add_argument('--close', type=int, default=14, help='違う画素を何画素の幅までつないでひとかたまりにするか')
-    ap.add_argument('--grow', type=int, default=6, help='違う部分のまわりを何画素ふくらませて切り出すか')
+    ap.add_argument('--feather', type=float, default=14, help='表情のふちのぼかし（画素）')
+    ap.add_argument('--search', type=int, default=24, help='頭のずれを探す範囲（画素）')
     args = ap.parse_args()
 
-    base_path = args.default
-    stem = os.path.splitext(os.path.basename(base_path))[0]
-    out = args.out or os.path.dirname(base_path) or '.'
-    D = load(base_path)
-    faces, poses = rebuild(out, stem, D)
-    if faces or poses: print('前のレイヤーから組み立て直した差分：', ', '.join(sorted(faces) + sorted(poses)))
-    for f in sorted(os.listdir(args.variants)):
+    stem = os.path.splitext(os.path.basename(args.default))[0]
+    out = args.out or os.path.dirname(args.default) or '.'
+    cfg_path = os.path.join(HERE, 'sprite_faces.json')
+    cfg = json.load(open(cfg_path, encoding='utf-8'))
+    if stem not in cfg: sys.exit(f'{cfg_path} に {stem} の顔の範囲（face: [中心x, 中心y, 横の半径, 縦の半径]）を書いてください')
+    face = cfg[stem]['face']
+    poses = cfg[stem].setdefault('poses', {})
+    D = load(args.default); size = (D.shape[1], D.shape[0])
+
+    for f in sorted(os.listdir(args.variants)) if args.variants else []:
         m = re.fullmatch(re.escape(stem) + r'_([A-Za-z0-9]+)\.png', f)
-        if not m or m.group(1) in ('body', 'Default'): continue
-        name = m.group(1); img = load(os.path.join(args.variants, f))
-        if img.shape != D.shape:
-            sys.exit(f'{f} の大きさ {img.shape[1]}×{img.shape[0]} が元の絵 {D.shape[1]}×{D.shape[0]} と違います')
-        (poses if re.fullmatch(r'P\d+', name) else faces)[name] = img
-    if not faces and not poses: sys.exit('差分が見つかりません（' + stem + '_表情名.png / ' + stem + '_P2.png）')
+        if not m or m.group(1) == 'Default': continue
+        name = m.group(1); V = load(os.path.join(args.variants, f), size)
+        dx, dy, c = head_shift(D, V, face, args.search)
+        if re.fullmatch(r'P\d+', name):
+            save(V, os.path.join(out, f'{stem}_pose_{name}.png'))
+            poses[name] = [dx, dy]
+            print(f'    頭のずれ dx={dx} dy={dy}（一致度 {c:.2f}）')
+        else:
+            Vs = np.roll(np.roll(V, -dy, 0), -dx, 1)
+            layer = Vs.copy(); layer[..., 3] *= ellipse(D.shape[:2], face, args.feather)
+            save(layer, os.path.join(out, f'{stem}_face_{name}.png'))
+            print(f'    頭を合わせた量 dx={dx} dy={dy}（一致度 {c:.2f}）' + ('　※一致度が低い。顔の向きが元の絵と違うかもしれない' if c < .45 else ''))
+    with open(cfg_path, 'w', encoding='utf-8') as fp: json.dump(cfg, fp, ensure_ascii=False, indent=1)
 
-    def region(vs):
-        U = np.zeros(D.shape[:2], bool)
-        for name, V in vs.items():
-            m = diff_mask(D, V, args.threshold, args.min_area, args.close)
-            if not m.any(): print(f'  {name}：元の絵との違いが見つかりません'); continue
-            ys, xs = np.where(m); print(f'  {name}：範囲 x {xs.min()}–{xs.max()} / y {ys.min()}–{ys.max()}')
-            U |= m
-        return ndimage.binary_dilation(U, iterations=args.grow) if U.any() else U
-    UF, UA = region(faces), region(poses)
-    if (UF & UA).any(): print('  注意：表情の範囲と腕の範囲が重なっています（重なったところは腕が上に来る）')
-
-    body = D.copy(); body[UF | UA, 3] = 0
-    save(body, os.path.join(out, f'{stem}_body.png'))
-    for kind, U, vs, first in (('face', UF, faces, 'Default'), ('arms', UA, poses, 'P1')):
-        if not vs: continue
-        for name, V in [(first, D)] + sorted(vs.items()):
-            layer = V.copy(); layer[~U, 3] = 0
-            save(layer, os.path.join(out, f'{stem}_{kind}_{name}.png'))
-
-    print('\nindex.html の CHARS に書く：')
+    pat = re.escape(stem) + r'_face_([A-Za-z0-9]+)\.png'
+    faces = sorted(re.fullmatch(pat, f).group(1) for f in os.listdir(out) if re.fullmatch(pat, f))
+    have = {n: poses[n] for n in sorted(poses) if os.path.exists(os.path.join(out, f'{stem}_pose_{n}.png'))}
     parts = []
-    if faces: parts.append('faces:[' + ', '.join(f"'{n}'" for n in ['Default'] + sorted(faces)) + ']')
-    if poses: parts.append('arms:[' + ', '.join(f"'{n}'" for n in ['P1'] + sorted(poses)) + ']')
-    print('  layers:{ ' + ', '.join(parts) + ' }')
+    if faces: parts.append('faces:[' + ','.join(f"'{n}'" for n in faces) + ']')
+    if have: parts.append('poses:{' + ','.join(f'{n}:[{v[0]},{v[1]}]' for n, v in have.items()) + '}')
+    print('\nindex.html の CHARS（' + stem + '）に書く：\n  layers:{' + ', '.join(parts) + '}')
 
 
 if __name__ == '__main__':
