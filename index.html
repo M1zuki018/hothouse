@@ -32,16 +32,33 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 /* title */
 #title .logo{position:absolute;left:0;right:0;top:520px;text-align:center;font:600 132px/1 "Cormorant Garamond",serif;letter-spacing:.32em;padding-left:.32em;background:linear-gradient(180deg,#f6e2ad,#b8892f 70%,#7a5a1d);-webkit-background-clip:text;background-clip:text;color:transparent}
-#title .sub{position:absolute;left:0;right:0;top:680px;text-align:center;font-size:24px;color:var(--silver);letter-spacing:.4em}
-#title .menu{position:absolute;left:760px;top:780px;width:400px;display:grid;gap:22px}
+#title .menu{position:absolute;left:760px;top:740px;width:400px;display:grid;gap:22px}
 .gbtn{position:relative;height:76px;border-radius:38px;font-size:28px;letter-spacing:.2em;color:var(--ink)}
 .gbtn:hover{color:#fff;text-shadow:0 0 18px rgba(255,236,190,.7)}
 .gbtn[aria-disabled=true]{color:var(--mute)}
+/* 結末の棚：通常は出さない（デバッグ「分岐 › タイトルに棚を出す」でだけ表示） */
 #shelf{position:absolute;left:0;right:0;top:250px;display:flex;justify-content:center;align-items:flex-end;gap:34px;pointer-events:none}
 #shelf::after{content:"";position:absolute;left:50%;top:100%;width:760px;margin-left:-380px;height:2px;background:linear-gradient(90deg,transparent,rgba(217,174,85,.55),transparent)}
 #shelf .slot{width:96px;height:150px;opacity:.85}
 #shelf .slot svg{width:100%;height:100%;overflow:visible}
-#title .note{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-size:18px;color:var(--mute)}
+/* タイトル右上：ハンバーガー → 設定の硝子板 */
+#tMenuBtn{position:absolute;right:56px;top:48px;width:76px;height:76px;border-radius:38px;display:grid;place-content:center;gap:8px}
+#tMenuBtn span{display:block;width:30px;height:2px;background:var(--ink);border-radius:1px;transition:transform .3s,opacity .2s}
+#tMenuBtn:hover span{background:#fff;box-shadow:0 0 12px rgba(255,236,190,.7)}
+#tMenuBtn[aria-expanded=true] span:nth-child(1){transform:translateY(10px) rotate(45deg)}
+#tMenuBtn[aria-expanded=true] span:nth-child(2){opacity:0}
+#tMenuBtn[aria-expanded=true] span:nth-child(3){transform:translateY(-10px) rotate(-45deg)}
+#tConf{position:absolute;right:56px;top:144px;width:520px;padding:36px 44px 40px;border-radius:32px}
+#tConf h3{margin:0 0 16px;font-size:20px;font-weight:600;letter-spacing:.3em;color:var(--gold)}
+#tConf .seg{margin-bottom:32px}
+#tConf .seg{display:flex;gap:12px}
+#tConf .seg button{flex:1;height:56px;border-radius:28px;font-size:22px;letter-spacing:.1em;border:1px solid rgba(255,255,255,.2);color:var(--silver)}
+#tConf .seg button[aria-pressed=true]{border-color:var(--gold);color:var(--ink);background:rgba(217,174,85,.14)}
+#tConf .seg button:disabled{cursor:default;opacity:.45}
+#tConf .seg small{margin-left:8px;font-size:15px;letter-spacing:.05em}
+#tConf .vol{display:grid;grid-template-columns:72px 1fr 48px;align-items:center;gap:18px;height:52px;font-size:22px}
+#tConf .vol output{text-align:right;font:600 22px/1 "Cormorant Garamond",serif;color:var(--silver);font-variant-numeric:tabular-nums}
+#tConf input[type=range]{width:100%;height:28px;margin:0;background:none;accent-color:var(--gold);cursor:pointer}
 /* in-game */
 #phase{left:64px;top:56px;display:flex;align-items:baseline;gap:18px;font-size:25px;letter-spacing:.12em;text-shadow:0 2px 18px #000}
 #phase b{color:var(--gold);font-weight:600}
@@ -158,14 +175,26 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   <canvas id="gl" width="1920" height="1080"></canvas>
 
   <div id="title" class="layer">
-    <div id="shelf" aria-hidden="true"></div>
+    <div id="shelf" class="hidden" aria-hidden="true"></div>
     <div class="logo">HOTHOUSE</div>
-    <div class="sub">温室の死者たち</div>
     <div class="menu">
       <button class="gbtn glass" id="bStart">はじめから</button>
-      <button class="gbtn glass" id="bConf" aria-disabled="true">設定</button>
+      <button class="gbtn glass" id="bCont" aria-disabled="true">続きから</button>
     </div>
-    <div class="note">モック版　素材はすべて仮　クリック／Enter：送る　ホイール上：ログ　右クリック／H：文字を隠す　Ctrl：スキップ　A：オート</div>
+    <button id="tMenuBtn" class="glass" aria-label="設定" aria-controls="tConf" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div id="tConf" class="glass hidden" role="dialog" aria-label="設定">
+      <h3>言語</h3>
+      <div class="seg" role="group" aria-label="言語">
+        <button data-lang="ja" aria-pressed="true">日本語</button>
+        <button data-lang="en" aria-pressed="false" disabled>English<small>準備中</small></button>
+      </div>
+      <h3>音量</h3>
+      <div class="vols">
+        <label class="vol"><span>全体</span><input type="range" min="0" max="100" step="5" data-vol="master"><output></output></label>
+        <label class="vol"><span>BGM</span><input type="range" min="0" max="100" step="5" data-vol="bgm"><output></output></label>
+        <label class="vol"><span>SE</span><input type="range" min="0" max="100" step="5" data-vol="se"><output></output></label>
+      </div>
+    </div>
   </div>
 
   <div id="game" class="layer hidden">
@@ -4695,6 +4724,33 @@ const Items = (()=>{
   load();
   return { has: k => !!mem[k], get: k => !!mem[k], set(k, v){ if (v) mem[k] = true; else delete mem[k]; save(); }, all: () => ({...mem}), reset(){ mem = {}; save(); } };
 })();
+/* ---- 続きから：読み手が止まる行（台詞・地の文・選択肢）の直前で自動セーブ。1枠だけ ----
+   保存するのは「その行を流す直前の状態」。再開すると同じ行から流し直すので、画面が一致する */
+const Save = (()=>{
+  const KEY = 'hothouse.save', VER = 1;
+  const read = () => { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); return d && d.ver === VER ? d : null; } catch { return null; } };
+  return {
+    read, has: () => !!read(),
+    write(orderId){
+      const d = { ver:VER, at:Date.now(), orderId, player:S.player, p:{...S.p}, v:{...S.v}, log:S.log.slice(-300), phase:S.phase || '',
+        fader:Number($('fader').style.opacity) || 0,
+        R:{ scene:R.scene, bg:R.bg, cg:R.cg, cgA:R.cgA, shower:R.shower, sparkle:R.sparkle, chars:R.chars.map(c=>({...c})) } };
+      try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { }
+    },
+    clear(){ try { localStorage.removeItem(KEY); } catch { } }
+  };
+})();
+/* ---- 設定：言語と音量。音素材が入ったら Settings.volume('bgm') を掛けて鳴らす ---- */
+const Settings = (()=>{
+  const KEY = 'hothouse.settings', DEF = { lang:'ja', master:80, bgm:80, se:80 };
+  let mem = {...DEF};
+  try { Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { }
+  return {
+    get: k => mem[k],
+    set(k, v){ mem[k] = v; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { } },
+    volume: kind => (mem.master/100) * ((mem[kind] ?? 100)/100)
+  };
+})();
 // 条件式：a>=3 / a==1 / a（0以外なら真）/ !a / item:liv。&& と || が使える（&& が先）
 function evalCond(expr){
   const val = n => n.startsWith('item:') ? (Items.has(n.slice(5)) ? 1 : 0) : (Number(S.v[n]) || 0);
@@ -4916,7 +4972,8 @@ class StoryPlayer{
   group(){ const g=[this.o[this.i++]]; while(this.i<this.o.length && this.o[this.i].sequence==='Join') g.push(this.o[this.i++]); return g; }
   async run(){
     while (this.alive && this.i < this.o.length){
-      const g = this.group();
+      const at = this.o[this.i].order_id, g = this.group();
+      if (g.some(o=>o.order_type==='Talk' || o.order_type==='Descriptive' || o.order_type==='Choice')) Save.write(at);
       const res = await Promise.all(g.map(o=>{ const h=Handlers.get(o.order_type); if(!h){ console.warn('未対応のオーダー', o.order_type); return null; } return h(o); }));
       if (!this.alive) return;
       const jump = res.find(x=>x && x.jump), end = res.find(x=>x && x.end);
@@ -5047,7 +5104,7 @@ function toTitle(){
   skipHeld = false; markMode(); setHideText(false);
   R.chars.forEach(c=>{c.a=0;c.id=0}); R.scene=0; R.bg=''; R.cg=''; R.cgA=0; R.shower=0; R.sparkle=0; $('fader').style.opacity=0;
   $('game').classList.remove('silent'); $('game').classList.add('hidden'); $('title').classList.remove('hidden');
-  renderShelf();
+  renderShelf(); refreshContinue();
 }
 /* ---- タイトルの棚：鉢のつぼみと、入手した物。テオの鉢はひらかない ---- */
 const SHELF_ART = {
@@ -5070,10 +5127,40 @@ function renderShelf(){
   }).join('');
 }
 renderShelf();
-function onEnd(){ S.auto=S.skip=false; skipHeld=false; markMode(); $('endName').textContent = S.phase || ''; openDlg('dEnd'); }
+function onEnd(){ Save.clear(); S.auto=S.skip=false; skipHeld=false; markMode(); $('endName').textContent = S.phase || ''; openDlg('dEnd'); }
 
-$('bStart').onclick = ()=>{ openDlg('dName'); $('nameIn').focus(); };
-$('bConf').onclick = ()=>view.toast('設定はモックでは未実装');
+$('bStart').onclick = ()=>{ setConf(false); openDlg('dName'); $('nameIn').focus(); };
+/* 続きから：セーブがなければ押せない */
+function refreshContinue(){ $('bCont').setAttribute('aria-disabled', String(!Save.has())); }
+refreshContinue();
+$('bCont').onclick = ()=>{
+  const d = Save.read(); if (!d){ view.toast('続きのデータがありません'); return; }
+  if (!SCENE.orders.some(o=>o.order_id===d.orderId)){ Save.clear(); refreshContinue(); view.toast('続きのデータが読み込めませんでした'); return; }
+  setConf(false);
+  playFrom(d.orderId, null, ()=>{
+    Object.assign(S, { player:d.player, p:{...d.p}, v:{...d.v}, log:[...d.log], phase:d.phase });
+    const {chars, ...r} = d.R; Object.assign(R, r); chars.forEach((c,i)=>Object.assign(R.chars[i], c));
+    $('fader').style.opacity = d.fader;
+  });
+};
+/* タイトル右上のハンバーガー：言語・音量 */
+function setConf(open){ $('tConf').classList.toggle('hidden', !open); $('tMenuBtn').setAttribute('aria-expanded', String(open)); }
+const confOpen = () => !$('tConf').classList.contains('hidden');
+$('tMenuBtn').onclick = e=>{ e.stopPropagation(); setConf(!confOpen()); };
+$('tConf').addEventListener('click', e=>e.stopPropagation());
+$('title').addEventListener('click', ()=>{ if (confOpen()) setConf(false); });   // 板の外を押したら閉じる
+addEventListener('keydown', e=>{ if (e.key==='Escape' && !inGame() && confOpen()){ setConf(false); $('tMenuBtn').focus(); } });
+function applyLang(){
+  const l = Settings.get('lang'); document.documentElement.lang = l;
+  for (const b of $('tConf').querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang===l));
+}
+for (const b of $('tConf').querySelectorAll('[data-lang]')) b.onclick = ()=>{ if (b.disabled) return; Settings.set('lang', b.dataset.lang); applyLang(); };
+applyLang();
+for (const r of $('tConf').querySelectorAll('[data-vol]')){
+  const out = r.nextElementSibling, k = r.dataset.vol;
+  r.value = Settings.get(k); out.textContent = r.value;
+  r.oninput = ()=>{ out.textContent = r.value; Settings.set(k, Number(r.value)); };
+}
 $('nDef').onclick = ()=>{ $('nameIn').value='ジョナス'; };
 $('nOk').onclick = ()=>{
   const v = $('nameIn').value.trim(); if (!v){ view.toast('名前を入力してください'); return; }
@@ -5244,7 +5331,7 @@ addEventListener('keydown', e=>{
 
 /* ---- HOTHOUSE のデバッグコマンド ---- */
 // 指定の order_id から再生する。途中から入るので、背景と画面の状態だけ整えてから始める
-function playFrom(orderId, bg){
+function playFrom(orderId, bg, restore){
   const idx = SCENE.orders.findIndex(o=>o.order_id===orderId);
   if (idx < 0){ view.toast('order_id が見つかりません：' + orderId); return; }
   if (player) player.alive = false;
@@ -5258,6 +5345,7 @@ function playFrom(orderId, bg){
   $('fader').style.opacity = 0;
   $('title').classList.add('hidden'); $('game').classList.remove('hidden');
   DebugService.close();
+  restore?.();   // 続きから：保存した状態に戻してから流す
   player = new StoryPlayer(SCENE); player.i = idx; player.run();
 }
 function registerHothouseDebug(){
@@ -5300,6 +5388,8 @@ function registerHothouseDebug(){
   DebugService.button(FLAG, '隠し変数を空にする', ()=>{ S.v = {}; }, {buttonText:'空にする', order:10});
   DebugService.view(FLAG, '隠し変数の中身', ()=>JSON.stringify(S.v, null, 1), {order:11});
   ITEMS.forEach(({k, n}, i)=>DebugService.toggle(FLAG, '棚：' + n, ()=>Items.has(k), v=>{ Items.set(k, v); renderShelf(); }, {order:20+i}));
+  DebugService.toggle(FLAG, 'タイトルに棚を出す', ()=>!$('shelf').classList.contains('hidden'), v=>$('shelf').classList.toggle('hidden', !v), {order:19, note:'結末の回収要素。通常は隠している'});
+  DebugService.button(FLAG, '続きのデータを消す', ()=>{ Save.clear(); refreshContinue(); }, {buttonText:'消す', order:31});
   DebugService.button(FLAG, '棚の記録を消す', ()=>{ Items.reset(); renderShelf(); }, {buttonText:'消す', order:30});
 
   DebugService.string(INFO, '現在の場面', ()=>S.phase || '—', null, {order:10});
