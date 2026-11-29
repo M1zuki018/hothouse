@@ -7,7 +7,10 @@
    ・M キーで消音。音量はタイトル右上の設定かデバッグ「BGM」タブ（localStorage に保存）。設定の「全体」が掛かる
    ・音は Web Audio で鳴らすので、http(s) で開いたときに鳴る（file:// では鳴らない）
    ・ゲーム中に流れた曲は hothouse.heard に覚える（EXTRA の音楽で聴ける。メインテーマは最初から）
-   ・タブが裏に回ったら止め、戻ったら続きから鳴らす */
+   ・タブが裏に回ったら止め、戻ったら続きから鳴らす
+   ・場面の曲が替わるときは、前の曲を消してから少し間をあけて次を鳴らす（重ねない）
+   ・暗転（#fader）の濃さに合わせて音も沈む。同じ曲が続く場面でも、暗転の間は一緒に暗くなる
+   ・タイトルとゲームを行き来したら、同じ曲でも頭から流し直す。ゲームの最初（@phase の前）は無音 */
 (function(){
 'use strict';
 
@@ -48,11 +51,17 @@ const SCENE_BGM = {
 
 /* ---------- 3. 再生 ---------- */
 const LS_VOL = 'hh.bgm.volume', LS_MUTE = 'hh.bgm.mute';
-let ctx = null, master = null, api = null, masterScale = 1;   // masterScale：タイトルの設定「全体」
+let ctx = null, master = null, duck = null, api = null, masterScale = 1;   // duck：暗転に合わせて沈める   // masterScale：タイトルの設定「全体」
 let volume = num(localStorage.getItem(LS_VOL), .55), muted = localStorage.getItem(LS_MUTE) === '1';
 const raw = {}, decoded = new Map();          // 圧縮データは全部、展開済みは直近 3 曲だけ持つ
 let cur = null;                                // { name, bus, sources:[], nextAt, iterStart, timer }
-let want = '', override = null, lastPhase = null, lastInGame = null;
+let want = '', override = null, lastPhase = null, lastInGame = null, hold = false;   // hold：タイトルを出るところで消したまま待つ
+/* 曲の替わり方（秒）。out：前の曲を消す／gap：無音の間／in：次の曲が立ち上がる */
+const MOVE = {
+  scene:  { out:1.8, gap:.5, in:2.5 },   // @phase で曲が替わる
+  enter:  { out:1.4, gap:.3, in:2.5 },   // タイトル → ゲーム（新しく始めたときは最初の @phase まで無音。ロードしたらその場面の曲）
+  leave:  { out:.8,  gap:.6, in:2.5 },   // ゲーム → タイトル
+};
 function num(v, d){ const n = Number(v); return v === null || v === undefined || v === '' || isNaN(n) ? d : n; }
 const skipK = () => (api && api.S.skip) ? .1 : 1;
 
@@ -60,6 +69,7 @@ function ensureCtx(){
   if (ctx) return ctx;
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
   ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination); applyVolume();
+  duck = ctx.createGain(); duck.connect(master);
   return ctx;
 }
 function applyVolume(){ if (master) master.gain.setTargetAtTime(muted ? 0 : volume*volume*masterScale*masterScale, ctx.currentTime, .05); }
@@ -106,19 +116,24 @@ const LS_HEARD = 'hothouse.heard';
 let heard = {};
 try { heard = JSON.parse(localStorage.getItem(LS_HEARD) || '{}') || {}; } catch(e){}
 function markHeard(name){ if (!name || heard[name]) return; heard[name] = 1; try { localStorage.setItem(LS_HEARD, JSON.stringify(heard)); } catch(e){} }
-function play(name, fade = 2){
+// mv：{ out, gap, in }（秒）。restart なら同じ曲でも頭から
+function play(name, mv = MOVE.scene, restart = false){
   if (!ensureCtx() || ctx.state !== 'running') return;
-  if (cur && cur.name === name) return;
+  if (cur && cur.name === name && !restart) return;
   if (name && api && !document.getElementById('game').classList.contains('hidden')) markHeard(name);
-  stopCurrent(fade);
+  const hadPrev = !!cur;
+  stopCurrent(mv.out);
   if (!name || !TRACKS[name]) return;
   const track = cur = { name, bus: ctx.createGain(), sources: [], nextAt: 0, timer: 0, buf: null };
-  track.bus.connect(master);
+  track.bus.gain.value = 0;
+  track.bus.connect(duck);
+  // 前の曲が消えて、間をあけてから鳴らす
+  const startAt = ctx.currentTime + (hadPrev ? Math.max(.05, mv.out*skipK()*.8) : .05) + mv.gap*skipK();
   buffer(name).then(buf=>{
     if (cur !== track) return;
     track.buf = buf;
-    const t = ctx.currentTime + .05;
-    track.bus.gain.setValueAtTime(0, t); track.bus.gain.linearRampToValueAtTime(1, t + Math.max(.05, fade*skipK()*.5));
+    const t = Math.max(ctx.currentTime + .05, startAt);
+    track.bus.gain.setValueAtTime(0, t); track.bus.gain.linearRampToValueAtTime(1, t + Math.max(.05, mv.in*skipK()));
     startIteration(track, buf, t);
     tick(track);
   }).catch(e=>console.warn('[HHBgm] 読めませんでした', TRACKS[name].file, e));
@@ -136,18 +151,34 @@ function apply(force){
   if (!api || !ctx || ctx.state !== 'running') return;
   const inGame = !document.getElementById('game').classList.contains('hidden');
   const ph = inGame ? (api.S.phase || '').replace(/｜/g, '|') : '';   // 画面用の全角の区切りを表のキーにそろえる
-  if (ph !== lastPhase || inGame !== lastInGame){ lastPhase = ph; lastInGame = inGame; override = null;
-    if (!inGame) want = TITLE_BGM; else if (ph in SCENE_BGM) want = SCENE_BGM[ph]; }
-  const target = override !== null ? override.name : want;
-  if (force || !cur || cur.name !== target) play(target, override ? override.fade : 2.5);
+  const moved = lastInGame !== null && inGame !== lastInGame;   // タイトルとゲームを行き来した
+  if (ph !== lastPhase || inGame !== lastInGame){
+    const fromNothing = lastInGame === null;
+    lastPhase = ph; lastInGame = inGame; override = null;
+    if (inGame) hold = false;
+    if (!inGame) want = TITLE_BGM;
+    else if (ph in SCENE_BGM) want = SCENE_BGM[ph];
+    else if (moved || fromNothing) want = '';   // ゲームの最初（@phase の前）は無音
+  }
+  const target = hold ? '' : (override !== null ? override.name : want);
+  if (moved){ play(target, inGame ? MOVE.enter : MOVE.leave, true); return; }
+  if (force || (cur ? cur.name : '') !== target) play(target, override ? override.mv : MOVE.scene);
 }
 setInterval(()=>apply(false), 300);
+// 暗転の濃さに合わせて沈める（真っ暗で 35%）
+setInterval(()=>{
+  if (!duck || ctx.state !== 'running') return;
+  const game = !document.getElementById('game').classList.contains('hidden');
+  const f = game ? Math.min(1, Math.max(0, parseFloat(document.getElementById('fader').style.opacity) || 0)) : 0;
+  duck.gain.setTargetAtTime(1 - .65*f, ctx.currentTime, .12);
+}, 100);
 
 function runBgm(line){
   const [a, b] = line.trim().split(/\s+/);
   apply(false);    // 同じ群の @phase を先に反映
-  if (a === 'stop' || a === 'off'){ override = { name:'', fade: num(b, 2) }; }
-  else if (TRACKS[a]){ override = { name:a, fade: num(b, 2) }; }
+  const f = num(b, 2), mv = { out:f, gap:.3, in:f };
+  if (a === 'stop' || a === 'off'){ override = { name:'', mv }; }
+  else if (TRACKS[a]){ override = { name:a, mv }; }
   else { console.warn('[HHBgm] 知らない曲', line); return; }
   apply(false);
 }
@@ -156,7 +187,9 @@ function setVolume(v){ volume = Math.max(0, Math.min(1, v)); localStorage.setIte
 // 裏に回ったら止める（ctx を止めれば、次の周回の予定もそのまま後ろにずれる）
 document.addEventListener('visibilitychange', ()=>{ if (!ctx) return; if (document.hidden) ctx.suspend(); else if (ctx.state === 'suspended') ctx.resume(); });
 const HHBgm = window.HHBgm = { TRACKS, SCENE_BGM, play:runBgm,
-  release(){ if (override !== null){ override = null; apply(false); } },   // play で上書きした曲をやめ、場面（タイトル）の曲に戻す
+  release(){ if (override !== null){ override = null; apply(false); } },
+  // タイトルを出るとき：今の曲を sec 秒で消して、ゲームの最初の @phase まで無音で待つ
+  leaveTitle(sec = MOVE.enter.out){ hold = true; if (ctx && ctx.state === 'running') play('', { out:sec, gap:0, in:0 }); },   // play で上書きした曲をやめ、場面（タイトル）の曲に戻す
   heard: name => name === TITLE_BGM || !!heard[name],
   heardAll(){ for (const k of Object.keys(TRACKS)) heard[k] = 1; try { localStorage.setItem(LS_HEARD, JSON.stringify(heard)); } catch(e){} },
   heardReset(){ heard = {}; try { localStorage.removeItem(LS_HEARD); } catch(e){} },
@@ -186,9 +219,9 @@ function registerDebug(D){
   D.int(C, '音量（%）', ()=>Math.round(volume*100), v=>setVolume(v/100), {min:0, max:100, order:1});
   D.toggle(C, '消音（M キー）', ()=>muted, v=>{ muted = v; localStorage.setItem(LS_MUTE, v ? '1' : '0'); applyVolume(); }, {order:2});
   D.group(C, '試聴', {order:10});
-  Object.entries(TRACKS).forEach(([k, t], i)=>D.button(C, t.title, ()=>{ unlock(); override = { name:k, fade:1 }; apply(false); }, {buttonText:'鳴らす', order:11+i, note:k}));
+  Object.entries(TRACKS).forEach(([k, t], i)=>D.button(C, t.title, ()=>{ unlock(); override = { name:k, mv:{ out:1, gap:.2, in:1 } }; apply(false); }, {buttonText:'鳴らす', order:11+i, note:k}));
   D.button(C, '周回のつなぎ目を聴く', ()=>{ if (!cur || !cur.buf) return; const T = TRACKS[cur.name]; const name = cur.name;
-    stopCurrent(.3); const track = cur = { name, bus: ctx.createGain(), sources: [], nextAt:0, timer:0, buf:null }; track.bus.connect(master);
+    stopCurrent(.3); const track = cur = { name, bus: ctx.createGain(), sources: [], nextAt:0, timer:0, buf:null }; track.bus.connect(duck);
     buffer(name).then(buf=>{ track.buf = buf; const t = ctx.currentTime + .05; track.bus.gain.setValueAtTime(1, t);
       // つなぎ目の 8 秒前から鳴らす
       const off = Math.max(0, T.loopAt - 8);
@@ -196,6 +229,6 @@ function registerDebug(D){
       src.start(t, off); const fe = Math.min(t + 8 + T.tail, t + T.dur - off); g.gain.setValueAtTime(1, Math.max(fe - T.tail, Math.min(t + 8, fe - 1))); g.gain.linearRampToValueAtTime(0, fe); src.stop(fe + .05);
       track.sources.push(src); track.nextAt = t + 8; startIteration(track, buf, track.nextAt); tick(track); });
   }, {buttonText:'聴く', order:20, note:'今の曲の終わり 8 秒から、頭に戻るところまで'});
-  D.button(C, '止める', ()=>{ override = { name:'', fade:1 }; apply(false); }, {buttonText:'止める', order:21});
+  D.button(C, '止める', ()=>{ override = { name:'', mv:{ out:1, gap:0, in:0 } }; apply(false); }, {buttonText:'止める', order:21});
 }
 })();
