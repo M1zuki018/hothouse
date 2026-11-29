@@ -47,8 +47,9 @@ const LOOKS = {
   park:           { bloom:.55, temp:.35, sat:.9, leaves:.25, rimC:[1,.8,.55], rimD:[.8,-.6], rimA:.55, amb:[1,.95,.88] },
   back_alley:     { bloom:.95, bloomTh:.55, grain:.36, ca:.22, temp:-.2, contrast:1.06, rimC:[1,.35,.7], rimD:[.9,-.2], rimA:.7, amb:[.66,.68,.82] },
   institute_night:{ bloom:.65, grain:.26, sat:.8, temp:-.1, rimC:[1,.72,.4], rimD:[-.9,-.3], rimA:.45, amb:[.78,.76,.8], bgx:.35 },
-  observatory_dusk: { bloom:.8, temp:.7, sat:.95, contrast:1.03, rimC:[1,.7,.4], rimA:.6, amb:[1,.92,.85], bgx:0 },
+  observatory_dusk: { bloom:.8, temp:.15, sat:.95, contrast:1.02, rimC:[1,.7,.4], rimA:.6, amb:[1,.92,.85], bgx:0 },
   observatory_night:{ bloom:.9, temp:-.25, grain:.2, rimC:[.75,.8,1], rimA:.5, amb:[.9,.92,1], bgx:0 },
+  slope_morning:  { bloom:.45, temp:-.05, sat:.9, grain:.16, rimC:[1,.97,.92], rimD:[-.8,-.5], rimA:.35, amb:[.98,.99,1], bgx:0 },
   slope_night:    { bloom:.7, temp:-.35, grain:.22, rimC:[.6,.7,1], rimA:.4, amb:[.9,.92,1], bgx:0 },
 };
 // fx の別名：小道具のパラメータは場面ごとに uP.x（bgx）へ
@@ -180,7 +181,7 @@ Stage.applyCues = function(orders){
         if ((o.order_type==='Talk' || o.order_type==='Descriptive') && o.dialog_text.startsWith(head)){ at = i; break; } }
     }
     if (at < 0){ this.missing.push(`行なし：${scene}「${head}」`); continue; }
-    const text = cmd.split(';').map(s=>s.trim()).filter(Boolean).map(s=>'fx '+s).join('; ');
+    const text = cmd.split(';').map(s=>s.trim()).filter(Boolean).map(s=>/^bgm\s/.test(s) ? s : 'fx '+s).join('; ');   // bgm は js/bgm.js へ
     inserts.push({ after: at, text, n: n++ });
   }
   // 後ろから差し込むと前の位置がずれない。同じ行に複数あれば書いた順に並ぶ
@@ -207,6 +208,25 @@ Stage.install = function(a){
   };
   Stage.fx = runFx;
   if (a.DebugService && a.DebugService.isAvailable) registerDebug(a.DebugService);
+};
+
+/* ---------- 5.5 セーブ／ロード ----------
+   fx で上書きした値（雪・色調・小道具など）をセーブに入れる。動いている途中のものは行き着く先の値で持つ
+   一回きりの演出（wake / pulse / touch / whiteout など）は持たない。ロードすると台詞の群ごと流し直すので、同じ群のものはそこで走る */
+const copyV = v => Array.isArray(v) ? v.slice() : v;
+Stage.saveState = function(){
+  sync(true);   // 背景・@phase の変化をまだ描画で拾っていなくても、ここで反映してから書く
+  const v = {};
+  for (const k of Object.keys(cur)) v[k] = copyV(k in tw ? tw[k].to : cur[k]);
+  return { look: lookKey, phase: lastPhase, v };
+};
+Stage.loadState = function(st){
+  if (!st || !st.v) return false;
+  for (const k of Object.keys(tw)) delete tw[k];
+  events.length = 0;
+  for (const k of Object.keys(st.v)) if (k in cur) cur[k] = copyV(st.v[k]);
+  lookKey = st.look || lookKey; lastPhase = st.phase ?? lastPhase;   // sync が場面の既定値で上書きし直さないように
+  return true;
 };
 
 /* ---------- 6. WebGL ---------- */

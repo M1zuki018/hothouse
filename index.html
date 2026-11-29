@@ -31,17 +31,34 @@ body{font:16px/1.55 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;c
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 /* title */
-#title .logo{position:absolute;left:0;right:0;top:520px;text-align:center;font:600 132px/1 "Cormorant Garamond",serif;letter-spacing:.32em;padding-left:.32em;background:linear-gradient(180deg,#f6e2ad,#b8892f 70%,#7a5a1d);-webkit-background-clip:text;background-clip:text;color:transparent}
-#title .sub{position:absolute;left:0;right:0;top:680px;text-align:center;font-size:24px;color:var(--silver);letter-spacing:.4em}
-#title .menu{position:absolute;left:760px;top:780px;width:400px;display:grid;gap:22px}
+#title .logo{position:absolute;left:0;right:0;top:590px;text-align:center;font:600 132px/1 "Cormorant Garamond",serif;letter-spacing:.32em;padding-left:.32em;background:linear-gradient(180deg,#f6e2ad,#b8892f 70%,#7a5a1d);-webkit-background-clip:text;background-clip:text;color:transparent}
+#title .menu{position:absolute;left:760px;top:810px;width:400px;display:grid;gap:16px}
+#title .menu .gbtn{height:68px}
 .gbtn{position:relative;height:76px;border-radius:38px;font-size:28px;letter-spacing:.2em;color:var(--ink)}
 .gbtn:hover{color:#fff;text-shadow:0 0 18px rgba(255,236,190,.7)}
 .gbtn[aria-disabled=true]{color:var(--mute)}
+/* 結末の棚：通常は出さない（デバッグ「分岐 › タイトルに棚を出す」でだけ表示） */
 #shelf{position:absolute;left:0;right:0;top:250px;display:flex;justify-content:center;align-items:flex-end;gap:34px;pointer-events:none}
 #shelf::after{content:"";position:absolute;left:50%;top:100%;width:760px;margin-left:-380px;height:2px;background:linear-gradient(90deg,transparent,rgba(217,174,85,.55),transparent)}
 #shelf .slot{width:96px;height:150px;opacity:.85}
 #shelf .slot svg{width:100%;height:100%;overflow:visible}
-#title .note{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-size:18px;color:var(--mute)}
+/* タイトル右上：ハンバーガー → 設定の硝子板 */
+#tMenuBtn{position:absolute;right:56px;top:48px;width:76px;height:76px;border-radius:38px;display:grid;place-content:center;gap:8px}
+#tMenuBtn span{display:block;width:30px;height:2px;background:var(--ink);border-radius:1px;transition:transform .3s,opacity .2s}
+#tMenuBtn:hover span{background:#fff;box-shadow:0 0 12px rgba(255,236,190,.7)}
+#tMenuBtn[aria-expanded=true] span:nth-child(1){transform:translateY(10px) rotate(45deg)}
+#tMenuBtn[aria-expanded=true] span:nth-child(2){opacity:0}
+#tMenuBtn[aria-expanded=true] span:nth-child(3){transform:translateY(-10px) rotate(-45deg)}
+#tConf{position:absolute;right:56px;top:144px;width:520px;padding:36px 44px 40px;border-radius:32px}
+#tConf h3{margin:0 0 16px;font-size:20px;font-weight:600;letter-spacing:.3em;color:var(--gold)}
+#tConf .seg{display:flex;gap:12px;margin-bottom:32px}
+#tConf .seg button{flex:1;height:56px;border-radius:28px;font-size:22px;letter-spacing:.1em;border:1px solid rgba(255,255,255,.2);color:var(--silver)}
+#tConf .seg button[aria-pressed=true]{border-color:var(--gold);color:var(--ink);background:rgba(217,174,85,.14)}
+#tConf .seg button:disabled{cursor:default;opacity:.45}
+#tConf .seg small{margin-left:8px;font-size:15px;letter-spacing:.05em}
+#tConf .vol{display:grid;grid-template-columns:72px 1fr 48px;align-items:center;gap:18px;height:52px;font-size:22px}
+#tConf .vol output{text-align:right;font:600 22px/1 "Cormorant Garamond",serif;color:var(--silver);font-variant-numeric:tabular-nums}
+#tConf input[type=range]{width:100%;height:28px;margin:0;background:none;accent-color:var(--gold);cursor:pointer}
 /* in-game */
 #phase{left:64px;top:56px;display:flex;align-items:baseline;gap:18px;font-size:25px;letter-spacing:.12em;text-shadow:0 2px 18px #000}
 #phase b{color:var(--gold);font-weight:600}
@@ -125,7 +142,29 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #logList b{display:block;font-size:20px;color:var(--gold)}
 #fader{position:absolute;inset:0;background:#000;pointer-events:none;opacity:1}
 #flash{position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0}
-#toast{left:50%;bottom:120px;translate:-50% 0;padding:20px 40px;border-radius:30px;font-size:22px;white-space:nowrap}
+/* セーブ／ロード */
+#saveGrid{display:grid;grid-template-columns:repeat(3,440px);gap:22px}
+.sslot{position:relative;display:grid;grid-template-columns:224px 1fr;gap:18px;align-items:start;height:176px;padding:14px;border-radius:22px;text-align:left;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);transition:border-color .25s,background .25s}
+.sslot .pick{position:absolute;inset:0;border-radius:22px}
+.sslot:not(.off):hover,.sslot:has(.pick:focus-visible){border-color:rgba(217,174,85,.75);background:rgba(217,174,85,.08)}
+.sslot.off{opacity:.5}.sslot.off .pick{cursor:default}
+.sslot > :not(button){pointer-events:none}
+.sslot.flash{animation:slotIn .9s ease-out}
+@keyframes slotIn{from{background:rgba(217,174,85,.35)}}
+.sslot .th{width:224px;height:126px;margin-top:10px;border-radius:12px;background:#0b0b10 center/cover no-repeat;border:1px solid rgba(255,255,255,.08)}
+.sslot .no{display:block;font:600 22px/1 "Cormorant Garamond",serif;letter-spacing:.18em;color:var(--gold)}
+.sslot .at{display:block;margin-top:8px;font:500 18px/1 "Cormorant Garamond",serif;letter-spacing:.06em;color:var(--mute)}
+.sslot .ph{display:block;margin-top:10px;font-size:17px;color:var(--silver);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sslot .ln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:17px;line-height:1.5;color:var(--ink)}
+.sslot .empty{display:block;margin-top:44px;font-size:20px;color:var(--mute);letter-spacing:.2em}
+.sslot .del{z-index:1;position:absolute;right:10px;bottom:8px;padding:4px 10px;font-size:15px;color:var(--mute);border-radius:10px}
+.sslot .del:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+#dConfirm{background:rgba(0,0,0,.6)}
+#dConfirm .panel{background:rgba(12,11,18,.86)}
+#stage:has(#dSave:not(.hidden)) #toast{bottom:auto;top:28px}
+#confirmMsg{margin:0;min-width:620px;font-size:28px;line-height:1.7;text-align:center;white-space:pre-line}
+#toast{z-index:5;left:50%;bottom:120px;translate:-50% 0;padding:20px 40px;border-radius:30px;font-size:22px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.shake,.prow.glitch,#dialog .nx{animation:none}}
 
 /* ---- デバッグウィンドウ（Aube の AubeDebugWindow 相当）---- */
@@ -158,14 +197,26 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   <canvas id="gl" width="1920" height="1080"></canvas>
 
   <div id="title" class="layer">
-    <div id="shelf" aria-hidden="true"></div>
+    <div id="shelf" class="hidden" aria-hidden="true"></div>
     <div class="logo">HOTHOUSE</div>
-    <div class="sub">温室の死者たち</div>
     <div class="menu">
       <button class="gbtn glass" id="bStart">はじめから</button>
-      <button class="gbtn glass" id="bConf" aria-disabled="true">設定</button>
+      <button class="gbtn glass" id="bLoad">つづきから</button>
     </div>
-    <div class="note">モック版　素材はすべて仮　クリック／Enter：送る　ホイール上：ログ　右クリック／H：文字を隠す　Ctrl：スキップ　A：オート</div>
+    <button id="tMenuBtn" class="glass" aria-label="設定" aria-controls="tConf" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div id="tConf" class="glass hidden" role="dialog" aria-label="設定">
+      <h3>言語</h3>
+      <div class="seg" role="group" aria-label="言語">
+        <button data-lang="ja" aria-pressed="true">日本語</button>
+        <button data-lang="en" aria-pressed="false" disabled>English<small>準備中</small></button>
+      </div>
+      <h3>音量</h3>
+      <div class="vols">
+        <label class="vol"><span>全体</span><input type="range" min="0" max="100" step="5" data-vol="master"><output></output></label>
+        <label class="vol"><span>BGM</span><input type="range" min="0" max="100" step="5" data-vol="bgm"><output></output></label>
+        <label class="vol"><span>SE</span><input type="range" min="0" max="100" step="5" data-vol="se"><output></output></label>
+      </div>
+    </div>
   </div>
 
   <div id="game" class="layer hidden">
@@ -176,6 +227,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
         <button class="hbtn" id="hLog">LOG</button>
         <button class="hbtn" id="hAuto" aria-pressed="false">AUTO</button>
         <button class="hbtn" id="hSkip" aria-pressed="false">SKIP</button>
+        <button class="hbtn" id="hSave">SAVE</button>
+        <button class="hbtn" id="hLoad">LOAD</button>
         <button class="hbtn" id="hMenu">MENU</button>
       </div>
       <button id="hudToggle" aria-label="操作メニュー" aria-controls="hudItems" aria-expanded="false">✦</button>
@@ -200,11 +253,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <div class="row"><button class="gbtn glass" data-close="dLog">閉じる</button></div></div></div>
 
   <div id="dMenu" class="dlg hidden"><div class="glass panel"><h2>MENU</h2>
-    <div class="row"><button class="gbtn glass" data-close="dMenu">再開</button><button class="gbtn glass" id="mTitle">タイトルへ</button></div></div></div>
+    <div class="row"><button class="gbtn glass" data-close="dMenu">再開</button><button class="gbtn glass" id="mSave">セーブ</button><button class="gbtn glass" id="mLoad">ロード</button><button class="gbtn glass" id="mTitle">タイトルへ</button></div></div></div>
 
   <div id="dEnd" class="dlg hidden"><div class="glass panel"><h2>おわり</h2>
     <div id="endName" style="font-size:24px;color:var(--silver);text-align:center"></div>
     <div class="row"><button class="gbtn glass" id="eTitle">タイトルへ</button></div></div></div>
+
+  <!-- セーブ／ロード：同じ画面を mode で切り替える。枠のカードは硝子にしない（硝子の数に上限があるため） -->
+  <div id="dSave" class="dlg hidden"><div class="glass panel">
+    <h2 id="saveHead">SAVE</h2>
+    <div id="saveGrid" role="list"></div>
+    <div class="row"><button class="gbtn glass" data-close="dSave">閉じる</button></div></div></div>
+
+  <div id="dConfirm" class="dlg hidden"><div class="glass panel">
+    <p id="confirmMsg"></p>
+    <div class="row"><button class="gbtn glass" id="cNo">やめる</button><button class="gbtn glass" id="cYes">はい</button></div></div></div>
 
   <div id="toast" class="glass fadeable"></div>
 
@@ -220,6 +283,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <script src="js/stage-shaders.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/stage-cues.js"></script>
+<script src="js/bgm.js"></script>
 <script>
 {
 /* ============ 1. シナリオ（Aube の order JSON と同じ列構成） ============ */
@@ -880,8 +944,6 @@ const PROLOGUE = `
 ｜聞こえないってわかってたけど、言った。
 ＞「それ、僕のだよ」
 ｜ルネに聞こえたら、きっと怒る。「いちばんおっきいのは、もうあげたでしょ」って。
-＞何も言わない
-｜何も言えなかった。
 カリル：届かないってわかってても、言っちゃうよね。
 カリル：僕も、そうだったよ。
 だれに、とは言わなかった。
@@ -1563,8 +1625,6 @@ const PROLOGUE = `
 そんなこと、考えたこともなかった。
 
 ＞「……博士って、あの人のこと？」
-＞「博士とフィルウは、どういう関係なの」
-｜「博士って、あの人のことだよね」
 その人の顔が、ぱっと明るくなった。
 さっきまでの意地悪な笑い方じゃなかった。
 フィルウ：そう！　博士。
@@ -1607,8 +1667,6 @@ const PROLOGUE = `
 聞きたいことは、ひとつしかなかった。
 ずっと、聞けなかったこと。
 ＞「……テオも、ここにいるの？」
-＞「テオは？　テオも、死んだの」
-｜「……テオも、ここにいるの？」
 寝ころんだまま、その人は動かなくなった。
 さっきまで博士の話をしてた、うれしそうな顔のまま。
 フィルウ：……さあ。
@@ -1680,8 +1738,6 @@ const PROLOGUE = `
 いい方法。
 あの人の言ってた方法は、ルネを泣きやませる方法じゃなかったんだ。
 ＞「……どうやって、咲かせるの」
-＞「咲かせるには、どうしたらいいの」
-｜「……どうやって」
 フィルウ：かんたん。
 フィルウ：いちばん大事なものを、なくさせればいい。
 ルネの顔が浮かんだ。
@@ -1721,7 +1777,7 @@ const PROLOGUE = `
 ｜フィルウ：……なに。
 ｜「あの人、フィルウの名前、呼ばなかった」
 ＞何も言わない
-｜何も言えなかった。
+｜袖口をにぎる指から、目をそらした。
 フィルウ：博士は、呼ばないよ。
 フィルウ：いいんだよ。博士は、呼ばなくていいの。
 フィルウ：……行こ、ちび。
@@ -1836,8 +1892,6 @@ const PROLOGUE = `
 靴に、しずくがかかるところまで。
 ＞「フィルウ、これ、さっきの」
 ｜フィルウ：しーっ。
-＞何も言わない
-｜何も言えなかった。
 フィルウは、今度は、男の子のすぐうしろに立ってた。
 フィルウ：やれよ。燃やせば、居なくなってくれる。
 男の子は、聞こえてないみたいに、マッチを出した。
@@ -1886,9 +1940,7 @@ const PROLOGUE = `
 どのページにも、細い線がびっしり引いてあった。
 数えきれないくらい。
 そこに、一本、二本、三本、四本。線を引いた。
-＞「あれ、フィルウ？」
-＞「……さっきの男の子」
-｜「……あれ、フィルウ？」
+＞「……あれ、フィルウ？」
 フィルウ：そうだよ。
 フィルウ：いっぱいいるんだ、僕。
 ＞「……何回、やったの」
@@ -2068,8 +2120,6 @@ const PROLOGUE = `
 +@fadein 1
 台所に、いいにおいがしてた。
 ルネのママが、コーヒーをいれてた。
-寝起きでも、ルネのママは、やっぱりきれいだった。
-髪をゆるくまとめて、大きなシャツを着てるだけなのに、雑誌の中の人みたいだった。
 リヴ：……え、だれあれ。女優さん？
 ＞「ルネのママ」
 ｜リヴ：うそでしょ。
@@ -2084,9 +2134,6 @@ const PROLOGUE = `
 リヴ：うーん。これは、きびしいね。
 ＞「いつもは、二個食べるのに」
 ｜リヴ：二個も？　食いしんぼうさんだ。
-＞何も言わない
-｜何も言えなかった。
-｜クロワッサンのかけらが、お皿の上で、山になってた。
 リヴ：ねえ、{player}くん。ルネちゃん、朝ごはんのとき、いつも何してた？
 ＞「ラジオ聞いてた」
 ｜リヴ：ラジオ。どれ？
@@ -2117,7 +2164,7 @@ const PROLOGUE = `
 @fadeout .8
 +@clear .8
 @phase 第3章|坂道
-@bg slope
+@bg slope_morning
 @in ルネ Center .1
 +@in リヴ Left .1
 +@fadein 1
@@ -2162,13 +2209,7 @@ const PROLOGUE = `
 +@fadein 1
 教室は、少しだけ、いつもにもどってた。
 うしろの小さな机の上の花は、新しいのにかわってた。
-算数の時間。先生が、黒板に分数を書いてた。
-ルネは、ノートのはしに、ぐるぐるを描いてた。
-リヴ：ルネちゃん、算数きらい？
-＞「きらい」
-｜リヴ：わかるー。わたしも。
-＞「得意だよ。やらないだけ」
-｜リヴ：あ、そういうタイプ。
+算数の時間。ルネは、ノートのはしに、ぐるぐるを描いてた。
 リヴ：ちょっと、笑わせてみたいな。
 ＞「どうやって？」
 ｜リヴ：まかせて。
@@ -2186,15 +2227,9 @@ const PROLOGUE = `
 先生：……今日は、チョークの機嫌が悪いみたいだね。
 だれかが、ふき出した。
 みんな、笑った。
+ルネも、口に手を当てて、肩をふるわせてた。
+ひさしぶりに見た顔だった。ほんの少しのあいだだったけど。
 廊下がわのいちばんうしろで、白い髪の子だけが、折れたチョークをじっと見てた。
-＞ルネを見る
-｜ルネも、笑ってた。
-｜口に手を当てて、肩をふるわせて。
-＞リヴを見る
-｜リヴは、得意そうに、胸をはってた。
-｜リヴ：どう？
-ルネが笑うのを、ひさしぶりに見た。
-ほんの少しのあいだだったけど。
 ＞「……リヴ、ありがとう」
 ｜リヴ：どういたしまして。
 ＞「チョーク、かわいそう」
@@ -2226,17 +2261,11 @@ const PROLOGUE = `
 ＞「……会った」
 ＞「……毛布、取られた」
 ｜リヴ：あー。それ、あの子の挨拶みたいなものだから。
-リヴ：どういう時に咲くのか、教えてもらえた？
-＞「強い想い」
-｜リヴ：うん。
-＞「いちばん大事なものを、なくしたとき」
-｜リヴ：……うん。フィルウなら、そう言うよね。
-リヴ：笑って過ごしてるだけじゃ、足りないんだよね。
+リヴ：あの子、いちばん大事なものをなくさせればいい、って言ったでしょ。
+リヴ：……でも、まあ、笑って過ごしてるだけじゃ、足りないんだよね。
 リヴは、笑ってるルネを見てた。
 やさしい目だった。さっき、かわいいねって言ったときと、同じ目。
-＞「ルネになにするつもり」
-＞「……泣かせるの？」
-｜「ルネを、泣かせるつもりなの」
+＞「ルネに、なにするつもり？」
 リヴ：そんなに警戒しないで。
 リヴ：別に、フィルウじゃないんだし。あんな荒っぽいこと、進んでしないよ。
 リヴ：やり方は、いろいろあると思う。
@@ -2357,9 +2386,6 @@ const PROLOGUE = `
 あの夜、僕が言ったのと、同じことを言った。
 ＞「……でしょ」
 ｜ルネのまねをした。届かないのは、わかってた。
-＞何も言わない
-｜何も言えなかった。
-｜胸の奥が、あったかいような、いたいような感じがした。
 リヴ：……うん。
 リヴは、満足そうに、うなずいた。
 リヴ：今日は、ここまで。大成功。
@@ -2427,8 +2453,6 @@ const PROLOGUE = `
 抱えてたひざが、少しずつほどけていく。
 望遠鏡が、毛布の上に、ころんと転がった。
 ＞「……だれ？」
-＞「ルネに、なにしてるの」
-｜「……だれ？」
 @in レイフ Right .6
 その人は、歌うのをやめないまま、僕のほうを見た。
 それから、唇に指を当てた。
@@ -2467,7 +2491,6 @@ const PROLOGUE = `
 だった、って言った。
 ＞「……だった」
 ＞「ルネ、さっきまで、会いたいって言ってた」
-｜「ルネ、さっきまで、会いたいって言ってた」
 ？？？＝レイフ：うん。
 ？？？＝レイフ：それで、いいんだよ。
 その人は、眠ってるルネを見た。
@@ -2484,9 +2507,6 @@ const PROLOGUE = `
 ｜？？？＝レイフ：昼間、だれかが、この子をすっごく張りきらせたでしょ。
 ｜？？？＝レイフ：ああいうのはね、夜にくるんだよ。反動が。
 ｜それが、だれのことなのか、なんとなくわかった。
-＞何も言わない
-｜何も言えなかった。
-｜その人の声が、あんまりやさしかったから。
 その人は、立ち上がって、ルネの枕もとまで来た。
 さわらなかった。さわれないんだって、わかった。
 かわりに、すごく小さな声で言った。
@@ -2599,7 +2619,6 @@ const PROLOGUE = `
 テオ：わっ、なに。引っぱんないでよ。
 ＞「行かないで」
 ＞「そっち、だめ」
-｜「そっち、だめ」
 テオ：……{player}？
 テオは、変な顔をした。
 でも、柵から体を戻してくれた。
@@ -2625,7 +2644,7 @@ const PROLOGUE = `
 あそこに帰ったら、怒られる。こんな時間まで、って。
 それから、あったかいスープが出てくる。
 明日は、学校。
-ルネは、たぶん、また遅刻ぎりぎりで走ってくる。
+ルネは、たぶん、また窓のところで待ってる。
 テオは、たぶん、また宿題を忘れてる。
 あの声がなければ。
 あの声がなければ、僕も、テオも。
@@ -2685,7 +2704,6 @@ const PROLOGUE = `
 ＞「リヴも、やったことあるの」
 ｜リヴ：あるよ。その辺の人。名前も知らないけど。
 リヴ：わたしのこと、好きになってもらおうとしたの。
-リヴ：好きな人がいなくなったら、戻ってきてほしいって、思うでしょ。
 ＞「難しそう」
 ｜リヴ：難しいよ。知らない人に好きになってもらうのなんて、生きてたって難しいもん。
 ＞「リヴなら、たしかに」
@@ -2718,9 +2736,7 @@ const PROLOGUE = `
 あの夜、こっちだよ、って言った声と、同じ声だった。
 @out カリル .8
 リヴが、あの人の背中を、じっと見てた。
-＞「リヴは、だれを見てるの？」
-＞「リヴの好きな人は？」
-｜「……リヴは、だれを見てるの？」
+＞「……リヴは、だれを見てるの？」
 リヴ：……
 リヴ：手伝ってくれる？
 @fadeout 1.2
@@ -2744,9 +2760,6 @@ const PROLOGUE = `
 ＞「好きな人？」
 ｜リヴ：ちがうよ。……ちょっとだけ、そうかも。
 ｜リヴは、マフラーの中で笑った。
-リヴ：あの人ね、弟のこと、最後まであきらめなかったの。
-リヴ：岸に上げてから、ずっと。手が動かなくなるまで。
-リヴ：だから、いちばん「戻ってきて」って思ってるの、あの人だと思う。
 リヴは、海から目をそらさなかった。
 岸の診療所は、窓が真っ暗だった。
 扉に、紙が貼ってある。読めない字だった。
@@ -2803,9 +2816,6 @@ const PROLOGUE = `
 ＞「弟の、名前は？」
 ｜リヴ：レイフ。
 ｜リヴ：……レイフっていうの。
-＞何も言わない
-｜何も言えなかった。
-｜リヴも、しばらく、何も言わなかった。
 リヴ：先生、最後に、ごめんって言ったの。
 リヴ：先生のせいじゃないのに。
 リヴ：……あの人、あのあと、ずっと診療所の窓のとこに座ってた。
@@ -2965,9 +2975,7 @@ const PROLOGUE = `
 レイフは、少しだけ、星から目をそらした。
 レイフ：……だから、ルネちゃんには、待たせたくないの。
 
-＞「待たせたくないって、どういうこと？」
 ＞「ルネは、待ってるの？」
-｜「ルネは、待ってるの？」
 レイフ：待ってるよ。ずっと。
 レイフ：きみと、テオくんが、帰ってくるの。
 レイフ：寝る前に、窓の外、見てたでしょ。坂のほう。
@@ -2978,13 +2986,7 @@ const PROLOGUE = `
 ＞何も言わない
 ｜レイフは、僕の顔を見て、うなずいた。
 レイフ：で、ここからが、ちょっとやなとこなんだけど。
-レイフ：咲く、って、どういうことか、知ってる？
-＞「だれかを、すごく強く想うこと」
-｜レイフ：そう。フィルウに聞いた？
-｜レイフ：「戻ってきて」って、どうしようもないくらい想ったら、咲く。
-＞「……よくわかんない」
-｜レイフ：だよね。俺も、最初はわかんなかった。
-｜レイフ：「戻ってきて」って、どうしようもないくらい想ったら、咲くんだって。
+レイフ：「戻ってきて」って、どうしようもないくらい想ったら、咲く。フィルウに聞いたでしょ。
 レイフ：どうしようもないくらい、って、どのくらいだと思う？
 レイフ：寝ないで、窓の外見て、毎日毎日、待って。
 レイフ：もう待てない、ってくらいまで、待って。
@@ -3028,9 +3030,6 @@ const PROLOGUE = `
 ｜レイフ：そっか。
 ｜レイフ：いい夢ほど、起きたあとが、しんどいんだよね。
 ｜レイフ：ごめんね。ひどいこと言ってるよね、俺。
-＞何も言わない
-｜何も言えなかった。
-｜レイフも、それ以上は言わなかった。
 レイフ：だから、俺は、ルネちゃんを眠らせる。
 レイフ：泣きつかれて眠るんじゃなくて、ちゃんと、あったかくして眠れるように。
 レイフ：好き、を「だった」にして、眠れるように。
@@ -3143,7 +3142,6 @@ const PROLOGUE = `
 ｜リヴ：ま、いっか。死んでから、のびたのかもね。
 ＞「博士が、レイフに、ルネには手を出さないで、って」
 ＞「レイフ、博士に怒られてた」
-｜「博士が、レイフに、ルネには手を出さないで、って」
 リヴ：……博士が？
 リヴは、目をまるくした。
 リヴ：あの人、わたしたちが何しても、なんにも言わなかったのに。
@@ -3334,21 +3332,12 @@ const PROLOGUE = `
 レイフ：だから、ここにいるのは、お互いに、ちがうほう。
 レイフ：でも、ねえちゃんは知らない。知らないまま、俺のこと、弟って呼んでくれる。
 ＞「……世界って、いくつもあるの？」
-＞「ちがうほうって、どういうこと？」
-｜「……世界って、いくつもあるの？」
 レイフ：あるよ。いっぱい。
 レイフ：島に行ったとき、扉、いっぱいあったでしょ。
 思い出した。
 次の扉も、その次の扉も、同じ海で、同じ島で、同じ診療所だった。
 レイフ：あれ、ぜんぶ、ちょっとずつちがう世界なんだって。フィルウが言ってた。
 レイフ：だれかが船に乗ったか、乗らなかったか。それだけで、ちがう世界になるの。
-レイフ：だからね。もしかしたら、俺ときみも、ほんとは別々の世界の人かもしれないんだよ。
-レイフ：俺とフィルウも。
-レイフ：ここでは、こうやって、ふつうに話せてるけどさ。
-＞「僕とレイフも？」
-｜レイフ：うん。わかんないけどね。
-＞何も言わない
-｜レイフは、硝子の向こうの、星のない空を見た。
 レイフ：もし、きみと俺が、生き返ったとするじゃん。
 レイフ：きみは、きみの世界に帰る。俺は、俺の世界に帰る。
 レイフ：きみの世界の俺は、もう死んでるかもしれない。
@@ -3372,18 +3361,8 @@ const PROLOGUE = `
 ＞「……さみしいから？」
 ｜レイフ：うん。
 ｜レイフ：……さみしいから。
-レイフ：ねえちゃんは、自分のレイフを戻したくて、先生を咲かせようとしてる。
-レイフ：そのために、扉をいっぱいさわって、そのたびに、薄くなる。
-レイフ：だから、先生が島に来ないようにしたの。先生がいなければ、ねえちゃんは、もう扉を開けなくていい。
-レイフ：それに、{player}くん、ねえちゃんと、ふたりぶんって約束したでしょ。
-レイフ：ルネちゃんが咲いたら、ねえちゃんまで、生き返っちゃう。
-レイフ：だから、ルネちゃんのことも、眠らせた。……博士には、怒られちゃったけど。
-＞「ずるい」
-｜レイフ：うん。ずるいでしょ。
-｜レイフ：ねえちゃんのためって言いながら、半分は、自分のためなんだ。
-＞何も言わない
-｜レイフは、自分で言って、自分でちょっと笑った。
-｜レイフ：ねえちゃんのためって言いながら、半分は、自分のためなんだ。
+レイフは、自分で言って、自分でちょっと笑った。
+レイフ：ねえちゃんのためって言いながら、半分は、自分のためなんだ。
 レイフ：お願い。ねえちゃんには内緒にして。
 レイフ：俺、ここに来て、ねえちゃんと話せて、ほんとに嬉しかったんだ。
 レイフ：生き返れなくていい。生き返っても、俺の世界には、ねえちゃんいないから……
@@ -3446,6 +3425,10 @@ const PROLOGUE = `
 博士＝カリル：約束を、守れなかったことがあってね。
 博士＝カリル：星を見に行こうって。今日は行けるからって。
 博士＝カリル：……行けなかったんだ。
+博士＝カリル：計算が、終わらなくてね。
+博士＝カリル：あと少しで、あの星が通る道が、ぜんぶわかるところだった。
+博士＝カリル：それを、最後まで見届けたかったんだ。
+博士＝カリル：……あの子との約束より、先に。
 父さん、来なかったな。
 夢の中で、テオがそう言ってた。
 今日は来るって、言ってたのに。
@@ -3499,7 +3482,7 @@ const PROLOGUE = `
 見まちがいかもしれない。
 ここには、いろんな人がいるから。
 でも、あの歩き方を、僕は知ってた。
-坂道を、いつも先に登っていく背中。
+坂の途中で、ルネを待って振り返る背中。
 
 @fadeout 1
 @bg jonas_room
@@ -3567,8 +3550,6 @@ const PROLOGUE = `
 星の下で、あの人がテオの名前を呼んだ声を、思い出した。
 とても大事そうに呼んだ声。
 ＞「……博士は、だれに会いたいんだと思う？」
-＞「博士の子どものこと、知ってる？」
-｜「……博士は、だれに会いたいんだと思う？」
 フィルウ：……は？
 フィルウの顔から、笑いが消えた。
 フィルウ：僕でしょ。
@@ -3834,7 +3815,7 @@ const PROLOGUE = `
 ＞「……フィルウ」
 ｜フィルウは、何も言わなかった。
 ＞何も言えない
-｜何も言えなかった。
+｜床に広がっていくスープを、ただ見てた。
 フィルウは、僕のほうを見なかった。
 あの人が歩いていったほうを、ずっと見てた。
 レイフ：……フィルウ。
@@ -3888,7 +3869,7 @@ const PROLOGUE = `
 フィルウ：博士、星の計算を見せてくれたの。紙の裏に線いっぱい引いて、早口で。
 フィルウ：綺麗だろう？って。
 フィルウは、硝子の天井のほうを見上げた。星が、ひとつだけ光ってた。
-フィルウ：あれ、僕が計算した星。……名前は、あとで知った。
+フィルウ：あれの、次に戻ってくる日。計算したの、僕なんだよ。……名前は、あとで知った。
 フィルウ：それから、こっそり通うようになった。
 フィルウ：テオの母さんに、子どもが夜に来るとこじゃないって怒られて、しばらく行けなくなったけど。
 フィルウ：……怒られたの、あれが最初で最後。
@@ -4015,9 +3996,10 @@ const PROLOGUE = `
 +@shake
 +@flash .5
 床が抜ける、その瞬間。
-あの人は、テオの手を引こうとした。あの夜の僕から、引きはがそうとするみたいに。
-テオは、ふりほどいた。
-そして、落ちていく僕の手首を、つかんだ。
+博士＝カリル：テオ、離れて。
+あの人は、テオの耳もとで言った。さわれない手を、のばしたまま。
+テオは、聞かなかった。
+落ちていく僕の手首を、つかんだ。
 離さなかった。
 +@shake
 +@flash .8
@@ -4029,12 +4011,8 @@ const PROLOGUE = `
 フィルウが、僕のとなりで、こぶしをにぎってた。
 ＞「……博士だった」
 ｜フィルウ：そうだよ。
-＞何も言えない
-｜何も言えなかった。
 フィルウ：君は、本当は、死ななくてよかったんだよ。
 フィルウ：なのに……
-フィルウ：博士が、あれを生かしたくて、君を代わりにしようとして。
-フィルウ：それで、あれは結局死んで、君まで死んで。
 フィルウ：……ばっかみたい。
 フィルウ：博士は、いつもそう。あれのためなら、だれでもいいの。
 フィルウ：……僕でも、君でも。
@@ -4282,7 +4260,165 @@ const PROLOGUE = `
 テオ：父さんは、それがわかってても、やめられないんだよ。
 テオ：おねがい。父さんの言うとおりにしないで。
 テオ：ルネに、ぼくだけを呼ばせないで。
-テオ：ルネのこと、よろしくね。
+テオ：……今夜、ルネの夢に行こう。
+テオ：いつもみたいに。でも、今度は、{player}がちゃんと出て。
+@fadeout 1
++@clear 1
+@phase 最終章|ルネの夢
+@bg room
+@in ルネ Center .1
++@in テオ Right .1
++@fadein 1.4
+夜。ルネの部屋。
+ルネは、望遠鏡を抱いて眠ってた。
+テオは、ベッドのそばまで来て、止まった。それ以上、近づかなかった。
+テオ：ぼくは、ここまで。
+＞「なんで？」
+｜テオ：ぼくが出たら、ルネ、ぼくを呼んじゃうから。
+｜テオ：……呼んでくれるのは、うれしいけどね。
+＞「いっしょに行こうよ」
+｜テオ：だめ。ぼくが出たら、ルネ、ぼくを呼んじゃう。
+テオ：いつも、こうしてたんだ。ぼくは外にいて、{player}のことだけ、ルネの夢に入れるの。
+テオ：目、つぶって。ルネの寝息に、合わせて。
+＞目をつぶる
+@fadeout 1.4
++@clear 1
+@bg observatory_dusk
+@in ルネ Center .1
++@fadein 1.6
+夏の夕方だった。
+古い木の床と、錆びた柵。去年の夏の、展望台。
+柵のそばに、ルネが立ってた。
+僕より先に、坂の上に着いてた。
+ルネ：{player}、遅い。
+＞「遅くない。……優雅なの」
+｜ルネ：なにそれ。わたしのまね？
+｜ルネは、ちょっとだけ笑った。
+＞「ルネが、先に着いてる」
+｜ルネ：たまには、わたしが待つの。
+｜ルネ：……待つのって、たいへんね。
+ルネ：ねえ、テオは？
+振り返った。
+坂の下に、だれかが立ってる気がした。のぼっては、こなかった。
+＞「あとから来るよ」
+｜ルネ：テオ、いつものんびりなんだから。
+｜うそをついた。夢の中でも、胸がちくっとした。
+＞「……来ないかも」
+｜ルネ：……そっか。
+｜ルネは、怒らなかった。わかってたみたいな顔だった。
+ルネ：ここ、三人の場所なのにね。
+ルネは、柵に手をのせた。
+柵のいちばんはしっこ。あそこに、テオが描いた星がある。
+ルネは、そっちを見てなかった。
+＞柵のはしを指さす
+｜柵のはしを、指さした。
+｜ルネが、僕の指の先を見た。
+＞ルネの手を引く
+｜ルネの手を引いた。夢の中だと、ちゃんとつかめた。
+｜柵の、いちばんはしっこまで。
+ルネ：……あ。
+小石でひっかいた、いびつな星。とがったところが、ひとつだけ、ちょっと短い。
+ルネ：約束のしるし。
+ルネ：……ほんとの展望台にも、まだ、あるかな。
+＞「あるよ」
+｜ルネ：見に行ったら、ある？
+｜「ある」
+｜ルネ：……うん。
+＞「見に行って」
+｜ルネ：ひとりで？
+｜ルネ：……うん。行ってみる。
+空の色が、うすくなってきた。夢が、終わるみたいだった。
+ルネ：{player}。
+ルネ：また、来てくれる？
+＞「来るよ」
+｜ルネは、笑った。坂の上で、僕を待ってるときの顔だった。
+@fadeout 1.4
++@clear 1
+@bg room
+@in ルネ Center .1
++@in テオ Right .1
++@fadein 1.2
+目を開けたら、ルネの部屋だった。
+テオは、窓ぎわに座ってた。
+テオ：どうだった？
+あの人と、同じ言い方だった。テオは、気づいてないみたいだった。
+＞「柵の星、ルネに見せた」
+｜テオ：……そっか。
+｜テオ：覚えてたんだ、ルネ。
+カーテンのすきまが白くなったころ、ルネが目を覚ました。
+ルネは、ベッドから降りて、窓のところへ行った。
+丘のほうを、ずっと見てた。
+その次の夜も。その次の夜も。
+@fadeout 1
++@clear 1
+@phase 最終章|フィルウ
+@bg corridor
+@in フィルウ Center .1
++@fadein 1.2
+研究室に戻ると、フィルウの部屋の扉が、少しだけ開いてた。
+フィルウは、ベッドに座って、帳面をひざにのせてた。開いてはいなかった。
+フィルウ：……なに。
+＞「フィルウ」
+フィルウ：……なんで、名前で呼ぶの。ちびのくせに。
+＞「フィルウの名前だから」
+｜フィルウ：……あっそ。
+＞「呼んでほしそうだったから」
+｜フィルウ：は？　ぶっ飛ばすよ。
+｜声は、ぜんぜん怒ってなかった。
+フィルウは、帳面のはしを、指でめくったり戻したりしてた。
+フィルウ：見たでしょ。博士が、あれに向けた顔。
+フィルウ：僕が十一のときに見たのと、同じだった。星の話をしてたときの顔。
+フィルウ：……あの星ね。名前、テオっていうの。
+フィルウ：計算してる途中で、知った。知ってて、最後まで計算した。
+フィルウ：ばかみたいでしょ。
+フィルウ：僕が見たかった顔、最初から、僕のほうなんか向いてなかったんだよ。
+＞「ばかじゃない」
+｜フィルウ：……ちびに言われても。
+「ルネに、テオだけは呼ばせないよ。フィルウに、頼まれたから」
+フィルウ：……あれにも、頼まれたくせに。
+フィルウ：まあ、いいや。
+フィルウは、帳面を、床の山のいちばん上に戻した。線は、引かなかった。
+フィルウ：行きなよ。ちびの子、待ってるでしょ。
+＞「フィルウは、どうするの」
+｜フィルウ：博士に、コーヒー淹れる。……飲まないけど。
+＞「……またね」
+｜フィルウ：またね、はないでしょ。帰るんだから。
+扉を出ようとしたとき、うしろで声がした。
+フィルウ：……{player}。
+振り返った。フィルウは、こっちを見てなかった。
+フィルウ：泣くなよ。……泣いてもいいけど。
+はじめて、名前で呼ばれた。
+@fadeout 1
++@clear 1
+@phase 最終章|星の下
+@bg lab
+@in テオ Left .1
++@fadein 1.4
+一週間たった夜だった。
+テオ：{player}。ルネが、坂をのぼってる。
+テオ：ひとりで。
+硝子の扉まで行くには、星の下を通らなきゃいけない。
+@in カリル Center .6
+あの人は、星の下の椅子に座ってた。
+あの日から、ずっと、そこにいた。
+カリル：行くんだね。
+＞「うん」
+＞「止めないの？」
+｜カリル：止めないよ。
+｜カリル：君が決めていいって、言ったでしょう。
+カリル：いってらっしゃい、{player}君。
+いつもの、やさしい声だった。
+おかえり、とは、言わなかった。
+あれは、帰ってくるのを待ってる人の言葉だったんだ、と思った。
+テオは、星の下を、まっすぐ通りすぎようとした。
+カリル：テオ。
+テオの足が、止まった。振り返らなかった。
+テオ：……いってきます、父さん。
+あの人は、しばらく、何も言わなかった。
+カリル：……いってらっしゃい。
+星の話をするときの、あの顔だった。
+テオは、最後まで、振り返らなかった。
+廊下の暗いところで、白いスーツが、少しだけ動いた気がした。
 @fadeout 1
 +@clear 1
 @phase 最終章|一週間後
@@ -4291,15 +4427,22 @@ const PROLOGUE = `
 +@shower .25 .1
 @in ルネ Center .1
 +@fadein 2
-一週間後の夜。
+扉の向こうは、あの丘だった。
 ルネは、ひとりで展望台に来てた。
 流れ星の、名残みたいな光が、ときどき空をすべっていく。
 あの夜の赤い靴をはいて、缶をひとつ抱えてた。
 坂の上の柵には、まだ「立入禁止」の札がかかってた。
 ルネは、その下を、くぐった。
-テオが、僕のとなりにいた。
-テオ：一緒に行くよ。最後だから。
-ルネは、崩れた床から少しはなれたところに、ハンカチを広げて座った。
+いつか、行きたくなったら、先生もいっしょに行く。
+カウンセラーの先生は、そう言ってくれてた。でも、ルネは、ひとりで来た。
+三人の場所だからだ、と思った。
+テオは、僕のとなりにいた。
+テオ：最後だから。
+ルネは、まっすぐ、柵のいちばんはしっこまで歩いていった。
+しゃがんで、指で、錆びた柵をさがした。
+ルネ：……あった。
+小石でひっかいた、いびつな星。夢で見たのと、同じだった。
+ルネは、星を指でなぞってから、崩れた床から少しはなれたところに、ハンカチを広げて座った。
 ルネ：……クッキー、焼いたの。
 ルネ：星の形。今度は、割れてないよ。
 ルネは、缶のふたを開けた。
@@ -4316,6 +4459,9 @@ const PROLOGUE = `
 ルネ：……そこにいるの？
 ルネ：ねえ。いるなら、返事してよ。
 ルネ：二人とも、ずるいよ。
+ずるい。
+あの夜、ひとりの部屋で、僕も同じことを思った。
+ルネも、ずっと、そう思ってたんだ。
 ルネ：わたしだけ置いてって。
 ルネ：みんな、わたしのせいだって言うの。展望台に行こうって言ったの、わたしだって。
 ちがう。言い出したのは、テオだ。
@@ -4462,8 +4608,7 @@ const PROLOGUE = `
 ママは、僕を見て、動かなくなった。
 手に持ってたお皿が、床に落ちて、割れた。
 ＞「……ただいま」
-＞「ママ」
-｜「……ママ」
+＞「……ママ」
 ママ：……{player}？
 ママは、両手で、僕のほっぺたをさわった。
 何回も、何回も。ちゃんとさわれるか、確かめるみたいに。
@@ -4498,6 +4643,7 @@ const PROLOGUE = `
 +@fadein 2
 研究室では、今夜も、星がひとつだけ光ってる。
 星の下の椅子は、空いてた。
+椅子の上に、黒いリボンがひとつ、置きっぱなしになってた。
 カリル・ラセールは、扉の向こうに行ったきり、戻ってこない。
 どこかの世界で、もっと強く咲く子を、探してるのかもしれない。
 研究は、終わらない。
@@ -4525,6 +4671,7 @@ const PROLOGUE = `
 フィルウ：……生意気。
 @else
 フィルウは、空いた椅子のとなりで、ずっと待ってた。
+リボンには、さわらなかった。
 帳面は、閉じたままだった。
 @endif
 硝子の廊下のいちばん奥。丘のにおいのする扉の前に、片方だけ靴のない男の子が座ってる。
@@ -4662,10 +4809,10 @@ const CHARS = { 1:{n:'カリル',c:[.86,.68,.33],s:1.12,cm:178,img:'assets/chr_0
 // 画像のない背景は、画像ができるまで手続き背景で代用する（0:研究室 1:夜空 2:教会）
 const SCENES = { lab:0, observatory:1, church:2, slope:1, room:1, classroom:2, base:1, corridor:0, corridor_night:0,
   fire_outside:1, dream:1, island:1, black:0, corridor_school:2, school_gate:1, observatory_dusk:1, counseling_room:2,
-  room_dusk:1, jonas_room:0, kitchen:2, schoolyard:1, park:1, observatory_night:1, slope_night:1, back_alley:1,
+  room_dusk:1, jonas_room:0, kitchen:2, schoolyard:1, park:1, observatory_night:1, slope_night:1, slope_morning:1, back_alley:1,
   institute_night:0, home_night:2, island_night:1 };
-const BG_IMG = { observatory:'assets/bg_observatory.jpg', observatory_dusk:'assets/bg_observatory.jpg', observatory_night:'assets/bg_observatory.jpg',
-  slope:'assets/bg_slope.jpg', slope_night:'assets/bg_slope.jpg' };
+const BG_IMG = { observatory:'assets/bg_observatory.jpg', observatory_dusk:'assets/bg_observatory_dusk.jpg', observatory_night:'assets/bg_observatory.jpg',
+  slope:'assets/bg_slope.jpg', slope_night:'assets/bg_slope.jpg', slope_morning:'assets/bg_slope_morning.jpg' };
 const CG_IMG = { cg_01:'assets/cg_01.jpg', cg_02:'assets/cg_02.jpg', cg_03:'assets/cg_03.jpg', cg_04:'assets/cg_04.jpg' };
 const FX_IMG = { meteor:'assets/fx_meteor.png', shower:'assets/fx_shower.png', sparkle:'assets/fx_sparkle.png' };
 const POS = { Left:0, Center:1, Right:2, Near:1 };
@@ -4711,12 +4858,14 @@ const R = { scene:0, bg:'', meteor:0, cg:'', cgA:0, shower:0, sparkle:0, chars:[
 const fill = t => t.replaceAll('{player}', S.player);
 const hex = c => '#' + c.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
 
+let playGen = 0;   // 再生を止める（タイトル・ロード・デバッグの飛び）たびに増やす。古い再生の tween が新しい画面を書き換えないように
 function tween(dur, fn){
   dur *= S.skip ? .05 : 1;
+  const gen = playGen;
   return new Promise(res=>{
     if (dur <= 0){ fn(1); res(); return; }
     const t0 = performance.now();
-    const step = t => { const k = Math.min(1,(t-t0)/(dur*1000)); fn(k); k<1 ? requestAnimationFrame(step) : res(); };
+    const step = t => { if (gen !== playGen){ res(); return; } const k = Math.min(1,(t-t0)/(dur*1000)); fn(k); k<1 ? requestAnimationFrame(step) : res(); };
     requestAnimationFrame(step);
   });
 }
@@ -4815,6 +4964,7 @@ const view = {
   setPhase(t){
     const [chapter, scene = ''] = t.split('|');
     S.phase = scene ? chapter + '｜' + scene : chapter;
+    S.phaseRaw = t;
     const phase = $('phase');
     phase.querySelector('b').textContent = chapter;
     phase.querySelector('span').textContent = scene;
@@ -4833,7 +4983,7 @@ const slotOf = id => R.chars.findIndex(c=>c.id===id && c.a>0);
 const GameCommandSink = { exec(cmd){
   for (const line of cmd.split(';')){
     const [op, ...a] = line.trim().split(/\s+/);
-    if (op==='phase') view.setPhase(a.join(' '));
+    if (op==='phase'){ view.setPhase(a.join(' ')); Saves.autoPending = true; }
     else if (op==='var'){   // var 名前 +1 / var 名前 =1
       const n = a[0], v = a[1] || '+1';
       S.v[n] = v[0]==='=' ? Number(v.slice(1)) : (Number(S.v[n]) || 0) + Number(v);
@@ -4919,15 +5069,92 @@ class StoryPlayer{
   group(){ const g=[this.o[this.i++]]; while(this.i<this.o.length && this.o[this.i].sequence==='Join') g.push(this.o[this.i++]); return g; }
   async run(){
     while (this.alive && this.i < this.o.length){
-      const g = this.group();
+      const at = this.i, g = this.group();
+      // 台詞の群の直前を「いまの場所」として覚える。セーブはこの状態を書き、ロードするとこの群から流し直す
+      const text = g.find(o=>o.order_type==='Talk' || o.order_type==='Descriptive');
+      let auto = false;
+      if (text){ this.mark = Saves.snapshot(at, text); if (Saves.autoPending){ Saves.autoPending = false; auto = true; Saves.write('auto', this.mark); } }
       const res = await Promise.all(g.map(o=>{ const h=Handlers.get(o.order_type); if(!h){ console.warn('未対応のオーダー', o.order_type); return null; } return h(o); }));
       if (!this.alive) return;
+      if (auto) Saves.thumbAuto();   // 台詞が出て立ち絵がそろってから、オートセーブに絵をつける
       const jump = res.find(x=>x && x.jump), end = res.find(x=>x && x.end);
       if (end){ onEnd(); return; }
       if (jump){ this.i = this.byId.get(jump.jump); continue; }
       if (g.some(o=>o.order_type==='Talk' || o.order_type==='Descriptive')) await waitAdvance();
     }
   }
+}
+
+/* ============ 4.5 セーブ／ロード ============
+   ・セーブするのは「いま出ている台詞の群の直前」の状態。ロードすると、その群（台詞と同時の演出ごと）を流し直す
+   ・隠し変数・パラメータ・ログ・画面（背景・立ち絵・スチル・流星群など）・fx で上書きした演出を持つ。棚の記録（Items）は周回の記録なので持たない
+   ・原稿を書き換えて order_id がずれても、保存した台詞の本文で近い行を探し直す
+   ・localStorage の hothouse.saves に { v, slots:{ auto, 1..8 } } で書く */
+const SAVE_SLOTS = 8, LOG_KEEP = 300;
+const clone = o => JSON.parse(JSON.stringify(o ?? null));
+const Saves = (()=>{
+  const KEY = 'hothouse.saves', VER = 1; let mem = {};
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.v === VER && d.slots) mem = d.slots; } catch { }
+  const flush = () => { try { localStorage.setItem(KEY, JSON.stringify({v:VER, slots:mem})); return true; } catch (err){ console.warn('[HHSave] 書き込めませんでした', err); return false; } };
+  // 台詞の群の直前の状態。群の中の演出はまだ走っていない
+  function snapshot(i, text){
+    const ch = CHARS[text.speaker_id];
+    return { i, order_id: SCENE.orders[i].order_id, text: text.dialog_text,
+      line: { n: text.order_type==='Talk' ? (text.override_display_name || (ch ? ch.n : '{player}')) : '', t: text.dialog_text },
+      v: clone(S.v), p: clone(S.p), logLen: S.log.length, phase: S.phase || '', phaseRaw: S.phaseRaw || '',
+      R: { scene:R.scene, bg:R.bg, cg:R.cg, cgA:R.cgA, shower:R.shower, sparkle:R.sparkle,
+           chars: R.chars.map(c=>({id:c.id, a:c.a, s:c.s, g:c.g, c:[...c.c], sp:c.sp, fx:c.fx || 'Default'})) },
+      fader: parseFloat($('fader').style.opacity) || 0,
+      fx: Stage?.saveState ? Stage.saveState() : null };   // fx で上書きした演出（js/stage.js）
+  }
+  // 書く。容量が足りなければ絵を外してもう一度
+  function put(k, d){
+    const prev = mem[k]; mem[k] = d;
+    if (flush()) return true;
+    if (d.thumb){ d.thumb = ''; if (flush()) return true; }
+    if (prev) mem[k] = prev; else delete mem[k]; flush(); return false;
+  }
+  function write(k, mark, thumb = ''){
+    if (!mark) return false;
+    const { logLen, ...rest } = mark;
+    return put(k, { ...clone(rest), at: Date.now(), player: S.player, thumb,
+      log: clone(S.log.slice(Math.max(0, logLen - LOG_KEEP), logLen)) });
+  }
+  // 保存した場所を今の原稿の index に直す。群の頭を返す。見つからなければ -1
+  function resolve(d){
+    const O = SCENE.orders, isText = o => o.order_type==='Talk' || o.order_type==='Descriptive';
+    const head = k => { while (k > 0 && O[k].sequence==='Join') k--; return k; };
+    let idx = O.findIndex(o=>o.order_id===d.order_id);
+    if (idx >= 0){ for (let k = idx; k < O.length && (k===idx || O[k].sequence==='Join'); k++) if (isText(O[k]) && O[k].dialog_text===d.text) return {idx, moved:false}; }
+    // 同じ本文の行のうち、もとの位置にいちばん近いもの
+    const base = idx >= 0 ? idx : (d.i ?? 0); let best = -1;
+    O.forEach((o,k)=>{ if (isText(o) && o.dialog_text===d.text && (best < 0 || Math.abs(k-base) < Math.abs(best-base))) best = k; });
+    if (best >= 0) return {idx: head(best), moved: true};
+    return {idx: idx >= 0 ? head(idx) : -1, moved: true};
+  }
+  return {
+    autoPending: false, snapshot, write, resolve,
+    get: k => mem[k] || null,
+    remove(k){ delete mem[k]; flush(); },
+    any: () => Object.keys(mem).length > 0,
+    clear(){ mem = {}; flush(); },
+    all: () => clone(mem),
+    thumbAuto(){ captureShot().then(t=>{ if (t && mem.auto && !mem.auto.thumb){ mem.auto.thumb = t; if (!flush()){ mem.auto.thumb = ''; flush(); } } }); },
+  };
+})();
+/* セーブ枠の絵：WebGL の画面を次のフレームで縮めて撮る（文字や硝子のパネルが映らないよう、パネルを開く前に撮る） */
+let shotReq = null, lastShot = '';
+function captureShot(){
+  return new Promise(res=>{
+    if (!gl || document.body.classList.contains('nogl')){ res(''); return; }
+    shotReq = res; setTimeout(()=>{ if (shotReq === res){ shotReq = null; res(''); } }, 400);
+  });
+}
+const shotCv = document.createElement('canvas'); shotCv.width = 320; shotCv.height = 180;
+function takeShot(){   // frame() の描画直後に呼ぶ（preserveDrawingBuffer なしでも同じタスクの中なら読める）
+  if (!shotReq) return;
+  const f = shotReq; shotReq = null;
+  try { const c = shotCv.getContext('2d'); c.drawImage(cv, 0, 0, 320, 180); f(shotCv.toDataURL('image/jpeg', .72)); } catch (err){ console.warn('[HHSave] 絵を撮れませんでした', err); f(''); }
 }
 
 /* ============ 5. 画面遷移・入力 ============ */
@@ -5009,7 +5236,7 @@ function setHud(open, timed = false){
 }
 $('hudToggle').onclick = ()=>setHud($('hudItems').hidden);
 $('hud').addEventListener('focusout', e=>{ if (!$('hud').contains(e.relatedTarget)) setHud(false); });
-const inCorner = (x, y) => x > 1920-560 && y > 1080-84;
+const inCorner = (x, y) => x > 1920-720 && y > 1080-84;
 const toStage = e => { const b = stage.getBoundingClientRect(); return [(e.clientX-b.left)/scale, (e.clientY-b.top)/scale]; };
 stage.addEventListener('pointermove', e=>{
   if (S.modal || $('game').matches('.hidden,.silent,.hidetext') || e.pointerType !== 'mouse') return;
@@ -5037,20 +5264,23 @@ function openLog(){
   openDlg('dLog'); list.scrollTop = list.scrollHeight;
 }
 function openDlg(id){ $(id).classList.remove('hidden'); S.modal = true; }
-function closeDlg(id){ $(id).classList.add('hidden'); S.modal = !$('choices').classList.contains('hidden'); }
-function toTitle(){
-  if (player) player.alive = false; advance = null; clearTimeout(autoT);
-  for (const id of ['dMenu','dEnd','dLog','dName']) $(id).classList.add('hidden');
-  $('choices').classList.add('hidden'); $('game').classList.remove('choosing'); view.resetDialog(); 
-  S.modal=false; S.auto=S.skip=false;
+function closeDlg(id){ $(id).classList.add('hidden'); S.modal = !$('choices').classList.contains('hidden') || !!document.querySelector('.dlg:not(.hidden)'); }
+// 再生を止めて画面を素の状態に戻す（タイトルへ・ロード・デバッグの飛びで共通）
+function haltPlayer(){
+  if (player) player.alive = false;
+  playGen++; advance = null; clearTimeout(autoT);
+  for (const id of ['dMenu','dEnd','dLog','dName','dSave','dConfirm']) $(id).classList.add('hidden');
+  $('choices').classList.add('hidden'); $('game').classList.remove('choosing','silent'); view.resetDialog();
+  S.modal = false; S.auto = S.skip = false; skipHeld = false; markMode(); setHideText(false);
   setHud(false);
-  clearTimeout(view.phaseTimer);
-  clearTimeout(view.choicePromptTimer);
-  view.show($('phase'), false);
-  skipHeld = false; markMode(); setHideText(false);
-  R.chars.forEach(c=>{c.a=0;c.id=0}); R.scene=0; R.bg=''; R.cg=''; R.cgA=0; R.shower=0; R.sparkle=0; $('fader').style.opacity=0;
-  $('game').classList.remove('silent'); $('game').classList.add('hidden'); $('title').classList.remove('hidden');
-  renderShelf();
+  clearTimeout(view.phaseTimer); clearTimeout(view.choicePromptTimer); view.show($('phase'), false);
+  R.chars.forEach(c=>{ c.a=0; c.id=0; }); R.cg=''; R.cgA=0; R.shower=0; R.sparkle=0; R.meteor=0;
+}
+function toTitle(){
+  haltPlayer(); player = null;
+  R.scene=0; R.bg=''; $('fader').style.opacity=0;
+  $('game').classList.add('hidden'); $('title').classList.remove('hidden');
+  renderShelf(); renderTitleMenu();
 }
 /* ---- タイトルの棚：鉢のつぼみと、入手した物。テオの鉢はひらかない ---- */
 const SHELF_ART = {
@@ -5073,10 +5303,134 @@ function renderShelf(){
   }).join('');
 }
 renderShelf();
+/* ---- セーブ／ロード画面 ---- */
+let saveMode = 'save';
+const SAVE_KEYS = ['auto', ...Array.from({length: SAVE_SLOTS}, (_,i)=>String(i+1))];
+const pad2 = n => String(n).padStart(2,'0');
+const fmtAt = t => { const d = new Date(t); return `${d.getFullYear()}.${pad2(d.getMonth()+1)}.${pad2(d.getDate())}　${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+const esc = t => String(t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lineOf(d){
+  const f = t => String(t || '').replaceAll('{player}', d.player || 'ジョナス');
+  return d.line?.n ? `${f(d.line.n)}「${f(d.line.t).replace(/^「|」$/g,'')}」` : f(d.line?.t);
+}
+function renderSaves(flashKey){
+  $('saveHead').textContent = saveMode === 'save' ? 'SAVE' : 'LOAD';
+  const grid = $('saveGrid'); grid.innerHTML = '';
+  for (const k of SAVE_KEYS){
+    const d = Saves.get(k), isAuto = k === 'auto';
+    const off = saveMode === 'save' ? isAuto : !d;
+    const el = document.createElement('div');
+    el.className = 'sslot' + (off ? ' off' : '') + (k === flashKey ? ' flash' : ''); el.setAttribute('role','listitem');
+    const label = isAuto ? 'AUTO' : 'No.' + pad2(k);
+    el.innerHTML = `<div class="th"${d && d.thumb ? ` style="background-image:url(${d.thumb})"` : ''}></div><div>`
+      + `<span class="no">${label}</span>`
+      + (d ? `<span class="at">${fmtAt(d.at)}</span><span class="ph">${esc(d.phase || '—')}</span><span class="ln">${esc(lineOf(d))}</span>`
+           : `<span class="empty">${isAuto ? '章のはじめで自動' : 'NO DATA'}</span>`) + '</div>';
+    const pick = document.createElement('button'); pick.className = 'pick';
+    pick.setAttribute('aria-label', `${label}　${d ? fmtAt(d.at) + '　' + (d.phase || '') : '空き'}`);
+    if (off) pick.setAttribute('aria-disabled', 'true');
+    pick.onclick = e => { e.stopPropagation(); if (!off) pickSlot(k); };
+    el.prepend(pick);
+    if (d && !isAuto){
+      const del = document.createElement('button'); del.className = 'del'; del.textContent = '消す'; del.setAttribute('aria-label', label + ' を消す');
+      del.onclick = e => { e.stopPropagation(); ask(`${label} を消しますか？`, ()=>{ Saves.remove(k); renderSaves(); renderTitleMenu(); }); };
+      el.append(del);
+    }
+    grid.append(el);
+  }
+}
+function openSaves(mode){
+  if (mode === 'save' && !player?.mark){ view.toast('まだセーブできません'); S.modal = !!document.querySelector('.dlg:not(.hidden)'); return; }
+  saveMode = mode; $('dMenu').classList.add('hidden'); renderSaves(); openDlg('dSave');
+  $('saveGrid').querySelector('.sslot:not(.off) .pick')?.focus({preventScroll:true});
+}
+// パネルが開く前に画面を撮ってから開く（撮っている1フレームの間も入力は止める）
+function openSavesWithShot(mode){
+  if (!inGame()){ openSaves(mode); return; }
+  S.modal = true; setHud(false);
+  captureShot().then(t=>{ lastShot = t; openSaves(mode); });
+}
+function pickSlot(k){
+  const d = Saves.get(k);
+  if (saveMode === 'save'){
+    const doSave = () => {
+      if (Saves.write(k, player.mark, lastShot)){ view.toast('セーブしました'); renderSaves(k); renderTitleMenu(); }
+      else view.toast('セーブできませんでした（保存領域がいっぱいです）');
+    };
+    d ? ask(`No.${pad2(k)} に上書きしますか？`, doSave) : doSave();
+    return;
+  }
+  if (!d) return;
+  inGame() ? ask('ロードしますか？\nいまの進行のうち、セーブしていないところは失われます', ()=>loadGame(d)) : loadGame(d);
+}
+let confirmYes = null;
+function ask(msg, yes){ $('confirmMsg').textContent = msg; confirmYes = yes; openDlg('dConfirm'); $('cNo').focus({preventScroll:true}); }
+$('cYes').onclick = e => { e.stopPropagation(); const f = confirmYes; confirmYes = null; closeDlg('dConfirm'); f?.(); };
+$('cNo').onclick = e => { e.stopPropagation(); confirmYes = null; closeDlg('dConfirm'); };
+function loadGame(d){
+  const {idx, moved} = Saves.resolve(d);
+  if (idx < 0){ view.toast('この記録の場所がシナリオに見つかりません'); return false; }
+  haltPlayer();
+  S.player = d.player || 'ジョナス';
+  S.v = clone(d.v) || {}; S.p = { love_j:30, love_t:30, mourn:20, limit:100, ...(clone(d.p) || {}) };
+  S.log = clone(d.log) || []; S.phase = d.phase || ''; S.phaseRaw = d.phaseRaw || '';
+  Saves.autoPending = false;
+  const r = d.R || {};
+  Object.assign(R, { scene: r.scene ?? (SCENES[r.bg] ?? 0), bg: r.bg || '', cg: r.cg || '', cgA: r.cgA || 0, shower: r.shower || 0, sparkle: r.sparkle || 0, meteor: 0 });
+  (r.chars || []).forEach((c,i)=>{ if (R.chars[i]) Object.assign(R.chars[i], c); });
+  if (d.fx) Stage?.loadState?.(d.fx);   // R.bg と S.phase を戻したあとに。場面の既定値ではなく、セーブした時点の fx に戻す
+  $('fader').style.opacity = 1;
+  $('title').classList.add('hidden'); $('game').classList.remove('hidden');
+  const p = player = new StoryPlayer(SCENE); p.i = idx;
+  const to = Math.min(1, Math.max(0, d.fader || 0));
+  tween(.7, k=>$('fader').style.opacity = 1 - (1-to)*k).then(()=>{
+    if (!p.alive || player !== p) return;
+    if (S.phaseRaw) view.setPhase(S.phaseRaw);
+    if (moved) view.toast('シナリオが変わったため、近い場所から再開します');
+    p.run();
+  });
+  return true;
+}
+function renderTitleMenu(){ $('bLoad').setAttribute('aria-disabled', String(!Saves.any())); }
+renderTitleMenu();
 function onEnd(){ S.auto=S.skip=false; skipHeld=false; markMode(); $('endName').textContent = S.phase || ''; openDlg('dEnd'); }
 
 $('bStart').onclick = ()=>{ openDlg('dName'); $('nameIn').focus(); };
-$('bConf').onclick = ()=>view.toast('設定はモックでは未実装');
+/* ---- タイトル右上のハンバーガー：言語・音量 ----
+   言語・全体・SE は hothouse.settings に保存。BGM の音量は js/bgm.js が持っている値をそのまま読み書きする */
+const Settings = (()=>{
+  const KEY = 'hothouse.settings', DEF = { lang:'ja', master:100, se:80 };
+  const mem = {...DEF};
+  try { Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { }
+  return {
+    get: k => mem[k],
+    set(k, v){ mem[k] = v; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { } },
+    volume: kind => (mem.master/100) * ((mem[kind] ?? 100)/100)   // SE が入ったら Settings.volume('se') を掛けて鳴らす
+  };
+})();
+const VOL = {
+  master: { get: ()=>Settings.get('master'), set: v=>{ Settings.set('master', v); window.HHBgm?.setMaster?.(v/100); } },
+  bgm:    { get: ()=>window.HHBgm?.getVolume ? Math.round(HHBgm.getVolume()*100) : 0, set: v=>window.HHBgm?.setVolume?.(v/100) },
+  se:     { get: ()=>Settings.get('se'), set: v=>Settings.set('se', v) }
+};
+window.HHBgm?.setMaster?.(Settings.get('master')/100);
+function setConf(open){
+  if (open) syncConf();
+  $('tConf').classList.toggle('hidden', !open); $('tMenuBtn').setAttribute('aria-expanded', String(open));
+}
+const confOpen = () => !$('tConf').classList.contains('hidden');
+function syncConf(){
+  const l = Settings.get('lang'); document.documentElement.lang = l;
+  for (const b of $('tConf').querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang===l));
+  for (const r of $('tConf').querySelectorAll('[data-vol]')){ r.value = VOL[r.dataset.vol].get(); r.nextElementSibling.textContent = r.value; }
+}
+for (const b of $('tConf').querySelectorAll('[data-lang]')) b.onclick = ()=>{ if (b.disabled) return; Settings.set('lang', b.dataset.lang); syncConf(); };
+for (const r of $('tConf').querySelectorAll('[data-vol]')) r.oninput = ()=>{ r.nextElementSibling.textContent = r.value; VOL[r.dataset.vol].set(Number(r.value)); };
+$('tMenuBtn').onclick = e=>{ e.stopPropagation(); setConf(!confOpen()); };
+$('tConf').addEventListener('click', e=>e.stopPropagation());
+$('title').addEventListener('click', ()=>{ if (confOpen()) setConf(false); });   // 板の外を押したら閉じる
+addEventListener('keydown', e=>{ if (e.key==='Escape' && $('game').classList.contains('hidden') && confOpen()){ setConf(false); $('tMenuBtn').focus(); } });
+syncConf();
 $('nDef').onclick = ()=>{ $('nameIn').value='ジョナス'; };
 $('nOk').onclick = ()=>{
   const v = $('nameIn').value.trim(); if (!v){ view.toast('名前を入力してください'); return; }
@@ -5089,7 +5443,14 @@ $('nameIn').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.stopPropagat
 $('hLog').onclick = e=>{ e.stopPropagation(); openLog(); };
 $('hAuto').onclick = e=>{ e.stopPropagation(); setAuto(!S.auto); };
 $('hSkip').onclick = e=>{ e.stopPropagation(); setSkip(!S.skip); };
-$('hMenu').onclick = e=>{ e.stopPropagation(); openDlg('dMenu'); };
+$('hMenu').onclick = e=>{ e.stopPropagation(); openMenu(); };
+$('hSave').onclick = e=>{ e.stopPropagation(); openSavesWithShot('save'); };
+$('hLoad').onclick = e=>{ e.stopPropagation(); openSavesWithShot('load'); };
+$('mSave').onclick = e=>{ e.stopPropagation(); openSaves('save'); };
+$('mLoad').onclick = e=>{ e.stopPropagation(); openSaves('load'); };
+$('bLoad').onclick = ()=>{ Saves.any() ? openSaves('load') : view.toast('セーブデータがありません'); };
+// メニューを開く前に画面を撮っておく（メニューからセーブしたときの絵にする）
+function openMenu(){ S.modal = true; setHud(false); captureShot().then(t=>{ lastShot = t; openDlg('dMenu'); }); }
 $('mTitle').onclick = toTitle; $('eTitle').onclick = toTitle;
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); closeDlg(b.dataset.close); });
 const inGame = () => !$('game').classList.contains('hidden');
@@ -5115,8 +5476,10 @@ stage.addEventListener('wheel', e=>{
   if (e.deltaY < 0) openLog(); else fireAdvance();
 }, {passive:true});
 addEventListener('keydown', e=>{
+  // 重なったダイアログは上から閉じる（タイトルのロード画面も）
+  if (e.key==='Escape'){ for (const id of ['dConfirm','dSave']) if (!$(id).classList.contains('hidden')){ if (id==='dConfirm') confirmYes = null; closeDlg(id); return; } }
   if (!inGame() || e.target.closest('input')) return;
-  if (e.key==='Escape'){ if (textHidden()){ setHideText(false); return; } for(const id of ['dLog','dMenu']) if(!$(id).classList.contains('hidden')){ closeDlg(id); return; } if(!S.modal) openDlg('dMenu'); return; }
+  if (e.key==='Escape'){ if (textHidden()){ setHideText(false); return; } for(const id of ['dLog','dMenu']) if(!$(id).classList.contains('hidden')){ closeDlg(id); return; } if(!S.modal) openMenu(); return; }
   if (S.modal) return;
   if (e.key==='Control' && !e.repeat){ skipHeld = true; S.skip = true; markMode(); fireAdvance(); return; }
   if (e.key==='h' || e.key==='H'){ setHideText(!textHidden()); return; }
@@ -5250,13 +5613,8 @@ addEventListener('keydown', e=>{
 function playFrom(orderId, bg){
   const idx = SCENE.orders.findIndex(o=>o.order_id===orderId);
   if (idx < 0){ view.toast('order_id が見つかりません：' + orderId); return; }
-  if (player) player.alive = false;
-  advance = null; clearTimeout(autoT);
-  for (const id of ['dMenu','dEnd','dLog','dName']) $(id).classList.add('hidden');
-  $('choices').classList.add('hidden'); $('game').classList.remove('choosing','silent'); view.resetDialog();
-  S.modal = false; S.auto = S.skip = false; skipHeld = false; markMode(); setHideText(false);
+  haltPlayer();
   if (!S.player) S.player = 'ジョナス';
-  R.chars.forEach(c=>{ c.a=0; c.id=0; }); R.cg=''; R.cgA=0; R.shower=0; R.sparkle=0; R.meteor=0;
   if (bg){ R.bg = bg; R.scene = SCENES[bg] ?? 0; }
   $('fader').style.opacity = 0;
   $('title').classList.add('hidden'); $('game').classList.remove('hidden');
@@ -5294,6 +5652,9 @@ function registerHothouseDebug(){
   DebugService.string(SYS, '主人公の名前', ()=>S.player, v=>{ S.player = v || 'ジョナス'; }, {order:20});
   DebugService.toggle(SYS, '画面にデバッグボタンを出す', ()=>!$('debugBtn').classList.contains('hidden'), v=>$('debugBtn').classList.toggle('hidden', !v), {order:30});
   DebugService.button(SYS, 'タイトルへ戻る', ()=>{ DebugService.close(); toTitle(); }, {buttonText:'戻る', order:40});
+  DebugService.view(SYS, 'セーブ枠', ()=>SAVE_KEYS.map(k=>{ const d = Saves.get(k); return `${k.padEnd(4)} ${d ? fmtAt(d.at)+'　order_id '+d.order_id+'　'+(d.phase||'—') : '—'}`; }).join('\n'), {order:50});
+  DebugService.button(SYS, 'いまの状態を No.01 にセーブ', ()=>{ if (Saves.write('1', player?.mark)) view.toast('No.01 にセーブしました'); else view.toast('まだセーブできません'); renderTitleMenu(); }, {buttonText:'セーブ', order:51});
+  DebugService.button(SYS, 'セーブデータをすべて消す', ()=>{ Saves.clear(); renderTitleMenu(); view.toast('セーブデータを消しました'); }, {buttonText:'消す', order:52});
 
   // 分岐：隠し変数（想いの条件）と、周回の記録
   const FLAG = '分岐';
@@ -5303,6 +5664,7 @@ function registerHothouseDebug(){
   DebugService.button(FLAG, '隠し変数を空にする', ()=>{ S.v = {}; }, {buttonText:'空にする', order:10});
   DebugService.view(FLAG, '隠し変数の中身', ()=>JSON.stringify(S.v, null, 1), {order:11});
   ITEMS.forEach(({k, n}, i)=>DebugService.toggle(FLAG, '棚：' + n, ()=>Items.has(k), v=>{ Items.set(k, v); renderShelf(); }, {order:20+i}));
+  DebugService.toggle(FLAG, 'タイトルに棚を出す', ()=>!$('shelf').classList.contains('hidden'), v=>$('shelf').classList.toggle('hidden', !v), {order:19, note:'結末の回収要素。通常は隠している'});
   DebugService.button(FLAG, '棚の記録を消す', ()=>{ Items.reset(); renderShelf(); }, {buttonText:'消す', order:30});
 
   DebugService.string(INFO, '現在の場面', ()=>S.phase || '—', null, {order:10});
@@ -5312,8 +5674,9 @@ function registerHothouseDebug(){
   DebugService.int(INFO, 'オーダー総数', ()=>SCENE.orders.length, null, {order:30});
   DebugService.view(INFO, 'ログ全文', ()=>S.log.map(l=>(l.n ? '【'+l.n+'】' : '')+l.t).join('\n'), {order:40});
 }
-if (DebugService.isAvailable){ registerHothouseDebug(); window.HH = { R, S, SCENE, ANCHORS, playFrom, setSkip, setAuto, Items, evalCond, renderShelf }; } // コンソールから触るための入口
+if (DebugService.isAvailable){ registerHothouseDebug(); window.HH = { R, S, SCENE, ANCHORS, playFrom, setSkip, setAuto, Items, evalCond, renderShelf, Saves, loadGame, get player(){ return player; } }; } // コンソールから触るための入口
 Stage?.install({ R, S, GameCommandSink, DebugService });   // fx コマンドを GameCommand で受ける
+window.HHBgm?.install({ R, S, GameCommandSink, DebugService, toast: m=>view.toast(m) });   // BGM（js/bgm.js）
 
 /* ============ 6. WebGL：背景・仮立ち絵・liquid glass ============ */
 const FS = `precision highp float;
@@ -5516,6 +5879,7 @@ function frame(t){
   const post = look && Stage.beginMain();   // 仕上げをするときは FBO に描いてから
   gl.drawArrays(gl.TRIANGLES,0,3);
   if (post) Stage.endMain(t);
+  takeShot();
   requestAnimationFrame(frame);
 }
 addEventListener('resize', fit);
