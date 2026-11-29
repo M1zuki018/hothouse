@@ -4,7 +4,7 @@
    ・場面の途中で変えたいときは GameCommand の「bgm 曲名 [秒]」「bgm stop [秒]」
        原稿なら @cmd bgm lullaby 3、演出トラック（js/stage-cues.js）なら 'bgm lullaby 3'
      上書きは次の @phase で表の曲に戻る
-   ・M キーで消音。音量はデバッグ「BGM」タブ（localStorage に保存）
+   ・M キーで消音。音量はタイトル右上の設定かデバッグ「BGM」タブ（localStorage に保存）。設定の「全体」が掛かる
    ・音は Web Audio で鳴らすので、http(s) で開いたときに鳴る（file:// では鳴らない） */
 (function(){
 'use strict';
@@ -46,7 +46,7 @@ const SCENE_BGM = {
 
 /* ---------- 3. 再生 ---------- */
 const LS_VOL = 'hh.bgm.volume', LS_MUTE = 'hh.bgm.mute';
-let ctx = null, master = null, api = null;
+let ctx = null, master = null, api = null, masterScale = 1;   // masterScale：タイトルの設定「全体」
 let volume = num(localStorage.getItem(LS_VOL), .55), muted = localStorage.getItem(LS_MUTE) === '1';
 const raw = {}, decoded = new Map();          // 圧縮データは全部、展開済みは直近 3 曲だけ持つ
 let cur = null;                                // { name, bus, sources:[], nextAt, iterStart, timer }
@@ -60,7 +60,7 @@ function ensureCtx(){
   ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination); applyVolume();
   return ctx;
 }
-function applyVolume(){ if (master) master.gain.setTargetAtTime(muted ? 0 : volume*volume, ctx.currentTime, .05); }
+function applyVolume(){ if (master) master.gain.setTargetAtTime(muted ? 0 : volume*volume*masterScale*masterScale, ctx.currentTime, .05); }
 // 自動再生の制限：最初の操作で鳴らしはじめる
 const unlock = () => { if (!ensureCtx()) return; if (ctx.state !== 'running') ctx.resume().then(()=>apply(true)); else apply(true); preloadAll(); };
 addEventListener('pointerdown', unlock, { capture:true });
@@ -144,7 +144,9 @@ function runBgm(line){
   apply(false);
 }
 
-const HHBgm = window.HHBgm = { TRACKS, SCENE_BGM, play:runBgm, now:()=>cur ? cur.name : '', ready:()=>!!(cur && cur.buf),
+function setVolume(v){ volume = Math.max(0, Math.min(1, v)); localStorage.setItem(LS_VOL, volume); applyVolume(); }
+const HHBgm = window.HHBgm = { TRACKS, SCENE_BGM, play:runBgm,
+  getVolume:()=>volume, setVolume, setMaster:v=>{ masterScale = Math.max(0, Math.min(1, v)); applyVolume(); }, now:()=>cur ? cur.name : '', ready:()=>!!(cur && cur.buf),
   state:()=>cur && ctx ? { name:cur.name, playing:cur.sources.length, nextAt:+cur.nextAt.toFixed(2), t:+ctx.currentTime.toFixed(2) } : null };
 HHBgm.install = function(a){
   api = a;
@@ -167,7 +169,7 @@ HHBgm.install = function(a){
 function registerDebug(D){
   const C = 'BGM';
   D.string(C, '今の曲', ()=>cur ? `${TRACKS[cur.name].title}（${cur.name}）` : (ctx && ctx.state === 'running' ? '無音' : 'まだ鳴らしていない（画面を一度クリック）'), null, {order:0});
-  D.int(C, '音量（%）', ()=>Math.round(volume*100), v=>{ volume = Math.max(0, Math.min(1, v/100)); localStorage.setItem(LS_VOL, volume); applyVolume(); }, {min:0, max:100, order:1});
+  D.int(C, '音量（%）', ()=>Math.round(volume*100), v=>setVolume(v/100), {min:0, max:100, order:1});
   D.toggle(C, '消音（M キー）', ()=>muted, v=>{ muted = v; localStorage.setItem(LS_MUTE, v ? '1' : '0'); applyVolume(); }, {order:2});
   D.group(C, '試聴', {order:10});
   Object.entries(TRACKS).forEach(([k, t], i)=>D.button(C, t.title, ()=>{ unlock(); override = { name:k, fade:1 }; apply(false); }, {buttonText:'鳴らす', order:11+i, note:k}));
