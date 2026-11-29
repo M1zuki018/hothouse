@@ -5016,7 +5016,13 @@ OrderHandler('ShowCG', o=>{
   R.cg = o.file_path; return tween(o.duration, k=>R.cgA = k);
 });
 OrderHandler('FadeIn', o=>tween(o.duration, k=>$('fader').style.opacity=1-k));
-OrderHandler('FadeOut', o=>tween(o.duration, k=>$('fader').style.opacity=k));
+// 暗転：テキストも画面と一緒に消し（独白は暗幕より手前にあるため個別に薄める）、暗転しきったら表示をリセット
+OrderHandler('FadeOut', o=>{
+  const d = $('dialog'), from = parseFloat(getComputedStyle(d).opacity) || 0;
+  d.style.transition = 'none';
+  return tween(o.duration, k=>{ $('fader').style.opacity = k; d.style.opacity = from*(1-k); })
+    .then(()=>{ view.resetDialog(); d.style.opacity = ''; void d.offsetWidth; d.style.transition = ''; });
+});
 OrderHandler('Wait', o=>{
   view.resetDialog();
   const game = $('game');
