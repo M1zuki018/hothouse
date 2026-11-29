@@ -14,11 +14,11 @@ const Stage = window.HHStage = { active:false, missing:[] };
 // 仕上げシェーダーの uK[] と同じ並び
 const POST_KEYS = ['exposure','contrast','sat','temp','bloom','grain','ca','vignette','haze','ripple','flashback','observe',
   'snow','embers','dust','motes','leaves','soft','unravel','unravelX','flower','flowerA','shatter','wake','wakeBlur','white',
-  'pulse','jolt','touch','touchX','touchY','dim','cold','motion','hand','handGap','handFlinch','shut'];
+  'pulse','jolt','touch','touchX','touchY','dim','cold','motion','hand','handGap','handFlinch','shut','handY'];
 // 既定値。場面の見た目（LOOKS）はここからの差分だけ書く
 const BASE = { exposure:1, contrast:1, sat:1, temp:0, bloom:.6, bloomTh:.7, grain:.18, ca:0, vignette:.35, haze:0, ripple:0,
   flashback:0, observe:0, snow:0, embers:0, dust:0, motes:0, leaves:0, soft:0, unravel:0, unravelX:960, dim:0, cold:0, warm:0, desat:0,
-  hand:0, handGap:0, shut:0,
+  hand:0, handGap:0, shut:0, handY:0,
   bgx:1, bgy:0, rimA:.55, lift:[0,0,0], gain:[1,1,1], rimC:[.86,.68,.33], amb:[1,1,1], rimD:[-.6,-.8] };
 // 場面ごとの見た目。背景キーで引く
 const LOOKS = {

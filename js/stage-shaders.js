@@ -821,7 +821,7 @@ void main(){vec2 uv=gl_FragCoord.xy*uTexel;vec2 d=uDir*uTexel;
    uK の並びは stage.js の POST_KEYS と同じ */
 const POST = `precision highp float;
 uniform sampler2D uSrc,uBloomA,uBloomB;uniform vec2 uRes,uView;uniform float uTime;
-uniform float uK[38];uniform vec3 uLift,uGain;
+uniform float uK[39];uniform vec3 uLift,uGain;
 #define EXPO uK[0]
 #define CON uK[1]
 #define SAT uK[2]
@@ -860,6 +860,7 @@ uniform float uK[38];uniform vec3 uLift,uGain;
 #define HANDGAP uK[35]
 #define HANDFLINCH uK[36]
 #define SHUT uK[37]
+#define HANDY uK[38]
 #define TAU 6.2831853
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n*17.31+3.7));}
@@ -924,7 +925,7 @@ vec3 flowers(vec2 p,float prog,float t){vec3 s=vec3(0.);
 // 指はほぼ水平に4本。HANDGAP で指先側ほど広く開く。HAND が 0 に向かうと左へ外れる
 vec4 hand(vec2 p,float t){
  float g=clamp(HANDGAP-HANDFLINCH*.9,0.,1.3);
- vec2 o=vec2(-(1.-HAND)*2600.,-(1.-HAND)*220.);
+ vec2 o=vec2(-(1.-HAND)*2600.,-(1.-HAND)*220.+HANDY);   // HANDY：手全体の上下（すきまを見せたい高さに合わせる）
  if(MOTION>.5){
   o+=(vec2(vn(vec2(t*1.5,1.)),vn(vec2(t*1.8,7.)))-.5)*vec2(18.,14.);   // 手の震え
   o.y+=sin(t*1.1)*5.;                                                  // 息
@@ -944,6 +945,7 @@ vec4 hand(vec2 p,float t){
   float dy=q.y-yc;
   float tipX=L-w*.9;
   float e=q.x<tipX?abs(dy)-w:length(vec2((q.x-tipX)*1.15,dy))-w;   // 指先は丸く
+  if(i==0&&dy<0.)e=q.x<tipX?dy-w:(q.x-tipX)*1.15-w;                  // 人さし指より上（眉のあたり）も手で隠れる
   if(e<sd){sd=e;acr=clamp(dy/w,-1.,1.);along=q.x;}
  }
  // 手のひら（画面の左端）
