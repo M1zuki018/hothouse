@@ -365,42 +365,111 @@ vec3 dreamScene(vec2 p){
  return c;}
 `;
 
-/* ---------- 硝子の廊下：どこまでも続く温室の回廊 ---------- */
+/* ---------- 硝子の廊下：温室の回廊。両側に硝子の壁と扉、天井も硝子
+   箱型の透視（壁 x=±HW、床 y=FY、天井 y=-CY）。z は奥行き、1区画＝1。
+   奥は光らせずに霧へ溶かす（立ち絵の背中が静かになるように）
+   uP.x：右の壁の扉（z=2〜3）の向こうに冬の海 */
 const CORRIDOR = `
+float cLine(float d,float hw){return 1.-smoothstep(hw-.75,hw+.75,d);}
 vec3 corridorScene(vec2 p){
- vec2 vp=vec2(960.,470.);vec2 q=p-vp;
- const float H=.92;
- float s=pow(pow(abs(q.x),3.)+pow(abs(q.y)/H,3.),1./3.);s=max(s,1.);
- float z=420./s;float th=atan(q.y/H,q.x);
- float px=s*s/420.;
- vec3 c=vec3(.012,.016,.022);
- float fog=exp(-z*.07);
- // 硝子の板：向こうに夜の植物
- float leaves=fbm3(vec2(th*5.,z*.9));float lm=smoothstep(.48,.62,leaves);
- vec3 pane=mix(vec3(.03,.042,.05),vec3(.04,.1,.08),lm)*(.7+.6*exp(-z*.15));
- float refl=pow(fbm3(vec2(th*3.,z*.25-uTime*.04)),3.);
- pane+=vec3(.2,.21,.25)*refl;
- float floorM=smoothstep(.95,1.25,th)*(1.-smoothstep(1.9,2.2,th));
- c=mix(pane,vec3(.008,.008,.012),floorM);
- // 骨組み：アーチ（奥行き方向）と縦桟（周方向）
- float nearF=smoothstep(.45,1.1,z);
- float dz=abs(fract(z)-.5);float rib=smoothstep(.03*px+1.3,max(.03*px-1.3,0.),dz*px)*nearF;
- float dt=abs(fract(th/TAU*12.+.5)-.5)/12.*TAU*s;float mull=smoothstep(.0035*s+1.2,max(.0035*s-1.2,0.),dt)*(1.-floorM)*(.35+.65*nearF);
- float glint=.6+.4*sin(z*1.3-uTime*.6);
- c+=GOLD*(rib*.7+mull*.35)*glint;
- // 床：奥の光と骨組みの映り込み
- c+=GOLD*rib*floorM*.15+vec3(.9,.85,.7)*floorM*exp(-abs(p.x-960.)*.015)*exp(-max(p.y-470.,0.)*.003)*.35;
- // 扉の向こうの冬の海（uP.x）
- if(uP.x>0.){float zw=fract(z*.5)*2.;float side=step(abs(th),.55);float m=side*step(2.6,z)*step(z,4.2)*smoothstep(.1,.2,zw)*(1.-smoothstep(1.8,1.9,zw));
-  float wy=q.y/s;vec3 sea=mix(vec3(.5,.56,.62),vec3(.1,.15,.2),smoothstep(-.1,.2,wy));
-  sea+=vec3(.6,.7,.8)*smoothstep(.7,.9,fbm3(vec2(z*3.-uTime*.2,wy*30.)))*step(0.,wy)*.3;
-  c=mix(c,sea,m*uP.x*.85);}
- c=mix(vec3(.02,.025,.03),c,fog);
- // 突き当たりの光
- float vd=length((p-vp)*vec2(1.,.8));
- c+=vec3(.9,.86,.72)*(exp(-vd*.03)*.9+exp(-vd*.006)*.18);
- // 漂う光の粒
- c+=vec3(.7,.9,.8)*stars(p+vec2(uTime*6.,uTime*2.),60.,.95)*.35;
+ const float F=420.,HW=1.5,FY=1.,CY=1.55,ZE=26.;
+ vec2 vp=vec2(960.,425.);vec2 q=p-vp;
+ float zw=F*HW/max(abs(q.x),.001);
+ float zh=q.y>0.?F*FY/max(q.y,.001):F*CY/max(-q.y,.001);
+ float z=min(min(zw,zh),ZE);
+ vec2 w=q*z/F;
+ float lat=F/z;
+ float side=sign(q.x);
+ float n=floor(z),f=fract(z);
+ float dzp=min(f,1.-f);
+ float lz=2.*floor((z+1.)*.5);      // いちばん近い灯りの柱（偶数）
+ // 画面のまん中（立ち絵の後ろ）は金の線を控えめに
+ float gk=mix(.4,1.,smoothstep(180.,560.,abs(q.x)));
+ vec3 c;
+ if(z>=ZE-.01){
+  c=vec3(.03,.045,.05);
+ } else if(zw<zh){
+  // ---- 壁：硝子の向こうは夜の温室 ----
+  float pz=abs(q.x)/z;float wy=w.y;
+  vec3 sky=mix(vec3(.13,.18,.19),vec3(.05,.07,.075),smoothstep(-1.5,.4,wy));
+  vec3 g=sky;
+  // 茂み：下から盛り上がる影
+  float bush=wy+.5-fbm3(vec2(z*2.2+side*11.,.5))*1.;
+  // 葉：区画ごとに細長い葉を2層ちらす
+  float leaf=0.;
+  for(int k=0;k<2;k++){float fk=float(k);vec2 lc=vec2(z*(2.6+fk)+side*7.+fk*.37,wy*(3.+fk)+fk*.5);
+   vec2 id=floor(lc),lf=fract(lc)-.5;float h=h21(id+fk*13.+side);
+   float a=(h-.5)*2.4;lf=mat2(cos(a),-sin(a),sin(a),cos(a))*lf;
+   float e=length(lf/vec2(.46,.16))-1.;
+   leaf=max(leaf,step(.3,h)*smoothstep(-1.,-.2,wy+h*.4)*(1.-smoothstep(-.15,.15,e)));}
+  float lm=max(smoothstep(-.02,.02,bush),leaf);
+  g=mix(g,vec3(.014,.026,.022),lm);
+  g+=vec3(.12,.18,.15)*(1.-smoothstep(0.,.03,abs(bush)))*.3;
+  c=g;
+  // 硝子の映り込み（ゆっくり流れる斜めの光）
+  c+=vec3(.07,.08,.09)*smoothstep(.8,1.,sin(z*1.7-wy*1.3+side*2.-uTime*.08))*.6;
+  // 細い桟：区画のまん中と、扉の高さ
+  c+=SILVER*cLine(abs(f-.5)*pz,.008*pz)*step(wy,.62)*.12;
+  // 腰板
+  float kick=step(.62,wy);
+  c=mix(c,vec3(.032,.03,.028)*(.85+.15*fbm3(vec2(z*3.,wy*6.))),kick);
+  c+=GOLD*cLine(abs(wy-.62)*lat,.01*lat)*.3;
+  // 硝子の扉：右は z=2,6,10…、左は z=4,8,12…。曇っていて、奥がうっすら明るい
+  float isDoor=side>0.?step(abs(mod(n,4.)-2.),.1):step(abs(mod(n,4.)),.1)*step(1.,n);
+  float inD=isDoor*step(.24,f)*step(f,.76)*step(-.9,wy);
+  float cl=fbm3(vec2(f*5.+n*3.,wy*3.5));
+  vec3 frost=vec3(.1,.115,.12)*(.8+.4*cl)+vec3(.3,.24,.15)*cl*.3*exp(-max(wy+.3,0.)*1.2);
+  c=mix(c,frost,inD);
+  float dEdge=min(min(abs(f-.24),abs(f-.76))*pz,abs(wy+.9)*lat);
+  c+=GOLD*cLine(dEdge,.014*lat)*isDoor*step(-.93,wy)*step(.22,f)*step(f,.78)*.55;
+  vec2 hd=vec2((f-(side>0.?.7:.3))*pz,(wy-.05)*lat);
+  c+=GOLD*exp(-dot(hd,hd)/max(.0009*lat*lat,1.))*isDoor;
+  // 冬の海：右の壁、z=2 の扉の向こう（uP.x）
+  if(uP.x>0.){float m=inD*step(0.,side)*step(abs(n-2.),.1);
+   float u=(f-.24)/.52;const float hz=-.15;
+   vec3 s=mix(vec3(.62,.66,.7),vec3(.82,.84,.86),smoothstep(-.9,hz,wy));
+   vec3 water=mix(vec3(.2,.26,.32),vec3(.08,.12,.16),smoothstep(hz,1.,wy));
+   water+=vec3(.6,.7,.78)*smoothstep(.62,.8,fbm3(vec2(u*5.-uTime*.15,wy*26.)))*.25;
+   c=mix(c,mix(s,water,step(hz,wy)),m*uP.x);}
+  // 柱（区画の境）、扉の高さの横桟、天井との境
+  c+=GOLD*cLine(dzp*pz,.022*pz)*.42;
+  c+=GOLD*cLine(abs(wy+.9)*lat,.008*lat)*(1.-isDoor*step(.2,f)*step(f,.8))*.18;
+  c+=GOLD*cLine(abs(wy+CY)*lat,.025*lat)*.35;
+  // 壁の灯り（偶数の柱）
+  vec2 ld=vec2((z-lz)*pz,(wy+.4)*lat);float lr=.05*lat;
+  float dl=length(ld);
+  c+=vec3(1.,.78,.45)*(exp(-dl*dl/(lr*lr))*1.1+exp(-dl/(lr*6.))*.1);
+ } else if(q.y>0.){
+  // ---- 床：石と、まん中の敷物 ----
+  float pz=q.y/z;float wx=w.x;
+  vec3 st=vec3(.036,.038,.04)*(.8+.3*fbm3(vec2(wx*3.,z*2.)));
+  vec2 tf=abs(fract(vec2(wx,z)*1.25)-.5);
+  float joint=cLine(min((.5-tf.x)/1.25*lat,(.5-tf.y)/1.25*pz),.005*lat);
+  st*=1.-joint*.35;
+  float run=step(abs(wx),.6);
+  vec3 rc=vec3(.022,.042,.036)*(.85+.15*fbm3(vec2(wx*8.,z*6.)));
+  c=mix(st,rc,run);
+  c+=GOLD*cLine(abs(abs(wx)-.6)*lat,.01*lat)*.2*gk;
+  // 灯りと硝子の壁の映り込み
+  for(int k=0;k<2;k++){float sd=k==0?-1.:1.;
+   vec2 rd=vec2((wx-sd*1.25)*2.2,(z-lz)*1.6);
+   c+=vec3(1.,.75,.42)*exp(-dot(rd,rd))*.14*(1.-run*.7);
+   c+=vec3(.06,.09,.09)*smoothstep(.8,1.5,wx*sd)*.6;}
+  // 扉から漏れる海の光
+  if(uP.x>0.){vec2 sd2=vec2((wx-1.2)*1.8,(z-2.5)*1.4);c+=vec3(.45,.52,.6)*exp(-dot(sd2,sd2))*.35*uP.x;}
+ } else {
+  // ---- 天井：硝子と、金のアーチ ----
+  float pz=-q.y/z;float wx=w.x;
+  c=mix(vec3(.025,.035,.05),vec3(.04,.055,.07),smoothstep(1.5,0.,abs(wx)));
+  c+=vec3(.75,.8,.95)*stars(vec2(wx,z)*90.,30.,.94)*.3;
+  c+=GOLD*cLine(dzp*pz,.022*pz)*.3*gk;
+  c+=GOLD*cLine(abs(fract(wx/.75+.5)-.5)*.75*lat,.008*lat)*.1*gk;
+  c+=GOLD*cLine((HW-abs(wx))*lat,.025*lat)*.35;
+ }
+ // 霧：奥ほど青緑の霞に溶ける（突き当たりは光らせない）
+ c=mix(vec3(.035,.05,.055),c,exp(-z*.13));
+ // ゆっくり漂う光の粒
+ c+=vec3(.8,.85,.7)*stars(p+vec2(uTime*5.,-uTime*3.),70.,.965)*.25;
  return c;}
 `;
 
