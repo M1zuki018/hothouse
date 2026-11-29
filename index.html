@@ -22,9 +22,16 @@ body{font:16px/1.55 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;c
 @keyframes shake{0%,100%{translate:0 0}20%{translate:-14px 6px}40%{translate:12px -8px}60%{translate:-8px 4px}80%{translate:6px -3px}}
 .layer{position:absolute;inset:0}
 .hidden{display:none!important}
-.glass{border-radius:36px;transition:opacity .28s}
+.glass{border-radius:36px;transition:opacity .28s,scale .5s cubic-bezier(.3,1.5,.45,1)}
+/* 押すと硝子がふくらむ（iOSのLiquid Glassの押下）。形はWebGL側が要素の矩形を読んで追従する */
+.gbtn.glass:not([aria-disabled=true]):active{scale:1.06;transition-duration:.18s}
+.dlg:not(.hidden) .panel{animation:glassIn .55s cubic-bezier(.25,1.35,.4,1) both}
+@keyframes glassIn{from{opacity:0;scale:.9}to{opacity:1;scale:1}}
+/* ダイアログを開いたら、奥の文字は硝子の後ろへ退く（暗幕はWebGL側で、硝子だけ避けて掛ける） */
+#stage:has(.dlg:not(.hidden)) :is(#title,#game){filter:blur(8px) brightness(.6);opacity:.3}
+:is(#title,#game){transition:filter .35s,opacity .35s}
 #phase,#dialog,#toast,.panel{position:absolute}
-.nogl .glass{background:rgba(18,18,26,.55);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.16)}
+.nogl .glass{background:rgba(255,255,255,.07);backdrop-filter:blur(14px) saturate(1.8) brightness(1.05);border:1px solid rgba(255,255,255,.2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.3)}
 .nogl #gl{background:radial-gradient(circle at 50% 28%,#2a2a33,#050507 60%)}
 .fadeable{opacity:0;pointer-events:none}
 .fadeable.on{opacity:1;pointer-events:auto}
@@ -136,7 +143,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .choosing #dialog.on{transition:opacity .45s ease-out}
 .nogl .ink{background:rgba(5,5,8,.85);border-radius:60px;opacity:0;transition:opacity .8s,color .7s .3s}.nogl .ink.on{opacity:1}
 /* dialogs */
-.dlg{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.dlg{position:absolute;inset:0}
+.nogl .dlg{background:rgba(0,0,0,.35)}
 .panel{left:50%;top:50%;translate:-50% -50%;padding:56px 64px;border-radius:40px}
 .panel h2{margin:0 0 28px;font-size:34px;font-weight:600;letter-spacing:.15em}
 .panel .row{display:flex;gap:20px;justify-content:center;margin-top:34px}
@@ -6091,6 +6099,7 @@ const FS = `precision highp float;
 uniform vec2 uRes;uniform float uPx,uTime,uScene,uMeteor;
 uniform vec4 uChar[3];uniform vec3 uCol[3];uniform float uSp[3];
 uniform vec4 uGlass[14];uniform float uGR[14];uniform float uGA[14];uniform int uGN;
+uniform vec4 uGS[14];uniform vec2 uPtr;uniform float uDim;
 uniform vec4 uCP;uniform vec4 uCH;
 #ifdef INK_TEXTURE
 uniform sampler2D uInk;
@@ -6100,6 +6109,10 @@ uniform sampler2D uBg,uCG,uT0,uT1,uT2,uFxM,uFxS,uFxK;uniform float uBgOn,uCGA,uF
 uniform float uBgFit,uCGZ,uRimA;uniform vec3 uRimC,uAmb;uniform vec2 uRimD;uniform float uTOn[3];uniform vec4 uTR[3];uniform vec2 uFx;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float sdB(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+/* 連続曲率の角（スクワークル）。カプセル（角丸＝高さの半分）は円のまま */
+float gRad(vec2 hb,float r){float m=min(hb.x,hb.y);return r>=m-.5?m:min(r*1.28,m);}
+float sdS(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r,m=max(q,0.);float k=r>=min(b.x,b.y)-.5?2.:4.;
+ return pow(pow(m.x,k)+pow(m.y,k)+1e-12,1./k)+min(max(q.x,q.y),0.)-r;}
 float star(vec2 p,float cell,float th){vec2 g=floor(p/cell),f=fract(p/cell);float h=h21(g);vec2 o=vec2(h21(g+3.1),h21(g+9.7))*.8+.1;float d=length((f-o)*cell);return step(th,h)*exp(-d*d*.35)*(.55+.45*sin(uTime*1.7+h*60.))*(.5+h);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;}return s;}
@@ -6153,19 +6166,40 @@ vec3 world(vec2 p){vec3 c;
  c=chars(c,p);c=sprites(c,p);
  if(uCGA>0.)c=mix(c,texture2D(uCG,.5+(cover(p)-.5)/uCGZ).rgb,uCGA);
  return c;}
-void main(){vec2 p=vec2(gl_FragCoord.x/uPx,uRes.y-gl_FragCoord.y/uPx);vec3 c=world(p);float sh=0.;
- for(int i=0;i<14;i++){if(i>=uGN)break;float a=uGA[i];if(a<=0.)continue;vec4 g=uGlass[i];vec2 hb=g.zw*.5,hc=g.xy+hb;float r=min(uGR[i],min(hb.x,hb.y));
-  float d=sdB(p-hc,hb,r);if(d>0.){sh=max(sh,a*.32*exp(-d/16.));continue;}
-  vec2 n=normalize(vec2(sdB(p-hc+vec2(1.,0.),hb,r)-sdB(p-hc-vec2(1.,0.),hb,r),sdB(p-hc+vec2(0.,1.),hb,r)-sdB(p-hc-vec2(0.,1.),hb,r))+1e-5);
-  float bend=pow(1.-clamp(-d/38.,0.,1.),2.2);vec2 off=-n*bend*52.;vec3 acc=vec3(0.);
-  for(int k=0;k<4;k++){float fk=float(k);vec2 j=vec2(cos(fk*1.57+.7),sin(fk*1.57+.7))*8.;
-   acc.r+=world(p+off*1.1+j).r;acc.g+=world(p+off+j).g;acc.b+=world(p+off*.9+j).b;}
-  vec3 gc=acc*.25*.7+vec3(.03,.032,.042);
-  gc+=vec3(1.)*bend*(.14+.6*max(dot(n,normalize(vec2(-.45,-.9))),0.))*.6;
-  gc+=vec3(1.)*.045*(1.-smoothstep(0.,g.w*.6,p.y-g.y));
-  gc+=vec3(1.,.95,.84)*exp(d*1.2)*.3;
-  c=mix(c,gc,a);sh=0.;break;}
- c*=1.-sh;
+void main(){vec2 p=vec2(gl_FragCoord.x/uPx,uRes.y-gl_FragCoord.y/uPx);vec3 c=world(p);
+ /* liquid glass（iOS寄せ）：連続曲率の角／縁だけで強く曲がる凸レンズ／すりガラスと鮮やかさ／
+    ポインタに向く鏡面ハイライト／押すと内側が光る。いちばん手前（DOMで後ろ）の硝子を描く */
+ int gi=-1;float gd=1e5,ga=0.,gr=0.,sh=0.;vec4 gb=vec4(0.),gs=vec4(0.);
+ for(int i=0;i<14;i++){if(i>=uGN)break;float a=uGA[i];if(a<=0.)continue;vec4 g=uGlass[i];vec2 hb=g.zw*.5;float r=gRad(hb,uGR[i]);
+  float d=sdS(p-g.xy-hb,hb,r);
+  if(d<1.){gi=i;gd=d;ga=a;gb=g;gr=r;gs=uGS[i];}
+  else{float ds=sdS(p-g.xy-hb-vec2(0.,10.),hb,r);sh=max(sh,a*.26*exp(-max(ds,0.)/22.)*(1.-uDim*(1.-uGS[i].w)));}}
+ float dimHere=uDim;
+ if(gi>=0){vec2 hb=gb.zw*.5,hc=gb.xy+hb,q=p-hc;float kind=gs.z;
+  vec2 n=normalize(vec2(sdS(q+vec2(1.,0.),hb,gr)-sdS(q-vec2(1.,0.),hb,gr),sdS(q+vec2(0.,1.),hb,gr)-sdS(q-vec2(0.,1.),hb,gr))+1e-5);
+  float bez=kind>.5?40.:min(30.,min(hb.x,hb.y)*.85);
+  float x=clamp(-gd/bez,0.,1.),bend=pow(1.-x,2.4);
+  /* 縁は外側の景色を引きこみ、中央はわずかに拡大して見せる */
+  vec2 sp=p-q*.045+n*bend*(kind>.5?46.:34.);
+  float br=kind>.5?22.:7.,rot=h21(floor(p*.5))*6.283;vec3 acc=vec3(0.);
+  for(int k=0;k<12;k++){float fk=float(k);float an=fk*2.39996+rot,rr=br*sqrt((fk+.5)/12.);acc+=world(sp+vec2(cos(an),sin(an))*rr);}
+  acc/=12.;
+  float dw=.55*(1.-kind*.85)*smoothstep(.15,.55,bend);   /* 縁だけの分光。すりガラスの板では控えめ */
+  if(dw>0.){acc.r=mix(acc.r,world(sp+n*bend*4.).r,dw);acc.b=mix(acc.b,world(sp-n*bend*4.).b,dw);}
+  float modal=gs.w;dimHere=uDim*(1.-modal);acc*=1.-uDim*modal;
+  float L=dot(acc,vec3(.299,.587,.114));
+  vec3 gc=mix(vec3(L),acc,1.15)*1.05+vec3(.03,.032,.04)+vec3(.018,.02,.026)*kind;
+  gc=mix(gc,gc*.55,smoothstep(.3,.8,L)*(kind>.5?.85:.55));          /* 明るい背景では沈めて文字を読ませる */
+  vec2 Ld=normalize(mix(vec2(-.55,-.83),normalize(uPtr-hc+1e-3),.4));
+  float lit=max(dot(n,Ld),0.),back=max(dot(n,-Ld),0.);
+  float rim=exp(gd/1.3);                                              /* 1〜2pxの縁 */
+  gc+=vec3(1.,.985,.95)*rim*(.16+1.25*pow(lit,3.)+.55*pow(back,4.));
+  gc+=vec3(1.)*bend*(.035+.3*pow(lit,2.)+.08*pow(back,3.));         /* 斜面のつや */
+  gc+=vec3(1.)*.05*(1.-smoothstep(0.,min(hb.y,60.),q.y+hb.y))*(1.-x*.5);   /* 上辺の照り */
+  float glow=exp(-length(p-uPtr)/(kind>.5?160.:90.));
+  gc+=vec3(1.,.96,.88)*(gs.x*(.05+.16*glow)+gs.y*(.08+.26*glow));     /* ホバー／押下 */
+  c=mix(c,gc,ga*clamp(.5-gd,0.,1.));}
+ c*=1.-sh;c*=1.-dimHere;
  for(int i=0;i<4;i++){float pr=uCP[i];if(pr<=0.)continue;float fi=float(i);
   vec2 cn=vec2(mod(fi,2.)*1920.,floor(fi/2.)*1080.);float e=1.-pow(1.-pr,3.);
   float d=length((p-cn)*vec2(1.,1.25))-mix(0.,760.,e)+(fbm(p*.005+fi*5.3)*2.-1.)*120.*(.35+.65*e)+(fbm(p*.03+fi*2.1)*2.-1.)*20.;
@@ -6206,7 +6240,7 @@ function initGL(){
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  for (const n of ['uRes','uPx','uTime','uScene','uMeteor','uChar','uCol','uSp','uGlass','uGR','uGA','uGN','uCP','uCH',
+  for (const n of ['uRes','uPx','uTime','uScene','uMeteor','uChar','uCol','uSp','uGlass','uGR','uGA','uGN','uGS','uPtr','uDim','uCP','uCH',
     'uBgOn','uCGA','uFxOn','uTOn','uTR','uFx','uBgFit','uCGZ','uRimA','uRimC','uAmb','uRimD']) U[n] = gl.getUniformLocation(pr, n);
   ['uBg','uCG','uT0','uT1','uT2','uFxM','uFxS','uFxK'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(pr,n), i));
   if (useInkTexture){
@@ -6235,7 +6269,10 @@ function tex(url, repeat){
 }
 function bindTex(unit, t){ gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D, t && t.ready ? t.gl : null); return !!(t && t.ready); }
 const tOn = new Float32Array(3), tR = new Float32Array(12);
-const gBuf = new Float32Array(56), gR = new Float32Array(14), gA = new Float32Array(14);
+const gBuf = new Float32Array(56), gR = new Float32Array(14), gA = new Float32Array(14), gS = new Float32Array(56);
+/* 硝子ごとのホバー／押下をなめらかに追う。ポインタ位置は鏡面ハイライトの向きに使う */
+const glassState = new WeakMap(); const ptr = { x: 360, y: -200 }; let dimNow = 0;
+addEventListener('pointermove', e=>{ const r = stage.getBoundingClientRect(); ptr.x = (e.clientX-r.left)/scale; ptr.y = (e.clientY-r.top)/scale; });
 const cP = new Float32Array(4), cH = new Float32Array(4);
 const cBuf = new Float32Array(12), colBuf = new Float32Array(9), spBuf = new Float32Array(3).fill(1);
 let lastFrame = 0;
@@ -6243,15 +6280,24 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function frame(t){
   const look = Stage?.prepare(t, !$('game').classList.contains('hidden'));   // 背景パス（js/stage.js）
   const brightnessBlend = reducedMotion.matches ? 1 : 1 - Math.exp(-(t-lastFrame)/90);
-  lastFrame = t;
+  const dt = t - lastFrame; lastFrame = t;
   const sr = stage.getBoundingClientRect(); let n = 0;
-  for (const el of document.querySelectorAll('.glass')){
-    if (n >= 14) break;
+  const ease = reducedMotion.matches ? 1 : 1 - Math.exp(-dt/70);
+  /* 14枚まで。あふれたら開いているダイアログ（とトースト）を優先し、後ろの硝子から落とす。並びは奥→手前 */
+  const isTop = el => !!el.closest('.dlg') || el.id === 'toast';
+  const live = [...document.querySelectorAll('.glass')].filter(el => !el.closest('.hidden'));
+  const order = [...live.filter(el => !isTop(el)), ...live.filter(isTop)].slice(-14);
+  for (const el of order){
     const b = el.getBoundingClientRect(); if (!b.width) continue;
     const cs = getComputedStyle(el), op = parseFloat(cs.opacity); if (op <= 0 || cs.visibility === 'hidden') continue;
     gBuf.set([(b.left-sr.left)/scale, (b.top-sr.top)/scale, b.width/scale, b.height/scale], n*4);
-    gR[n] = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0; gA[n] = op; n++;
+    gR[n] = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0; gA[n] = op;
+    const act = el.getAttribute('aria-disabled') !== 'true' && el.tagName === 'BUTTON';
+    const st = glassState.get(el) || { h:0, p:0 }; glassState.set(el, st);
+    st.h += ((act && el.matches(':hover')) - st.h) * ease; st.p += ((act && el.matches(':active')) - st.p) * ease;
+    gS.set([st.h, st.p, el.classList.contains('panel') ? 1 : 0, isTop(el) ? 1 : 0], n*4); n++;
   }
+  dimNow += ((document.querySelector('.dlg:not(.hidden)') ? .45 : 0) - dimNow) * (reducedMotion.matches ? 1 : 1 - Math.exp(-dt/120));
   cP.fill(0); cH.fill(0);
   for (const el of document.querySelectorAll('#choices:not(.hidden) .ink')){
     const k = Number(el.dataset.slot);
@@ -6262,6 +6308,7 @@ function frame(t){
   gl.uniform1f(U.uScene, $('game').classList.contains('hidden') ? 0 : R.scene); gl.uniform1f(U.uMeteor, R.meteor);
   gl.uniform4fv(U.uChar,cBuf); gl.uniform3fv(U.uCol,colBuf); gl.uniform1fv(U.uSp,spBuf);
   gl.uniform4fv(U.uGlass,gBuf); gl.uniform1fv(U.uGR,gR); gl.uniform1fv(U.uGA,gA); gl.uniform1i(U.uGN,n);
+  gl.uniform4fv(U.uGS,gS); gl.uniform2f(U.uPtr,ptr.x,ptr.y); gl.uniform1f(U.uDim,dimNow);
   gl.uniform4fv(U.uCP,cP); gl.uniform4fv(U.uCH,cH);
   const inGame = !$('game').classList.contains('hidden');
   if (look){ gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, look.bg); gl.uniform1f(U.uBgOn, 1); }
