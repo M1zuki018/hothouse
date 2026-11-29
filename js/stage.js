@@ -210,6 +210,25 @@ Stage.install = function(a){
   if (a.DebugService && a.DebugService.isAvailable) registerDebug(a.DebugService);
 };
 
+/* ---------- 5.5 セーブ／ロード ----------
+   fx で上書きした値（雪・色調・小道具など）をセーブに入れる。動いている途中のものは行き着く先の値で持つ
+   一回きりの演出（wake / pulse / touch / whiteout など）は持たない。ロードすると台詞の群ごと流し直すので、同じ群のものはそこで走る */
+const copyV = v => Array.isArray(v) ? v.slice() : v;
+Stage.saveState = function(){
+  sync(true);   // 背景・@phase の変化をまだ描画で拾っていなくても、ここで反映してから書く
+  const v = {};
+  for (const k of Object.keys(cur)) v[k] = copyV(k in tw ? tw[k].to : cur[k]);
+  return { look: lookKey, phase: lastPhase, v };
+};
+Stage.loadState = function(st){
+  if (!st || !st.v) return false;
+  for (const k of Object.keys(tw)) delete tw[k];
+  events.length = 0;
+  for (const k of Object.keys(st.v)) if (k in cur) cur[k] = copyV(st.v[k]);
+  lookKey = st.look || lookKey; lastPhase = st.phase ?? lastPhase;   // sync が場面の既定値で上書きし直さないように
+  return true;
+};
+
 /* ---------- 6. WebGL ---------- */
 let gl = null, mainProg = null, P = {}, FB = {}, quality = { bg: matchMedia('(pointer:coarse)').matches ? .6 : 1, post: true };
 const dummy = {};
