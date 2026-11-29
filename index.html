@@ -31,8 +31,8 @@ body{font:16px/1.55 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;c
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 /* title */
-#title .logo{position:absolute;left:0;right:0;top:520px;text-align:center;font:600 132px/1 "Cormorant Garamond",serif;letter-spacing:.32em;padding-left:.32em;background:linear-gradient(180deg,#f6e2ad,#b8892f 70%,#7a5a1d);-webkit-background-clip:text;background-clip:text;color:transparent}
-#title .menu{position:absolute;left:760px;top:740px;width:400px;display:grid;gap:22px}
+#title .logo{position:absolute;left:0;right:0;top:590px;text-align:center;font:600 132px/1 "Cormorant Garamond",serif;letter-spacing:.32em;padding-left:.32em;background:linear-gradient(180deg,#f6e2ad,#b8892f 70%,#7a5a1d);-webkit-background-clip:text;background-clip:text;color:transparent}
+#title .menu{position:absolute;left:760px;top:810px;width:400px;display:grid;gap:22px}
 .gbtn{position:relative;height:76px;border-radius:38px;font-size:28px;letter-spacing:.2em;color:var(--ink)}
 .gbtn:hover{color:#fff;text-shadow:0 0 18px rgba(255,236,190,.7)}
 .gbtn[aria-disabled=true]{color:var(--mute)}
@@ -5127,7 +5127,7 @@ function renderShelf(){
   }).join('');
 }
 renderShelf();
-function onEnd(){ Save.clear(); S.auto=S.skip=false; skipHeld=false; markMode(); $('endName').textContent = S.phase || ''; openDlg('dEnd'); }
+function onEnd(){ S.auto=S.skip=false; skipHeld=false; markMode(); $('endName').textContent = S.phase || ''; openDlg('dEnd'); }
 
 $('bStart').onclick = ()=>{ setConf(false); openDlg('dName'); $('nameIn').focus(); };
 /* 続きから：セーブがなければ押せない */
