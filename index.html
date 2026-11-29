@@ -220,6 +220,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <script src="js/stage-shaders.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/stage-cues.js"></script>
+<script src="js/bgm.js"></script>
 <script>
 {
 /* ============ 1. シナリオ（Aube の order JSON と同じ列構成） ============ */
@@ -5311,6 +5312,7 @@ function registerHothouseDebug(){
 }
 if (DebugService.isAvailable){ registerHothouseDebug(); window.HH = { R, S, SCENE, ANCHORS, playFrom, setSkip, setAuto, Items, evalCond, renderShelf }; } // コンソールから触るための入口
 Stage?.install({ R, S, GameCommandSink, DebugService });   // fx コマンドを GameCommand で受ける
+window.HHBgm?.install({ R, S, GameCommandSink, DebugService, toast: m=>view.toast(m) });   // BGM（js/bgm.js）
 
 /* ============ 6. WebGL：背景・仮立ち絵・liquid glass ============ */
 const FS = `precision highp float;
