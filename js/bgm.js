@@ -5,7 +5,9 @@
        原稿なら @cmd bgm lullaby 3、演出トラック（js/stage-cues.js）なら 'bgm lullaby 3'
      上書きは次の @phase で表の曲に戻る
    ・M キーで消音。音量はタイトル右上の設定かデバッグ「BGM」タブ（localStorage に保存）。設定の「全体」が掛かる
-   ・音は Web Audio で鳴らすので、http(s) で開いたときに鳴る（file:// では鳴らない） */
+   ・音は Web Audio で鳴らすので、http(s) で開いたときに鳴る（file:// では鳴らない）
+   ・ゲーム中に流れた曲は hothouse.heard に覚える（EXTRA の音楽で聴ける。メインテーマは最初から）
+   ・タブが裏に回ったら止め、戻ったら続きから鳴らす */
 (function(){
 'use strict';
 
@@ -99,9 +101,15 @@ function tick(track){
   if (ctx.currentTime > track.nextAt - 3) startIteration(track, track.buf, track.nextAt);
   track.timer = setTimeout(()=>tick(track), 1000);
 }
+/* 聴いた曲の記録 */
+const LS_HEARD = 'hothouse.heard';
+let heard = {};
+try { heard = JSON.parse(localStorage.getItem(LS_HEARD) || '{}') || {}; } catch(e){}
+function markHeard(name){ if (!name || heard[name]) return; heard[name] = 1; try { localStorage.setItem(LS_HEARD, JSON.stringify(heard)); } catch(e){} }
 function play(name, fade = 2){
   if (!ensureCtx() || ctx.state !== 'running') return;
   if (cur && cur.name === name) return;
+  if (name && api && !document.getElementById('game').classList.contains('hidden')) markHeard(name);
   stopCurrent(fade);
   if (!name || !TRACKS[name]) return;
   const track = cur = { name, bus: ctx.createGain(), sources: [], nextAt: 0, timer: 0, buf: null };
@@ -145,7 +153,13 @@ function runBgm(line){
 }
 
 function setVolume(v){ volume = Math.max(0, Math.min(1, v)); localStorage.setItem(LS_VOL, volume); applyVolume(); }
+// 裏に回ったら止める（ctx を止めれば、次の周回の予定もそのまま後ろにずれる）
+document.addEventListener('visibilitychange', ()=>{ if (!ctx) return; if (document.hidden) ctx.suspend(); else if (ctx.state === 'suspended') ctx.resume(); });
 const HHBgm = window.HHBgm = { TRACKS, SCENE_BGM, play:runBgm,
+  release(){ if (override !== null){ override = null; apply(false); } },   // play で上書きした曲をやめ、場面（タイトル）の曲に戻す
+  heard: name => name === TITLE_BGM || !!heard[name],
+  heardAll(){ for (const k of Object.keys(TRACKS)) heard[k] = 1; try { localStorage.setItem(LS_HEARD, JSON.stringify(heard)); } catch(e){} },
+  heardReset(){ heard = {}; try { localStorage.removeItem(LS_HEARD); } catch(e){} },
   getVolume:()=>volume, setVolume, setMaster:v=>{ masterScale = Math.max(0, Math.min(1, v)); applyVolume(); }, now:()=>cur ? cur.name : '', ready:()=>!!(cur && cur.buf),
   state:()=>cur && ctx ? { name:cur.name, playing:cur.sources.length, nextAt:+cur.nextAt.toFixed(2), t:+ctx.currentTime.toFixed(2) } : null };
 HHBgm.install = function(a){
