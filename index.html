@@ -4939,7 +4939,7 @@ const NPCS = {
   16:{n:'クラスメイトA', sil:'girl', s:.84, cm:150},
   17:{n:'クラスメイトB', sil:'girl', s:.84, cm:150},
   18:{n:'クラスメイトC', sil:'boy', s:.86, cm:152} };
-for (const [id, ch] of Object.entries(NPCS)) CHARS[id] = { npc:true, c:SIL_C, bustHeight:'native', ...ch, img: ch.img || NPC_SIL[ch.sil] };
+for (const [id, ch] of Object.entries(NPCS)) CHARS[id] = { npc:true, c:SIL_C, ...ch, img: ch.img || NPC_SIL[ch.sil] };
 // 背景キー → 手続き背景の番号（画像が読めないときの代替）と画像
 // 画像のない背景は、画像ができるまで手続き背景で代用する（0:研究室 1:夜空 2:教会）
 const SCENES = { lab:0, observatory:1, church:2, slope:1, room:1, classroom:2, base:1, corridor:0, corridor_night:0,
@@ -4961,8 +4961,11 @@ const SPRITE_PX_PER_CM = 10.8, SPRITE_FEET_Y = 1080 + 880;
 const SPRITE_ART_SCALE = .70;
 // scale：その絵だけ縮める（子どもは .75。頭が大人より一回り小さく、頭のてっぺんが大人より頭ひとつ分下に来る）
 const SPRITE_ART = { 'assets/chr_01_khalil.png':{top:25}, 'assets/chr_02_filou.png':{top:22}, 'assets/chr_03_theo.png':{top:55, scale:.75},
-  'assets/chr_05_liv.png':{top:50}, 'assets/chr_06_leif.png':{top:40}, 'assets/chr_07_rene.png':{top:45, scale:.75}
-};
+  'assets/chr_05_liv.png':{top:50}, 'assets/chr_06_leif.png':{top:40}, 'assets/chr_07_rene.png':{top:45, scale:.75},
+  // NPC。等身が高い絵（頭が小さい）なので、頭ではなく肩幅がメインとそろう倍率にする
+  'assets/chr_10_rene_mother.png':{top:14, scale:1.34}, 'assets/chr_11_island_doctor.png':{top:16, scale:1.34},
+  'assets/npc_man_suit.png':{top:11, scale:2.04}, 'assets/npc_man_labcoat.png':{top:13, scale:2.04}, 'assets/npc_woman_cardigan.png':{top:61, scale:2.04},
+  'assets/npc_woman_coat.png':{top:30, scale:2.04}, 'assets/npc_boy.png':{top:161, scale:1.85}, 'assets/npc_girl.png':{top:176, scale:1.85} };
 
 /* ============ 2. 状態とビュー ============ */
 const $ = id => document.getElementById(id);
@@ -6468,7 +6471,8 @@ function frame(t){
     const art = ok && SPRITE_ART[t.url];
     if (art){
       const k = SPRITE_ART_SCALE * (art.scale ?? 1), w = t.w*k, h = t.h*k;
-      const top = SPRITE_FEET_Y - ch.cm*SPRITE_PX_PER_CM - art.top*k;
+      // 絵の下端が画面の下端に届かないときは、届くところまで下げる（腰より上で切れている絵は、背が低めに見える）
+      const top = Math.max(SPRITE_FEET_Y - ch.cm*SPRITE_PX_PER_CM - art.top*k, 1080 - h);
       tR.set([SLOT_X[i]-w/2, top, w, h], i*4);
     } else if (ok){
       // バストアップ素材は画像の下端をステージ下端に揃える。
