@@ -4955,9 +4955,10 @@ const SLOT_X = [560, 960, 1360];
 const SPRITE_PX_PER_CM = 10.8, SPRITE_FEET_Y = 1080 + 880;
 // 腰から上の立ち絵（1024×1536）：画像ごとの縮尺と、画像の中の頭のてっぺん（px）
 // 頭のてっぺんを全身の立ち絵と同じ高さ（足もと − 身長）に置き、全員を同じ縮尺で描くので、背の差と頭の大きさがそろう
-// 縮尺は、いちばん背の高いフィルウの絵の下端が画面の下端に来る値。これより背の低い人は下にはみ出る
-const SPRITE_ART_SCALE = .68;
-const SPRITE_ART = { 'assets/chr_02_filou.png':{top:22}, 'assets/chr_03_theo.png':{top:55}, 'assets/chr_05_liv.png':{top:50} };
+// 縮尺は、いちばん背の高いカリルの絵の下端が画面の下端に届く値。これより背の低い人は下にはみ出る
+const SPRITE_ART_SCALE = .70;
+const SPRITE_ART = { 'assets/chr_01_khalil.png':{top:25}, 'assets/chr_02_filou.png':{top:22}, 'assets/chr_03_theo.png':{top:55},
+  'assets/chr_05_liv.png':{top:50}, 'assets/chr_06_leif.png':{top:40}, 'assets/chr_07_rene.png':{top:45} };
 
 /* ============ 2. 状態とビュー ============ */
 const $ = id => document.getElementById(id);
