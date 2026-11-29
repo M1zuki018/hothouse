@@ -40,16 +40,9 @@ body{font:16px/1.55 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;c
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 /* title */
-#title .logo{position:absolute;inset:510px 0 auto;font-size:132px}
-.logo{display:grid;justify-items:center;gap:14px;font:600 1em/1 "Cormorant Garamond",serif}
-.logo-wordmark{letter-spacing:.27em;padding-left:.27em;background:linear-gradient(180deg,#f6e2ad,#d9ae55 72%,#ad813d);-webkit-background-clip:text;background-clip:text;color:transparent}
-.logo-mark{position:relative;display:grid;place-items:center;width:148px;height:66px;color:#d5af68}
-.logo-mark::before,.logo-mark::after{content:"";position:absolute;top:46px;width:120px;height:1px;background:linear-gradient(90deg,transparent,currentColor);opacity:.55;right:calc(100% + 18px)}
-.logo-mark::after{right:auto;left:calc(100% + 18px);transform:scaleX(-1)}
-.logo-glass,.logo-glass::before{position:absolute;inset:0}
-.logo-glass::before{content:"";background:currentColor;opacity:.85;clip-path:polygon(0 40%,50% 0,100% 40%,100% 100%,0 100%,0 97%,99% 97%,99% 42%,50% 3%,1% 42%,1% 97%,0 97%)}
-.logo-glass::after{content:"";position:absolute;inset:42% 21% 2%;border-inline:1px solid currentColor;background:linear-gradient(currentColor,currentColor) top/100% 1px no-repeat;opacity:.55}
-.logo-star{width:15px;height:25px;margin-top:7px;background:#f5e8bf;clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%)}
+.logo{display:grid;justify-items:center}
+.logo img{display:block;width:var(--logo-width);height:var(--logo-height);object-fit:contain}
+#title .logo{position:absolute;inset:567px 0 auto;--logo-width:1080px;--logo-height:168px}
 #title .menu{position:absolute;left:760px;top:790px;width:400px;display:grid;gap:14px}
 #title .menu .gbtn{height:68px}
 .gbtn{position:relative;height:76px;border-radius:38px;font-size:28px;letter-spacing:.2em;color:var(--ink)}
@@ -247,7 +240,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 /* 結末：スタッフロール */
 #staff{z-index:4;background:linear-gradient(rgba(4,4,7,.92),rgba(4,4,7,.82) 40%,rgba(4,4,7,.92))}
 #staffRoll{position:absolute;left:0;right:0;top:100%;text-align:center;will-change:transform}
-#staffRoll .logo{font-size:92px;margin-bottom:220px}
+#staffRoll .logo{--logo-width:750px;--logo-height:117px;margin-bottom:220px}
 #staffRoll .role{margin-bottom:96px}
 #staffRoll .role h4{margin:0 0 18px;font-size:22px;font-weight:600;letter-spacing:.4em;color:var(--gold)}
 #staffRoll .role p{margin:0;font-size:32px;line-height:1.8;letter-spacing:.14em}
@@ -312,10 +305,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 
   <div id="title" class="layer">
     <div id="shelf" class="hidden" aria-hidden="true"></div>
-    <div class="logo">
-      <span class="logo-mark" aria-hidden="true"><span class="logo-glass"></span><span class="logo-star"></span></span>
-      <span class="logo-wordmark">HOTHOUSE</span>
-    </div>
+    <div class="logo"><img src="assets/logo_hothouse.webp" alt="HOTHOUSE"></div>
     <div class="menu">
       <button class="gbtn glass" id="bStart">はじめから</button>
       <button class="gbtn glass" id="bLoad">つづきから</button>
