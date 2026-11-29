@@ -4921,7 +4921,7 @@ const SCENE = { resource_id: 'hh_0000000000001', orders: [
 }
 const Stage = window.HHStage && window.HHStageShaders ? window.HHStage : null;  // 演出エンジン（js/stage.js）
 Stage?.applyCues(SCENE.orders);   // 演出トラック（js/stage-cues.js）を原稿の行に差し込む
-const CHARS = { 1:{n:'カリル',c:[.86,.68,.33],s:1.12,cm:178,img:'assets/chr_01_khalil.png'}, 2:{n:'フィルウ',c:[.36,.56,.96],s:1.04,cm:177,img:'assets/chr_02_filou.png'},
+const CHARS = { 1:{n:'カリル',c:[.86,.68,.33],s:1.12,cm:178,img:'assets/chr_01_khalil.png',layers:{faces:['Default','Smile']}}, 2:{n:'フィルウ',c:[.36,.56,.96],s:1.04,cm:177,img:'assets/chr_02_filou.png'},
   3:{n:'テオ',c:[.96,.87,.6],s:.86,cm:152,img:'assets/chr_03_theo.png',fx:{Live:'assets/chr_03_theo_live.png'}}, 5:{n:'リヴ',c:[.84,.8,.76],s:.98,cm:166,img:'assets/chr_05_liv.png'},
   6:{n:'レイフ',c:[.7,.76,.84],s:1,cm:177,img:'assets/chr_06_leif.png'}, 7:{n:'ルネ',c:[.97,.6,.7],s:.86,cm:150,img:'assets/chr_07_rene.png'} };
 /* ---- NPC の立ち絵
@@ -6416,10 +6416,10 @@ function tex(url, repeat){
   img.src = url; TEX[url] = t; return t;
 }
 /* ---- 重ねる立ち絵（胴体／表情／腕）
-   ・CHARS の layers：{ faces:['Smile',…], arms:['P1','P2',…] }。ファイルは img から決める
-       胴体：腕のレイヤーがあれば chr_xx_name_body.png、なければ img そのもの
-       表情：chr_xx_name_face_{表情}.png（Default は胴体の顔のまま）
-       腕  ：chr_xx_name_arms_{ポーズ}.png（ポーズの指定がなければ P1）
+   ・CHARS の layers：{ faces:['Default','Smile',…], arms:['P1','P2',…] }。ファイルは img から決める
+       胴体：chr_xx_name_body.png（表情と腕で変わる範囲を抜いた絵）
+       表情：chr_xx_name_face_{表情}.png（リストにない表情は Default）
+       腕  ：chr_xx_name_arms_{ポーズ}.png（リストにないポーズは P1）
    ・すべて元の立ち絵と同じ大きさ（1024×1536）の透過PNGで、同じ位置に重ねる。順番は 胴体 → 表情 → 腕（顔に手がかかるポーズでも手が上に来る）
    ・tools/sprite_layers.py で、ChatGPT などで作った差分の1枚絵から自動で切り出せる
    ・重ねた絵は1枚のテクスチャにしてキャッシュする（最大 COMP_MAX 枚。古いものから消す） */
@@ -6431,11 +6431,10 @@ function loadImg(url){
   r.img.src = url; return r;
 }
 function layerUrls(ch, fx, pose){
-  const L = ch.layers, base = ch.img.replace(/\.png$/, ''), arms = L.arms || [];
+  const L = ch.layers, base = ch.img.replace(/\.png$/, ''), arms = L.arms || [], faces = L.faces || [];
   const p = arms.includes(pose) ? pose : (arms.length ? 'P1' : '');
-  return [ arms.length ? base + '_body.png' : ch.img,
-           (L.faces || []).includes(fx) ? base + '_face_' + fx + '.png' : '',
-           p ? base + '_arms_' + p + '.png' : '' ].filter(Boolean);
+  const f = faces.includes(fx) ? fx : (faces.length ? 'Default' : '');
+  return [ base + '_body.png', f ? base + '_face_' + f + '.png' : '', p ? base + '_arms_' + p + '.png' : '' ].filter(Boolean);
 }
 function layered(ch, fx, pose){
   const urls = layerUrls(ch, fx, pose), key = urls.join('|');
