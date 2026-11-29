@@ -10,15 +10,17 @@
 'use strict';
 
 /* ---------- 1. 曲 ----------
-   loopAt：次の周回を始める秒（最後の和音を鳴らしたあと）／tail：重なった余韻を消す秒 */
+   loopAt：次の周回を始める秒（最後の和音を鳴らしてから 2.5 秒ほど余韻を聴かせたあと）
+   tail：重なった余韻を消す秒（loopAt がファイルの終わりより後なら、終わりの tail 秒で消えて、少し間があく）
+   dur：ファイルの長さ */
 const TRACKS = {
-  main:       { file:'assets/bgm/bgm_01_main_theme.mp3',       loopAt:144.15, tail:3.25, title:'メインテーマ' },
-  greenhouse: { file:'assets/bgm/bgm_02_black_greenhouse.mp3', loopAt:157.3,  tail:4,    title:'黒い温室' },
-  town:       { file:'assets/bgm/bgm_03_renes_town.mp3',       loopAt:158.1,  tail:1.5,  title:'ルネの街' },
-  desk:       { file:'assets/bgm/bgm_04_empty_desk.mp3',       loopAt:142.5,  tail:1.5,  title:'空いた机' },
-  corridor:   { file:'assets/bgm/bgm_05_glass_corridor.mp3',   loopAt:105.3,  tail:1.5,  title:'硝子の廊下' },
-  lullaby:    { file:'assets/bgm/bgm_06_lullaby.mp3',          loopAt:154.85, tail:2.11, title:'子守唄' },
-  summer:     { file:'assets/bgm/bgm_07_last_summer.mp3',      loopAt:133.18, tail:1.5,  title:'去年の夏' },
+  main:       { file:'assets/bgm/bgm_01_main_theme.mp3', loopAt:146.65, tail:3.25, dur:147.4, title:'メインテーマ' },
+  greenhouse: { file:'assets/bgm/bgm_02_black_greenhouse.mp3', loopAt:159.8, tail:4.0, dur:161.52,    title:'黒い温室' },
+  town:       { file:'assets/bgm/bgm_03_renes_town.mp3', loopAt:160.6, tail:1.5, dur:159.6,  title:'ルネの街' },
+  desk:       { file:'assets/bgm/bgm_04_empty_desk.mp3', loopAt:145.0, tail:1.5, dur:144.0,  title:'空いた机' },
+  corridor:   { file:'assets/bgm/bgm_05_glass_corridor.mp3', loopAt:107.8, tail:1.5, dur:106.8,  title:'硝子の廊下' },
+  lullaby:    { file:'assets/bgm/bgm_06_lullaby.mp3', loopAt:157.35, tail:2.11, dur:156.96, title:'子守唄' },
+  summer:     { file:'assets/bgm/bgm_07_last_summer.mp3', loopAt:135.68, tail:1.5, dur:134.68,  title:'去年の夏' },
 };
 
 /* ---------- 2. 選曲表（@phase → 曲。'' は無音） ---------- */
@@ -84,10 +86,10 @@ function startIteration(track, buf, when){
   const src = ctx.createBufferSource(), g = ctx.createGain();
   src.buffer = buf; src.connect(g); g.connect(track.bus);
   src.start(when);
-  // 次の周回が重なったら、この周回の余韻を消す
-  const fadeAt = when + T.loopAt;
-  g.gain.setValueAtTime(1, fadeAt); g.gain.linearRampToValueAtTime(0, fadeAt + T.tail);
-  src.stop(fadeAt + T.tail + .05);
+  // 次の周回が重なったら、この周回の余韻を消す。ファイルが先に終わるなら、終わりに向けて消す
+  const fadeAt = when + T.loopAt, fadeEnd = Math.min(fadeAt + T.tail, when + T.dur), fadeStart = Math.max(fadeEnd - T.tail, Math.min(fadeAt, fadeEnd - 1));
+  g.gain.setValueAtTime(1, fadeStart); g.gain.linearRampToValueAtTime(0, fadeEnd);
+  src.stop(fadeEnd + .05);
   src.onended = () => { const i = track.sources.indexOf(src); if (i >= 0) track.sources.splice(i, 1); };
   track.sources.push(src);
   track.nextAt = fadeAt;
@@ -175,7 +177,7 @@ function registerDebug(D){
       // つなぎ目の 8 秒前から鳴らす
       const off = Math.max(0, T.loopAt - 8);
       const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf; src.connect(g); g.connect(track.bus);
-      src.start(t, off); g.gain.setValueAtTime(1, t + 8); g.gain.linearRampToValueAtTime(0, t + 8 + T.tail); src.stop(t + 8 + T.tail + .05);
+      src.start(t, off); const fe = Math.min(t + 8 + T.tail, t + T.dur - off); g.gain.setValueAtTime(1, Math.max(fe - T.tail, Math.min(t + 8, fe - 1))); g.gain.linearRampToValueAtTime(0, fe); src.stop(fe + .05);
       track.sources.push(src); track.nextAt = t + 8; startIteration(track, buf, track.nextAt); tick(track); });
   }, {buttonText:'聴く', order:20, note:'今の曲の終わり 8 秒から、頭に戻るところまで'});
   D.button(C, '止める', ()=>{ override = { name:'', fade:1 }; apply(false); }, {buttonText:'止める', order:21});
