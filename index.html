@@ -6190,11 +6190,13 @@ void main(){vec2 p=vec2(gl_FragCoord.x/uPx,uRes.y-gl_FragCoord.y/uPx);vec3 c=wor
   float L=dot(acc,vec3(.299,.587,.114));
   vec3 gc=mix(vec3(L),acc,1.15)*1.05+vec3(.03,.032,.04)+vec3(.018,.02,.026)*kind;
   gc=mix(gc,gc*.55,smoothstep(.3,.8,L)*(kind>.5?.85:.55));          /* 明るい背景では沈めて文字を読ませる */
-  vec2 Ld=normalize(mix(vec2(-.55,-.83),normalize(uPtr-hc+1e-3),.4));
+  /* 光はカーソルの方向から当たる。カーソルが硝子の中心に近いほど向きを弱め、縁全体が均一に光る形へ移る
+     （真上を通りすぎても向きが急に飛ばない） */
+  vec2 lv=uPtr-hc;float lw=smoothstep(10.,min(hb.x,hb.y)+90.,length(lv));vec2 Ld=lv/max(length(lv),1e-3);
   float lit=max(dot(n,Ld),0.),back=max(dot(n,-Ld),0.);
   float rim=exp(gd/1.3);                                              /* 1〜2pxの縁 */
-  gc+=vec3(1.,.985,.95)*rim*(.16+1.25*pow(lit,3.)+.55*pow(back,4.));
-  gc+=vec3(1.)*bend*(.035+.3*pow(lit,2.)+.08*pow(back,3.));         /* 斜面のつや */
+  gc+=vec3(1.,.985,.95)*rim*(.16+.45*(1.-lw)+lw*(1.25*pow(lit,3.)+.55*pow(back,4.)));
+  gc+=vec3(1.)*bend*(.035+.1*(1.-lw)+lw*(.3*pow(lit,2.)+.08*pow(back,3.)));   /* 斜面のつや */
   gc+=vec3(1.)*.05*(1.-smoothstep(0.,min(hb.y,60.),q.y+hb.y))*(1.-x*.5);   /* 上辺の照り */
   float glow=exp(-length(p-uPtr)/(kind>.5?160.:90.));
   gc+=vec3(1.,.96,.88)*(gs.x*(.05+.16*glow)+gs.y*(.08+.26*glow));     /* ホバー／押下 */
@@ -6271,7 +6273,7 @@ function bindTex(unit, t){ gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl
 const tOn = new Float32Array(3), tR = new Float32Array(12);
 const gBuf = new Float32Array(56), gR = new Float32Array(14), gA = new Float32Array(14), gS = new Float32Array(56);
 /* 硝子ごとのホバー／押下をなめらかに追う。ポインタ位置は鏡面ハイライトの向きに使う */
-const glassState = new WeakMap(); const ptr = { x: 360, y: -200 }; let dimNow = 0;
+const glassState = new WeakMap(); const ptr = { x: 360, y: -200 }, ptrS = { x: 360, y: -200 }; let dimNow = 0;
 addEventListener('pointermove', e=>{ const r = stage.getBoundingClientRect(); ptr.x = (e.clientX-r.left)/scale; ptr.y = (e.clientY-r.top)/scale; });
 const cP = new Float32Array(4), cH = new Float32Array(4);
 const cBuf = new Float32Array(12), colBuf = new Float32Array(9), spBuf = new Float32Array(3).fill(1);
@@ -6308,7 +6310,8 @@ function frame(t){
   gl.uniform1f(U.uScene, $('game').classList.contains('hidden') ? 0 : R.scene); gl.uniform1f(U.uMeteor, R.meteor);
   gl.uniform4fv(U.uChar,cBuf); gl.uniform3fv(U.uCol,colBuf); gl.uniform1fv(U.uSp,spBuf);
   gl.uniform4fv(U.uGlass,gBuf); gl.uniform1fv(U.uGR,gR); gl.uniform1fv(U.uGA,gA); gl.uniform1i(U.uGN,n);
-  gl.uniform4fv(U.uGS,gS); gl.uniform2f(U.uPtr,ptr.x,ptr.y); gl.uniform1f(U.uDim,dimNow);
+  gl.uniform4fv(U.uGS,gS); { const k = reducedMotion.matches ? 1 : 1 - Math.exp(-dt/90); ptrS.x += (ptr.x-ptrS.x)*k; ptrS.y += (ptr.y-ptrS.y)*k; }
+  gl.uniform2f(U.uPtr,ptrS.x,ptrS.y); gl.uniform1f(U.uDim,dimNow);
   gl.uniform4fv(U.uCP,cP); gl.uniform4fv(U.uCH,cH);
   const inGame = !$('game').classList.contains('hidden');
   if (look){ gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, look.bg); gl.uniform1f(U.uBgOn, 1); }
