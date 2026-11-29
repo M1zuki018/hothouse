@@ -14,10 +14,11 @@ const Stage = window.HHStage = { active:false, missing:[] };
 // 仕上げシェーダーの uK[] と同じ並び
 const POST_KEYS = ['exposure','contrast','sat','temp','bloom','grain','ca','vignette','haze','ripple','flashback','observe',
   'snow','embers','dust','motes','leaves','soft','unravel','unravelX','flower','flowerA','shatter','wake','wakeBlur','white',
-  'pulse','jolt','touch','touchX','touchY','dim','cold','motion'];
+  'pulse','jolt','touch','touchX','touchY','dim','cold','motion','hand','handGap','handFlinch','shut','handY'];
 // 既定値。場面の見た目（LOOKS）はここからの差分だけ書く
 const BASE = { exposure:1, contrast:1, sat:1, temp:0, bloom:.6, bloomTh:.7, grain:.18, ca:0, vignette:.35, haze:0, ripple:0,
   flashback:0, observe:0, snow:0, embers:0, dust:0, motes:0, leaves:0, soft:0, unravel:0, unravelX:960, dim:0, cold:0, warm:0, desat:0,
+  hand:0, handGap:0, shut:0, handY:0,
   bgx:1, bgy:0, rimA:.55, lift:[0,0,0], gain:[1,1,1], rimC:[.86,.68,.33], amb:[1,1,1], rimD:[-.6,-.8] };
 // 場面ごとの見た目。背景キーで引く
 const LOOKS = {
@@ -103,6 +104,8 @@ const EVENT = {
   touch(k, a){ return { touch: k, touchX: a[0], touchY: a[1] }; },
   white(k, a){ const pk = a[0] ?? 1; return { white: pk * (k < .35 ? k/.35 : 1 - (k-.35)/.65) }; },
   shatter(k){ return { shatter: k }; },
+  // 目を隠している手が、殴る音でぎゅっと閉じてびくっとする
+  flinch(k, a){ return { handFlinch: (k < .12 ? k/.12 : Math.exp(-(k-.12)*4.5)) * (a[0] ?? 1) }; },
 };
 function addEvent(kind, dur, args = []){
   const i = events.findIndex(e=>e.kind===kind); if (i >= 0) events.splice(i,1);
@@ -132,6 +135,7 @@ function runFx(line){
     case 'wake':    addEvent('wake', num(a[0], 3)); return;
     case 'pulse':   addEvent('pulse', .9, [num(a[0],1)]); return;
     case 'jolt':    addEvent('jolt', .7, [num(a[0],1)]); return;
+    case 'flinch':  addEvent('flinch', num(a[1], 1.1), [num(a[0],1)]); return;
     case 'touch':   addEvent('touch', num(a[2], 1.4), [slotX(a[0]), num(a[1], 560)]); return;
     case 'whiteout':addEvent('white', num(a[1], 2), [num(a[0], 1)]); return;
     case 'shatter': addEvent('shatter', num(a[0], 1.4)); set('flowerA', 0, .25); return;
@@ -356,7 +360,7 @@ Stage.endMain = function(tMs){
     pass(P.blur, b2, b1, (u,t)=>{ texel(u,t); gl.uniform2f(u.uDir, 0, 1.5); });
     // 仕上げ
     const ev = eventValues();
-    const v = Object.assign({}, cur, { wake:1, wakeBlur:0, white:0, pulse:0, jolt:0, touch:0, touchX:960, touchY:540, shatter:0,
+    const v = Object.assign({}, cur, { wake:1, wakeBlur:0, white:0, pulse:0, jolt:0, touch:0, touchX:960, touchY:540, shatter:0, handFlinch:0,
       flower: cur.flower ?? 0, flowerA: cur.flowerA ?? 0 }, ev);
     v.temp = cur.temp + cur.warm*.9;
     v.sat = cur.sat * (1 - cur.desat);
@@ -385,7 +389,7 @@ function registerDebug(D){
   D.inputAction(C, 'fx を実行', v=>v.split(';').forEach(s=>runFx(s.replace(/^\s*fx\s+/, ''))), {placeholder:'例：snow 1 2 ／ flower 1 4 ／ wake 3', order:3});
   D.group(C, 'ためし撃ち', {order:10});
   const tries = [['目覚め','wake 3'],['鼓動','pulse'],['干渉の波紋','touch 960 560'],['光の花','flower 1 4'],['つぼみ（咲かない）','flower .35 3'],
-    ['割れる','shatter 1.4'],['白く飛ぶ','whiteout 1 2.4'],['ほどける（左）','unravel Left 1 1'],['回想','flashback 1 1'],['冷える','cold 1 .6'],
+    ['割れる','shatter 1.4'],['白く飛ぶ','whiteout 1 2.4'],['ほどける（左）','unravel Left 1 1'],['回想','flashback 1 1'],['冷える','cold 1 .6'],['目を隠す手','hand 1 .3; handGap .15 0'],['指のすきまが開く','handGap 1 1.6'],['手がびくっとする','flinch'],['手をどける','hand 0 .7'],['目をつぶる','shut 1 .45'],['目を開ける','shut 0 1.4'],
     ['雪','snow 1 1'],['火の粉','embers 1 1'],['彗星（展望台）','comet 7'],['火が走る（夜の廊下）','firerush 1.8'],['元に戻す','reset']];
   tries.forEach(([l, c], i)=>D.button(C, l, ()=>{ D.close(); runFx(c); }, {buttonText:'見る', order:11+i, note:'fx '+c}));
   D.view(C, '置けなかった演出', ()=>Stage.missing.length ? Stage.missing.join('\n') : 'なし（すべての演出が原稿の行に付いています）', {order:40});
