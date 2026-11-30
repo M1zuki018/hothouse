@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOTHOUSE — Original Soundtrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<!--
+  サントラを聴くページ（簡易）
+  ・曲は js/bgm-tracks.js（ゲームと共通）。並び順が曲順
+  ・1曲ループ：ゲームと同じく、loopAt で頭から流し直し、前の周回の余韻を tail 秒で消す
+  ・アルバムループ：1曲を最後まで流して次の曲へ。最後の曲のあとは1曲目に戻る
+  ・<audio> で鳴らすので、index.html と同じフォルダで開けば file:// でも鳴る
+  ・ループの種類と音量は localStorage の hothouse.ost に覚える
+  ・Space：再生／一時停止　← →：5秒戻す／進める　↑ ↓：前の曲／次の曲
+-->
+<style>
+:root{color-scheme:dark;--gold:#d9ae55;--silver:#c9ccd6;--ink:#f3f1ec;--mute:#a7a6ad;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.6 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;color:var(--ink);
+  background:radial-gradient(120% 80% at 50% 0%,#1d1a24 0%,#0b0a0f 55%,#050507 100%) fixed;display:flex;justify-content:center;padding:56px 20px 72px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+main{width:100%;max-width:620px}
+header{text-align:center;margin-bottom:36px}
+h1{margin:0;font:600 56px/1 "Cormorant Garamond",serif;letter-spacing:.3em;padding-left:.3em;
+  background:linear-gradient(180deg,#f6e2ad,#b8892f 70%,#7a5a1d);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:14px 0 0;font:500 18px/1 "Cormorant Garamond",serif;letter-spacing:.4em;color:var(--mute)}
+.player{padding:28px 30px 26px;border:1px solid var(--line);border-radius:28px;background:rgba(255,255,255,.035);
+  box-shadow:0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06)}
+.now{display:flex;align-items:baseline;gap:16px;min-height:40px}
+.now .no{font:600 22px/1 "Cormorant Garamond",serif;color:var(--gold);letter-spacing:.1em}
+.now .ti{font-size:26px;letter-spacing:.12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.now .st{margin-left:auto;font-size:13px;letter-spacing:.12em;color:var(--mute);white-space:nowrap}
+.seek{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:12px;margin:18px 0 8px;
+  font:500 16px/1 "Cormorant Garamond",serif;color:var(--silver);font-variant-numeric:tabular-nums}
+.seek span:last-child{text-align:right}
+input[type=range]{width:100%;margin:0;accent-color:var(--gold);cursor:pointer;background:none}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:22px;margin:14px 0 22px}
+.ctrl button{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:var(--silver)}
+.ctrl button:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.ctrl #play{width:72px;height:72px;border:1px solid rgba(217,174,85,.6);color:var(--gold)}
+.ctrl #play:hover{background:rgba(217,174,85,.12)}
+.ctrl svg{width:26px;height:26px;fill:currentColor}
+.ctrl #play svg{width:30px;height:30px}
+.opts{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.seg{display:flex;gap:8px}
+.seg button{height:40px;padding:0 18px;border-radius:20px;font-size:15px;letter-spacing:.12em;border:1px solid rgba(255,255,255,.18);color:var(--silver)}
+.seg button[aria-pressed=true]{border-color:var(--gold);color:var(--ink);background:rgba(217,174,85,.14)}
+.vol{flex:1;display:flex;align-items:center;gap:12px;min-width:180px;white-space:nowrap;font-size:14px;letter-spacing:.12em;color:var(--mute)}
+ol{list-style:none;margin:26px 0 0;padding:0;border-top:1px solid var(--line)}
+li button{width:100%;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:14px 12px;text-align:left;border-bottom:1px solid var(--line)}
+li button:hover{background:rgba(255,255,255,.035)}
+li .n{font:600 18px/1 "Cormorant Garamond",serif;color:var(--mute);letter-spacing:.08em}
+li .t{font-size:18px;letter-spacing:.1em}
+li .d{font:500 16px/1 "Cormorant Garamond",serif;color:var(--mute);font-variant-numeric:tabular-nums}
+li button[aria-current=true] .n,li button[aria-current=true] .t{color:var(--gold)}
+.note{margin:22px 0 0;font-size:13px;color:var(--mute);text-align:center;letter-spacing:.06em}
+.note a{color:var(--silver)}
+.err{color:#e59a8f}
+@media (max-width:520px){h1{font-size:40px}.player{padding:22px 18px}.now .ti{font-size:21px}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>HOTHOUSE</h1><p>Original Soundtrack</p></header>
+  <section class="player" aria-label="プレイヤー">
+    <div class="now"><span class="no" id="nNo">01</span><span class="ti" id="nTi"></span><span class="st" id="nSt"></span></div>
+    <div class="seek"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="再生位置"><span id="tDur">0:00</span></div>
+    <div class="ctrl">
+      <button id="prev" aria-label="前の曲"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="play" aria-label="再生"><svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z"/></svg></button>
+      <button id="next" aria-label="次の曲"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    </div>
+    <div class="opts">
+      <div class="seg" role="group" aria-label="ループ">
+        <button data-mode="one" aria-pressed="false">1曲ループ</button>
+        <button data-mode="album" aria-pressed="true">アルバムループ</button>
+      </div>
+      <label class="vol">音量<input id="vol" type="range" min="0" max="100" step="1" aria-label="音量"></label>
+    </div>
+    <ol id="list"></ol>
+  </section>
+  <p class="note" id="note">Space：再生／一時停止　← →：5秒　↑ ↓：曲送り　｜　<a href="index.html">ゲームへ</a></p>
+</main>
+<script src="js/bgm-tracks.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const KEYS = Object.keys(window.HH_TRACKS || {}), T = window.HH_TRACKS || {};
+const LS = 'hothouse.ost';
+const pref = (()=>{ try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch { return {}; } })();
+let mode = pref.mode === 'one' ? 'one' : 'album';
+let vol = typeof pref.vol === 'number' ? pref.vol : .7;
+const savePref = () => { try { localStorage.setItem(LS, JSON.stringify({mode, vol})); } catch { } };
+const pad2 = n => String(n).padStart(2, '0');
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s/60) + ':' + pad2(s % 60); };
+
+/* ---- 再生 ----
+   voice：鳴っている <audio> ひとつ。1曲ループの継ぎ目では、新しい周回と前の周回の余韻が少しの間かさなる
+   g：その voice の音量（0〜1。消えていく余韻は下げていく） */
+let idx = 0, playing = false, voices = [], gapT = 0;
+const cur = () => voices[voices.length - 1] || null;
+function newVoice(i, at = 0){
+  const tr = T[KEYS[i]];
+  const a = new Audio(tr.file); a.preload = 'auto'; a.currentTime = at;
+  const v = { i, a, g:1, fade:null, looped:false };
+  a.volume = vol * vol;
+  a.addEventListener('ended', ()=>onEnded(v));
+  a.addEventListener('error', ()=>{ if (v === cur()) $('nSt').innerHTML = '<span class="err">読めませんでした</span>'; });
+  return v;
+}
+function stopAll(){ for (const v of voices){ v.a.pause(); v.a.src = ''; } voices = []; clearTimeout(gapT); }
+function start(i, {at = 0} = {}){
+  stopAll();
+  idx = (i + KEYS.length) % KEYS.length;
+  const v = newVoice(idx, at); voices.push(v);
+  render();
+  if (playing) v.a.play().catch(()=>{ playing = false; render(); });
+}
+// 1曲ループの継ぎ目：同じ曲を頭から鳴らし、いまの周回は tail 秒で消す
+function loopOver(v){
+  if (v.looped) return; v.looped = true;
+  const tr = T[KEYS[v.i]];
+  v.fade = { from: v.g, t0: performance.now(), dur: tr.tail * 1000 };
+  const n = newVoice(v.i, 0); voices.push(n);
+  if (playing) n.a.play().catch(()=>{});
+}
+function onEnded(v){
+  if (v !== cur()){ drop(v); return; }                     // 消えていった余韻
+  if (mode === 'one'){ if (!v.looped){ v.looped = true; drop(v); start(v.i); } return; }  // loopAt がファイルより後の曲
+  gapT = setTimeout(()=>start(idx + 1), 900);              // アルバム：少し間をあけて次の曲
+}
+function drop(v){ v.a.pause(); v.a.src = ''; voices = voices.filter(x=>x !== v); }
+function tick(){
+  const now = performance.now();
+  for (const v of [...voices]){
+    if (v.fade){ const k = Math.min(1, (now - v.fade.t0) / v.fade.dur); v.g = v.fade.from * (1 - k) * (1 - k); if (k >= 1){ drop(v); continue; } }
+    v.a.volume = vol * vol * v.g;
+  }
+  const c = cur();
+  if (c && playing){
+    const tr = T[KEYS[c.i]];
+    if (mode === 'one' && !c.looped && tr.loopAt < (c.a.duration || tr.dur) && c.a.currentTime >= tr.loopAt) loopOver(c);
+    if (!seeking){ $('seek').value = c.a.currentTime; $('tCur').textContent = fmt(c.a.currentTime); }
+  }
+  requestAnimationFrame(tick);
+}
+function setPlaying(p){
+  playing = p;
+  if (!voices.length) start(idx);
+  for (const v of voices) p ? v.a.play().catch(()=>{ playing = false; render(); }) : v.a.pause();
+  render();
+}
+
+/* ---- 表示 ---- */
+function render(){
+  const tr = T[KEYS[idx]]; if (!tr) return;
+  $('nNo').textContent = pad2(idx + 1); $('nTi').textContent = tr.title;
+  $('nSt').textContent = mode === 'one' ? '1曲ループ' : 'アルバムループ';
+  $('seek').max = tr.dur; $('tDur').textContent = fmt(tr.dur);
+  $('playIcon').setAttribute('d', playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
+  $('play').setAttribute('aria-label', playing ? '一時停止' : '再生');
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  document.querySelectorAll('#list button').forEach((b, i)=>b.setAttribute('aria-current', String(i === idx)));
+  document.title = (playing ? '▶ ' : '') + tr.title + ' — HOTHOUSE OST';
+  if ('mediaSession' in navigator){
+    navigator.mediaSession.metadata = new MediaMetadata({ title: tr.title, artist: 'HOTHOUSE', album: 'HOTHOUSE Original Soundtrack' });
+    navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+  }
+}
+$('list').innerHTML = KEYS.map((k, i)=>`<li><button><span class="n">${pad2(i+1)}</span><span class="t">${T[k].title}</span><span class="d">${fmt(T[k].dur)}</span></button></li>`).join('');
+document.querySelectorAll('#list button').forEach((b, i)=>b.onclick = ()=>{ playing = true; start(i); });
+$('play').onclick = () => setPlaying(!playing);
+$('prev').onclick = () => { const c = cur(); if (c && c.a.currentTime > 3){ c.a.currentTime = 0; c.looped = false; } else start(idx - 1); };   // 3秒より先なら曲の頭へ
+$('next').onclick = () => start(idx + 1);
+for (const b of document.querySelectorAll('[data-mode]')) b.onclick = () => { mode = b.dataset.mode; savePref(); render(); };
+$('vol').value = Math.round(vol * 100);
+$('vol').oninput = () => { vol = $('vol').value / 100; savePref(); };
+let seeking = false;
+$('seek').oninput = () => { seeking = true; $('tCur').textContent = fmt($('seek').value); };
+$('seek').onchange = () => {
+  seeking = false;
+  const c = cur(); if (!c) return;
+  for (const v of voices.slice(0, -1)) drop(v);   // 継ぎ目の余韻は捨てる
+  c.a.currentTime = Number($('seek').value); c.looped = false;
+};
+addEventListener('keydown', e=>{
+  if (e.target.closest('input') && e.key !== ' ') return;
+  if (e.key === ' '){ e.preventDefault(); setPlaying(!playing); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ const c = cur(); if (!c) return; e.preventDefault(); c.a.currentTime = Math.max(0, c.a.currentTime + (e.key === 'ArrowRight' ? 5 : -5)); c.looped = false; }
+  else if (e.key === 'ArrowUp'){ e.preventDefault(); $('prev').click(); }
+  else if (e.key === 'ArrowDown'){ e.preventDefault(); $('next').click(); }
+});
+if ('mediaSession' in navigator){
+  navigator.mediaSession.setActionHandler('play', ()=>setPlaying(true));
+  navigator.mediaSession.setActionHandler('pause', ()=>setPlaying(false));
+  navigator.mediaSession.setActionHandler('previoustrack', ()=>$('prev').click());
+  navigator.mediaSession.setActionHandler('nexttrack', ()=>$('next').click());
+}
+if (!KEYS.length) $('note').innerHTML = '<span class="err">曲の一覧（js/bgm-tracks.js）を読めませんでした</span>';
+else { render(); requestAnimationFrame(tick); }
+</script>
+</body>
+</html>
