@@ -713,8 +713,7 @@ const PROLOGUE = `
 +@shake
 @face ルネ HoldingTears
 ルネ：{player}？　テオ……？
-@cg cg_04 .6
-+@shower 1.2 1
+@shower 1.2 1
 流れ星の中を、僕たちは、手をつないだまま落ちていった。
 +@meteor 2.4
 @wait 1
@@ -752,6 +751,7 @@ const PROLOGUE = `
 @in カリル Center .8
 ？？？＝カリル：ああ、目が覚めたね。
 すぐそばで、声がした。
+@cg cg_05 1
 金色の髪の男の人が、僕をのぞきこんでいた。長い髪を、黒いリボンでひとつに結んでいる。
 大人の人だった。パパより、少しだけ若いくらい。
 ？？？＝カリル：おはよう、{player}君。
@@ -765,6 +765,7 @@ const PROLOGUE = `
 ｜声が、うまく出なかった。喉の奥に、まだ夜の空気が残ってるみたいだった。
 ｜？？？＝カリル：ゆっくりでいいよ。急ぐことは、何もないから。
 ｜答えになってなかった。
+@cg off .8
 その人は、僕の前に膝をついて、目の高さを合わせた。
 
 思い出そうとした。
@@ -887,11 +888,13 @@ const PROLOGUE = `
 いちばん前の席で、ママが、パパの肩にもたれてた。
 あの箱の中にいるのは、僕なんだ、と思った。
 @in ルネ Center .6
+@cg cg_06 1
 列の中に、見覚えのある姿があった。
 黒いワンピースに、あの夜の赤い靴をはいてた。
 ＞「ルネ」
 ルネは何度も、後ろを振り返ってた。
 だれかが手を引きに来るのを、待ってるみたいに。
+@cg off .8
 ＞「これ、なに」
 ？？？＝カリル：向こうの世界だよ。
 ＞「向こうの世界？」
@@ -4111,8 +4114,10 @@ const PROLOGUE = `
 ｜フィルウの手は、慣れてた。
 ｜何回も、何回も、同じことをしてきた手だった。
 フィルウは、あの人のうしろに立った。
+@cg cg_07 1
 ほどけた金色の髪を、指でまとめて、黒いリボンで結んだ。
 あの人は、何も言わなかった。振り向きもしなかった。
+@cg off .8
 フィルウは、お皿を、あの人の前に置いた。
 パンと、スープと、焼いた卵。
 湯気が、ちゃんと立ってた。
@@ -4696,13 +4701,16 @@ const PROLOGUE = `
 レイフは、ねえちゃんのすけた手を、両手でつかんだ。
 離さなかった。
 @face レイフ Sing
+@cg cg_08 1
 それから、ひとりで歌いはじめた。
 ルネの部屋で聞いた、あの子守唄だった。
 今度は、最後まで歌った。
 @face テオ Smile
+@cg cg_10 1
 テオは、そのあいだ、ずっとリヴのとなりに立ってた。
 歌が終わると、リヴの手を、そっと離した。
 それから、僕のほうを向いた。
+@cg off .8
 @fadeout 1.2
 +@clear 1
 @phase 最終章|ルネ
@@ -4733,6 +4741,7 @@ const PROLOGUE = `
 テオは、うつむいたままだった。
 ＞「テオが離さなかったから、ひとりで落ちなかった」
 ｜「こわくなかったよ。テオがいたから」
+@cg cg_09 .8
 テオは、顔を上げた。
 やっと、目が合った。
 @face テオ Default
@@ -4740,6 +4749,7 @@ const PROLOGUE = `
 テオ：父さんがしたこと、知ってたから。
 テオ：だから、ぼく、こっそりやってたんだ。ルネの気持ちが、{player}のほうに戻るように。
 テオ：ルネの夢に、{player}が出やすいようにしたり。
+@cg off .8
 ＞「ありがとう」
 ｜@face テオ Smile
 ｜テオ：……お礼、言われることじゃないよ。
@@ -5056,10 +5066,12 @@ const PROLOGUE = `
 ルネ：テオも……ふたりとも、帰ってきて！
 +@flash .8
 +@shower 1.2 2
+@cg cg_11 1.2
 ルネのまわりに、光が集まった。
 花みたいな光だった。
 ひとつ、またひとつ、ひらいていく。
 流れ星が、もう一度、降りはじめた。
+@cg off 1
 テオの手に、力が入った。
 @face テオ Smile
 テオ：……ぼくのところまでは、届かないや。
@@ -5093,6 +5105,7 @@ const PROLOGUE = `
 +@fadein 2.4
 冷たい。
 最初に思ったのは、それだけだった。
+@cg cg_12 1.4
 目を開けたら、星が見えた。たくさん。
 だれかが、泣いてた。
 @face ルネ Cry
@@ -5101,6 +5114,7 @@ const PROLOGUE = `
 ルネが、僕にしがみついて、わんわん泣いてた。
 胸が、どくどくいってた。
 走ったあとみたいに。
+@cg off 1
 ＞「……ルネ」
 ルネ：ばか！　ばか、ばか！
 ＞「ごめん」
@@ -5394,7 +5408,7 @@ const SCENES = { lab:0, observatory:1, church:2, slope:1, room:1, classroom:2, b
   institute_night:0, home_night:2, island_night:1 };
 const BG_IMG = { observatory:'assets/bg_observatory.jpg', observatory_dusk:'assets/bg_observatory_dusk.jpg', observatory_night:'assets/bg_observatory.jpg',
   slope:'assets/bg_slope.jpg', slope_night:'assets/bg_slope.jpg', slope_morning:'assets/bg_slope_morning.jpg' };
-const CG_IMG = { cg_01:'assets/cg_01.jpg', cg_02:'assets/cg_02.jpg', cg_03:'assets/cg_03.jpg', cg_04:'assets/cg_04.jpg' };
+const CG_IMG = { cg_01:'assets/cg_01.jpg', cg_02:'assets/cg_02.jpg', cg_03:'assets/cg_03.jpg', cg_05:'assets/cg_05.jpg', cg_06:'assets/cg_06.jpg', cg_07:'assets/cg_07.jpg', cg_08:'assets/cg_08.jpg', cg_09:'assets/cg_09.jpg', cg_10:'assets/cg_10.jpg', cg_11:'assets/cg_11.jpg', cg_12:'assets/cg_12.jpg' };
 const FX_IMG = { meteor:'assets/fx_meteor.png', shower:'assets/fx_shower.png', sparkle:'assets/fx_sparkle.png' };
 const POS = { Left:0, Center:1, Right:2, Near:1 };
 const SLOT_X = [560, 960, 1360];
