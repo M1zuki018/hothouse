@@ -791,8 +791,7 @@ const PROLOGUE = `
 +@shake
 @face ルネ HoldingTears
 ルネ：{player}？　テオ……？
-@cg cg_04 .6
-+@shower 1.2 1
+@shower 1.2 1
 流れ星の中を、僕たちは、手をつないだまま落ちていった。
 +@meteor 2.4
 @wait 1
@@ -830,6 +829,7 @@ const PROLOGUE = `
 @in カリル Center .8
 ？？？＝カリル：ああ、目が覚めたね。
 すぐそばで、声がした。
+@cg cg_05 1
 金色の髪の男の人が、僕をのぞきこんでいた。長い髪を、黒いリボンでひとつに結んでいる。
 大人の人だった。パパより、少しだけ若いくらい。
 ？？？＝カリル：おはよう、{player}君。
@@ -843,6 +843,7 @@ const PROLOGUE = `
 ｜声が、うまく出なかった。喉の奥に、まだ夜の空気が残ってるみたいだった。
 ｜？？？＝カリル：ゆっくりでいいよ。急ぐことは、何もないから。
 ｜答えになってなかった。
+@cg off .8
 その人は、僕の前に膝をついて、目の高さを合わせた。
 
 思い出そうとした。
@@ -966,11 +967,13 @@ const PROLOGUE = `
 いちばん前の席で、ママが、パパの肩にもたれてた。
 あの箱の中にいるのは、僕なんだ、と思った。
 @in ルネ Center .6
+@cg cg_06 1
 列の中に、見覚えのある姿があった。
 黒いワンピースに、あの夜の赤い靴をはいてた。
 ＞「ルネ」
 ルネは何度も、後ろを振り返ってた。
 だれかが手を引きに来るのを、待ってるみたいに。
+@cg off .8
 ＞「これ、なに」
 ？？？＝カリル：向こうの世界だよ。
 ＞「向こうの世界？」
@@ -1870,12 +1873,14 @@ const PROLOGUE = `
 ｜フィルウ：死んだから、笑ってるんだよ。
 フィルウ：理由？　別に大したことじゃないけど。
 フィルウ：見て！　ほら。
+@cg cg_13 .8
 その人は、スーツの上着とシャツのすそを、ぺろっとめくった。
 白いおなかに、黒い穴があいてた。
 フィルウ：撃たれたんだ！　ココとココ、あっ、それからココも……
 +@know フィルウ 撃たれた
 数えるみたいに、指で穴をとんとんさわっていく。
 痛くないんだって、その顔でわかった。
+@cg off .8
 ＞「なんで、撃たれたの」
 ｜フィルウ：しくじった。なんか、テキトーでいっかあと思ってさ。
 ＞目をそらす
@@ -2926,14 +2931,14 @@ const PROLOGUE = `
 @fadeout 1.6
 @bg observatory_night
 @in ルネ Left .1
-+@in テオ Right .1
++@in テオ Right .1 Live
 +@fadein 1.8
 風の音がした。
 目を開けたら、展望台にいた。
 夜だった。
 星が、こわいくらいたくさん出てた。
 テオ：{player}、なにぼーっとしてんの。
-@face テオ Smile
+@face テオ Live
 テオが、望遠鏡をのぞきながら笑ってた。
 ルネが、クッキーの缶を抱えて、柵のそばに座ってた。
 @face ルネ Smile
@@ -2957,13 +2962,13 @@ const PROLOGUE = `
 ｜テオ：{player}、寒いの？
 ｜二人とも、きょとんとしてた。
 ｜あたりまえだった。二人は、まだ知らないんだから。
-@face テオ Default
+@face テオ Live
 テオ：……父さん、来なかったな。
 テオは、坂の下の暗いほうを見てた。
 テオ：今日は来るって、言ってたのに。
 ＞「来なくていいよ」
 ｜テオ：なにそれ。ひどい。
-｜@face テオ Smile
+｜@face テオ Live
 ｜テオは笑った。でも、ちょっとだけさみしそうだった。
 ＞何も言わない
 ｜テオは、望遠鏡をもう一回のぞいた。
@@ -3006,14 +3011,14 @@ const PROLOGUE = `
 @fadeout 1
 @bg slope_night
 @in ルネ Left .1
-+@in テオ Right .1
++@in テオ Right .1 Live
 +@fadein 1
 気がついたら、三人で坂道を下りてた。
 ルネがまんなかで、僕とテオが両側。
 いつもの帰り道だった。
 @face ルネ Pout
 ルネ：もう、{player}のせいで、流れ星あんまり見られなかったじゃない。
-@face テオ Smile
+@face テオ Live
 テオ：明日も来ればいいよ。明日も晴れるって。
 ＞「明日も、来よう」
 ｜ルネ：うん。約束ね。
@@ -4227,8 +4232,10 @@ const PROLOGUE = `
 ｜フィルウの手は、慣れてた。
 ｜何回も、何回も、同じことをしてきた手だった。
 フィルウは、あの人のうしろに立った。
+@cg cg_07 1
 ほどけた金色の髪を、指でまとめて、黒いリボンで結んだ。
 あの人は、何も言わなかった。振り向きもしなかった。
+@cg off .8
 フィルウは、お皿を、あの人の前に置いた。
 パンと、スープと、焼いた卵。
 湯気が、ちゃんと立ってた。
@@ -4822,13 +4829,16 @@ const PROLOGUE = `
 レイフは、ねえちゃんのすけた手を、両手でつかんだ。
 離さなかった。
 @face レイフ Sing
+@cg cg_08 1
 それから、ひとりで歌いはじめた。
 ルネの部屋で聞いた、あの子守唄だった。
 今度は、最後まで歌った。
 @face テオ Smile
+@cg cg_10 1
 テオは、そのあいだ、ずっとリヴのとなりに立ってた。
 歌が終わると、リヴの手を、そっと離した。
 それから、僕のほうを向いた。
+@cg off .8
 @fadeout 1.2
 +@clear 1
 @phase 最終章|ルネ
@@ -4860,6 +4870,7 @@ const PROLOGUE = `
 テオは、うつむいたままだった。
 ＞「テオが離さなかったから、ひとりで落ちなかった」
 ｜「こわくなかったよ。テオがいたから」
+@cg cg_09 .8
 テオは、顔を上げた。
 やっと、目が合った。
 @face テオ Default
@@ -4867,6 +4878,7 @@ const PROLOGUE = `
 テオ：父さんがしたこと、知ってたから。
 テオ：だから、ぼく、こっそりやってたんだ。ルネの気持ちが、{player}のほうに戻るように。
 テオ：ルネの夢に、{player}が出やすいようにしたり。
+@cg off .8
 ＞「ありがとう」
 ｜@face テオ Smile
 ｜テオ：……お礼、言われることじゃないよ。
@@ -5184,10 +5196,12 @@ const PROLOGUE = `
 ルネ：テオも……ふたりとも、帰ってきて！
 +@flash .8
 +@shower 1.2 2
+@cg cg_11 1.2
 ルネのまわりに、光が集まった。
 花みたいな光だった。
 ひとつ、またひとつ、ひらいていく。
 流れ星が、もう一度、降りはじめた。
+@cg off 1
 テオの手に、力が入った。
 @face テオ Smile
 テオ：……ぼくのところまでは、届かないや。
@@ -5206,7 +5220,7 @@ const PROLOGUE = `
 テオ：じゃあね、{player}。
 テオ：ルネのこと、よろしくね。
 +@flash 1
-@face テオ Smile P1
+@face テオ Live P1
 光の中で、テオが笑った。
 坂の下から、ルネの手を引いてのぼってくるときの、いつもの顔だった。
 @fadeout 2.4
@@ -5221,6 +5235,7 @@ const PROLOGUE = `
 +@fadein 2.4
 冷たい。
 最初に思ったのは、それだけだった。
+@cg cg_12 1.4
 目を開けたら、星が見えた。たくさん。
 だれかが、泣いてた。
 @face ルネ Cry
@@ -5229,6 +5244,7 @@ const PROLOGUE = `
 ルネが、僕にしがみついて、わんわん泣いてた。
 胸が、どくどくいってた。
 走ったあとみたいに。
+@cg off 1
 ＞「……ルネ」
 ルネ：ばか！　ばか、ばか！
 ＞「ごめん」
@@ -5522,7 +5538,7 @@ const SCENES = { lab:0, observatory:1, church:2, slope:1, room:1, classroom:2, b
   institute_night:0, home_night:2, island_night:1 };
 const BG_IMG = { observatory:'assets/bg_observatory.jpg', observatory_dusk:'assets/bg_observatory_dusk.jpg', observatory_night:'assets/bg_observatory.jpg',
   slope:'assets/bg_slope.jpg', slope_night:'assets/bg_slope.jpg', slope_morning:'assets/bg_slope_morning.jpg' };
-const CG_IMG = { cg_01:'assets/cg_01.jpg', cg_02:'assets/cg_02.jpg', cg_03:'assets/cg_03.jpg', cg_04:'assets/cg_04.jpg' };
+const CG_IMG = { cg_01:'assets/cg_01.jpg', cg_02:'assets/cg_02.jpg', cg_03:'assets/cg_03.jpg', cg_05:'assets/cg_05.jpg', cg_06:'assets/cg_06.jpg', cg_07:'assets/cg_07.jpg', cg_08:'assets/cg_08.jpg', cg_09:'assets/cg_09.jpg', cg_10:'assets/cg_10.jpg', cg_11:'assets/cg_11.jpg', cg_12:'assets/cg_12.jpg', cg_13:'assets/cg_13.jpg' };
 const FX_IMG = { meteor:'assets/fx_meteor.png', shower:'assets/fx_shower.png', sparkle:'assets/fx_sparkle.png' };
 const POS = { Left:0, Center:1, Right:2, Near:1 };
 const SLOT_X = [560, 960, 1360];
@@ -5534,7 +5550,7 @@ const SPRITE_PX_PER_CM = 10.8, SPRITE_FEET_Y = 1080 + 880;
 // 縮尺は、いちばん背の高いカリルの絵の下端が画面の下端に届く値。これより背の低い人は下にはみ出る
 const SPRITE_ART_SCALE = .70;
 // scale：その絵だけ縮める（子どもは .75。頭が大人より一回り小さく、頭のてっぺんが大人より頭ひとつ分下に来る）
-const SPRITE_ART = { 'assets/chr_01_khalil.png':{top:25}, 'assets/chr_01_khalil_Stargaze.png':{top:25}, 'assets/chr_02_filou.png':{top:22}, 'assets/chr_03_theo.png':{top:55, scale:.75},
+const SPRITE_ART = { 'assets/chr_01_khalil.png':{top:25}, 'assets/chr_01_khalil_Stargaze.png':{top:25}, 'assets/chr_02_filou.png':{top:22}, 'assets/chr_03_theo.png':{top:55, scale:.75}, 'assets/chr_03_theo_live.png':{top:55, scale:.75},
   'assets/chr_05_liv.png':{top:50}, 'assets/chr_06_leif.png':{top:40}, 'assets/chr_07_rene.png':{top:45, scale:.75},
   // NPC。等身が高い絵（頭が小さい）なので、頭ではなく肩幅がメインとそろう倍率にする
   'assets/chr_10_rene_mother.png':{top:14, scale:1.34}, 'assets/chr_11_island_doctor.png':{top:16, scale:1.34},
