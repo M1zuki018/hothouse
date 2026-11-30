@@ -200,7 +200,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #flash{position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0}
 /* セーブ／ロード */
 #saveGrid{display:grid;grid-template-columns:repeat(4,400px);gap:18px 22px}
-.sslot{position:relative;display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:start;height:148px;padding:12px 14px;border-radius:22px;text-align:left;
+.sslot{position:relative;display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:start;height:168px;padding:12px 14px;border-radius:22px;text-align:left;
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);transition:border-color .25s,background .25s}
 .sslot .pick{position:absolute;inset:0;border-radius:22px}
 .sslot:not(.off):hover,.sslot:has(.pick:focus-visible){border-color:rgba(217,174,85,.75);background:rgba(217,174,85,.08)}
@@ -212,9 +212,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .sslot .no{display:block;font:600 22px/1 "Cormorant Garamond",serif;letter-spacing:.18em;color:var(--gold)}
 .sslot .at{display:block;margin-top:8px;font:500 18px/1 "Cormorant Garamond",serif;letter-spacing:.06em;color:var(--mute)}
 .sslot .ph{display:block;margin-top:10px;font-size:17px;color:var(--silver);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sslot .ln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:17px;line-height:1.5;color:var(--ink)}
+.sslot .ln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:17px;line-height:1.45;color:var(--ink)}
+/* 右の文字の列は枠の中で切る（書体の行の高さが違っても、本文が枠の外へ出ないように） */
+.sslot > div:not(.th){min-width:0;max-height:100%;overflow:hidden}
 .sslot .empty{display:block;margin-top:32px;font-size:20px;color:var(--mute);letter-spacing:.2em}
-.sslot .del{z-index:1;position:absolute;right:10px;bottom:8px;padding:4px 10px;font-size:15px;color:var(--mute);border-radius:10px}
+.sslot .del{z-index:1;position:absolute;right:10px;top:8px;padding:4px 10px;font-size:15px;color:var(--mute);border-radius:10px}
 .sslot .del:hover{color:var(--ink);background:rgba(255,255,255,.08)}
 #dConfirm{background:rgba(0,0,0,.6)}
 #dConfirm .panel{background:rgba(12,11,18,.86)}
@@ -7032,10 +7034,14 @@ function frame(t){
   if (useInkTexture){
     gl.uniform1f(U.uInkOn, bindTex(8, inGame ? tex('assets/ui_ink.webp') : null) ? 1 : 0);
   }
-  const post = look && Stage.beginMain();   // 仕上げをするときは FBO に描いてから
-  gl.drawArrays(gl.TRIANGLES,0,3);
-  if (post) Stage.endMain(t);
-  takeShot();
+  const draw = ()=>{ const post = look && Stage.beginMain(); gl.drawArrays(gl.TRIANGLES,0,3); if (post) Stage.endMain(t); };
+  if (shotReq){
+    // セーブ枠の絵：硝子・暗幕・ぼかしを外した画面を撮ってから、いつもの画面を描き直す
+    gl.uniform1i(U.uGN,0); gl.uniform1f(U.uDim,0); gl.uniform1f(U.uBlur,0);
+    draw(); takeShot();
+    gl.uniform1i(U.uGN,n); gl.uniform1f(U.uDim,dimNow); gl.uniform1f(U.uBlur,blurNow);
+  }
+  draw();
   requestAnimationFrame(frame);
 }
 addEventListener('resize', fit);
