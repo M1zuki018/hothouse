@@ -2834,14 +2834,14 @@ const PROLOGUE = `
 @fadeout 1.6
 @bg observatory_night
 @in ルネ Left .1
-+@in テオ Right .1
++@in テオ Right .1 Live
 +@fadein 1.8
 風の音がした。
 目を開けたら、展望台にいた。
 夜だった。
 星が、こわいくらいたくさん出てた。
 テオ：{player}、なにぼーっとしてんの。
-@face テオ Smile
+@face テオ Live
 テオが、望遠鏡をのぞきながら笑ってた。
 ルネが、クッキーの缶を抱えて、柵のそばに座ってた。
 @face ルネ Smile
@@ -2865,13 +2865,13 @@ const PROLOGUE = `
 ｜テオ：{player}、寒いの？
 ｜二人とも、きょとんとしてた。
 ｜あたりまえだった。二人は、まだ知らないんだから。
-@face テオ Default
+@face テオ Live
 テオ：……父さん、来なかったな。
 テオは、坂の下の暗いほうを見てた。
 テオ：今日は来るって、言ってたのに。
 ＞「来なくていいよ」
 ｜テオ：なにそれ。ひどい。
-｜@face テオ Smile
+｜@face テオ Live
 ｜テオは笑った。でも、ちょっとだけさみしそうだった。
 ＞何も言わない
 ｜テオは、望遠鏡をもう一回のぞいた。
@@ -2914,14 +2914,14 @@ const PROLOGUE = `
 @fadeout 1
 @bg slope_night
 @in ルネ Left .1
-+@in テオ Right .1
++@in テオ Right .1 Live
 +@fadein 1
 気がついたら、三人で坂道を下りてた。
 ルネがまんなかで、僕とテオが両側。
 いつもの帰り道だった。
 @face ルネ Pout
 ルネ：もう、{player}のせいで、流れ星あんまり見られなかったじゃない。
-@face テオ Smile
+@face テオ Live
 テオ：明日も来ればいいよ。明日も晴れるって。
 ＞「明日も、来よう」
 ｜ルネ：うん。約束ね。
@@ -5092,7 +5092,7 @@ const PROLOGUE = `
 テオ：じゃあね、{player}。
 テオ：ルネのこと、よろしくね。
 +@flash 1
-@face テオ Smile P1
+@face テオ Live P1
 光の中で、テオが笑った。
 坂の下から、ルネの手を引いてのぼってくるときの、いつもの顔だった。
 @fadeout 2.4
@@ -5422,7 +5422,7 @@ const SPRITE_PX_PER_CM = 10.8, SPRITE_FEET_Y = 1080 + 880;
 // 縮尺は、いちばん背の高いカリルの絵の下端が画面の下端に届く値。これより背の低い人は下にはみ出る
 const SPRITE_ART_SCALE = .70;
 // scale：その絵だけ縮める（子どもは .75。頭が大人より一回り小さく、頭のてっぺんが大人より頭ひとつ分下に来る）
-const SPRITE_ART = { 'assets/chr_01_khalil.png':{top:25}, 'assets/chr_01_khalil_Stargaze.png':{top:25}, 'assets/chr_02_filou.png':{top:22}, 'assets/chr_03_theo.png':{top:55, scale:.75},
+const SPRITE_ART = { 'assets/chr_01_khalil.png':{top:25}, 'assets/chr_01_khalil_Stargaze.png':{top:25}, 'assets/chr_02_filou.png':{top:22}, 'assets/chr_03_theo.png':{top:55, scale:.75}, 'assets/chr_03_theo_live.png':{top:55, scale:.75},
   'assets/chr_05_liv.png':{top:50}, 'assets/chr_06_leif.png':{top:40}, 'assets/chr_07_rene.png':{top:45, scale:.75},
   // NPC。等身が高い絵（頭が小さい）なので、頭ではなく肩幅がメインとそろう倍率にする
   'assets/chr_10_rene_mother.png':{top:14, scale:1.34}, 'assets/chr_11_island_doctor.png':{top:16, scale:1.34},
