@@ -5627,14 +5627,10 @@ const view = {
         const hit = document.createElement('span'); hit.className = 'hit'; b.append(hit, lb);
         const delay = k * CHOICE_STAGGER_MS;
         b.dataset.slot = slots[k]; b.dataset.t0 = now + delay;
-        const soundReveal = ()=>{
-          if (b.parentElement === box && !box.matches('.hidden,.picking')) playUi('inkReveal');
-        };
-        // WebGL では墨が出始める時点、CSS ではフェードイン開始に合わせる。
-        if (shaderInk) setTimeout(soundReveal, delay);
+        if (shaderInk) b.dataset.inkSoundPending = '1';
         setTimeout(()=>{
           b.classList.add('on');
-          if (!shaderInk) soundReveal();
+          if (!shaderInk && b.parentElement === box && !box.matches('.hidden,.picking')) playUi('inkReveal');
         }, delay + 700);
         b.onclick = e => {
           e.stopPropagation();
@@ -7053,6 +7049,10 @@ function frame(t){
   for (const el of document.querySelectorAll('#choices:not(.hidden) .ink')){
     const k = Number(el.dataset.slot), t0 = Number(el.dataset.t0);
     cP[k] = clamp01((t - t0) / 1600); cH[k] = el.matches(':hover,:focus-visible') ? 1 : 0;
+    if (el.dataset.inkSoundPending && cP[k] > 0){
+      delete el.dataset.inkSoundPending;
+      if (cP[k] < 1 && !el.dataset.pt) playUi('inkReveal'); // 最初に墨を描くフレームで鳴らす
+    }
     if (el.dataset.pt){   // 選んだあと
       const pt = Number(el.dataset.pt), s = (t - pt) / CHOICE_PICK_MS;
       if (el.classList.contains('picked')){ cK[k] = clamp01(s); cH[k] = 1; }
