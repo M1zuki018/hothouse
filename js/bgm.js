@@ -207,7 +207,7 @@ HHBgm.install = function(a){
   };
   addEventListener('keydown', e=>{
     if ((e.key === 'm' || e.key === 'M') && !e.target.closest('input,textarea') && !e.ctrlKey && !e.metaKey){
-      muted = !muted; localStorage.setItem(LS_MUTE, muted ? '1' : '0'); applyVolume(); a.toast && a.toast(muted ? 'BGM：消音' : 'BGM：オン');
+      muted = !muted; localStorage.setItem(LS_MUTE, muted ? '1' : '0'); applyVolume(); a.playUi?.(muted ? 'back' : 'tap'); a.toast && a.toast(muted ? 'BGM：消音' : 'BGM：オン');
     }
   });
   if (a.DebugService && a.DebugService.isAvailable) registerDebug(a.DebugService);

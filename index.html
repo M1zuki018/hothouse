@@ -73,6 +73,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .conf .seg{display:flex;gap:12px}
 .conf .seg button{flex:1;height:52px;border-radius:26px;font-size:21px;letter-spacing:.1em;border:1px solid rgba(255,255,255,.2);color:var(--silver)}
 .conf .seg button[aria-pressed=true]{border-color:var(--gold);color:var(--ink);background:rgba(217,174,85,.14)}
+.conf .seg [data-seg="uiTone"]{font-size:19px;letter-spacing:0}
 .conf .seg button:disabled{cursor:default;opacity:.45}
 .conf .seg small{margin-left:8px;font-size:15px;letter-spacing:.05em}
 .conf .vol{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:18px;height:48px;font-size:21px}
@@ -394,6 +395,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <script src="js/stage.js"></script>
 <script src="js/stage-cues.js"></script>
 <script src="js/bgm.js"></script>
+<script src="js/ui-sound.js"></script>
 <script>
 {
 /* ============ 1. シナリオ（Aube の order JSON と同じ列構成） ============ */
@@ -1481,6 +1483,7 @@ const PROLOGUE = `
 ＞窓の外を見る
 ｜窓の外を見た。ここからは、坂は見えなかった。
 しばらくして、扉がノックされた。
++@se door_knock .64
 @in ルネのママ Left .6
 ルネのママ：ルネ。
 扉のところに立ってたのは、ルネのママだった。
@@ -1515,6 +1518,7 @@ const PROLOGUE = `
 夕方だった。カーテンのすきまから、オレンジ色の光が入ってた。
 ルネはベッドのはしに座って、ひざを抱えてた。
 しばらくして、扉がノックされた。
++@se door_knock .64
 ルネのママ：ルネ。入っていい？
 @in ルネのママ Left .6
 ルネは答えなかった。ルネのママは、そっと入ってきた。
@@ -2563,6 +2567,7 @@ const PROLOGUE = `
 ＞「……ルネと？」
 ｜リヴ：ほかにだれがいるの。
 チャイムが鳴った。
++@se school_chime .52
 ルネが、ベンチから立ち上がった。
 走っていくとき、ちょっとだけ、坂のほうを見た。
 
@@ -5514,6 +5519,7 @@ function tween(dur, fn){
 const sleep = s => tween(s, ()=>{});
 
 const CHOICE_PICK_MS = 1100;
+const CHOICE_STAGGER_MS = 220;
 /* 文字列の折り返し位置を、いまの組みのまま <br> で固定し、行ごとに折り返しを止める。
    以後 letter-spacing を変えても行が組み替わらない（行が伸びるだけ）。 */
 function lockLines(el){
@@ -5612,6 +5618,7 @@ const view = {
     const box = $('choices'); box.innerHTML = '';
     const slots = {1:[3], 2:[0,3], 3:[0,1,3], 4:[0,1,2,3]}[Math.min(items.length,4)];
     const now = performance.now();
+    const shaderInk = !document.body.classList.contains('nogl');
     $('game').classList.add('choosing');
     return new Promise(res=>{
       items.slice(0,4).forEach((it,k)=>{
@@ -5619,14 +5626,20 @@ const view = {
         const lb = document.createElement('span'); lb.className = 'lb';
         const tt = document.createElement('span'); tt.className = 't'; tt.textContent = fill(it.label); lb.append(tt);
         const hit = document.createElement('span'); hit.className = 'hit'; b.append(hit, lb);
-        b.dataset.slot = slots[k]; b.dataset.t0 = now + k*220;
-        setTimeout(()=>b.classList.add('on'), k*220 + 700);
+        const delay = k * CHOICE_STAGGER_MS;
+        b.dataset.slot = slots[k]; b.dataset.t0 = now + delay;
+        if (shaderInk) b.dataset.inkSoundPending = '1';
+        setTimeout(()=>{
+          b.classList.add('on');
+          if (!shaderInk && b.parentElement === box && !box.matches('.hidden,.picking')) playUi('inkReveal');
+        }, delay + 700);
         b.onclick = e => {
           e.stopPropagation();
           if (box.classList.contains('picking') || !b.classList.contains('on')) return;
           clearTimeout(this.choicePromptTimer);
           // 選んだ墨が画面いっぱいに広がって引き、残りは隅へ戻る（描画は GL 側。dataset.pt が合図）
           const quick = S.skip || matchMedia('(prefers-reduced-motion: reduce)').matches;
+          playUi(quick ? 'inkQuick' : 'inkPick');
           const pt = performance.now();
           box.querySelectorAll('.ink').forEach(x=>x.dataset.pt = pt);
           b.classList.add('picked'); box.classList.add('picking');
@@ -5797,6 +5810,10 @@ function waitAdvance(){
 function fireAdvance(){
   if (view.finishReveal){ view.finishReveal(); return; }
   if (advance){ const f=advance; advance=null; clearTimeout(autoT); f(); }
+}
+function advanceManually(){
+  if (view.finishReveal || advance) playUi('advance');
+  fireAdvance();
 }
 
 class StoryPlayer{
@@ -6029,6 +6046,11 @@ function stopSkip(msg){
 }
 function setHideText(v){ $('game').classList.toggle('hidetext', v); if (v) setHud(false); }
 const textHidden = () => $('game').classList.contains('hidetext');
+function toggleText(){
+  const hide = !textHidden();
+  playUi(hide ? 'back' : 'tap');
+  setHideText(hide);
+}
 function openLog(){
   const list=$('logList'); list.innerHTML='';
   S.log.forEach((l, i)=>{
@@ -6250,14 +6272,19 @@ function staffRoll(skippable){
     staffDone = skippable ? finish : null;
   });
 }
-$('staff').addEventListener('click', e=>{ e.stopPropagation(); staffDone?.(); });
+function skipStaff(){
+  if (!staffDone) return;
+  playUi('back');
+  staffDone();
+}
+$('staff').addEventListener('click', e=>{ e.stopPropagation(); skipStaff(); });
 
 $('bStart').onclick = ()=>{ openDlg('dName'); $('nameIn').focus(); };
 /* ---- 設定：タイトル右上の板（#tConf）と、ゲーム中の MENU › 設定（#dConf）で同じ部品を使う ----
-   言語・全体・SE・文章・スキップは hothouse.settings に保存。BGM の音量は js/bgm.js が持っている値をそのまま読み書きする
+   言語・全体・SE・操作音・文章・スキップは hothouse.settings に保存。BGM の音量は js/bgm.js が持っている値をそのまま読み書きする
    textSpeed / autoWait は 0〜100（既定 50）。textSpeed 100 は一瞬で全文を出す */
 const Settings = (()=>{
-  const KEY = 'hothouse.settings', DEF = { lang:'ja', master:100, se:80, textSpeed:50, autoWait:50, skipUnread:false };
+  const KEY = 'hothouse.settings', DEF = { lang:'ja', master:100, se:80, uiTone:'classic', textSpeed:50, autoWait:50, skipUnread:false };
   const mem = {...DEF};
   try { Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { }
   return {
@@ -6266,6 +6293,21 @@ const Settings = (()=>{
     volume: kind => (mem.master/100) * ((mem[kind] ?? 100)/100)
   };
 })();
+function playUi(cue = 'tap'){ window.HHUiSound?.play(cue, Settings.get('uiTone')); }
+function syncUiVolume(){ window.HHUiSound?.setVolume(Settings.volume('se')); }
+syncUiVolume();
+
+// キャプチャで拾い、途中で伝播を止めるボタンや動的に生成するボタンにも同じ操作音を付ける。
+stage.addEventListener('click', e=>{
+  const button = e.target.closest('button');
+  if (!button || button.matches(':disabled, .cbtn, [data-seg="uiTone"]')) return; // 選択肢と操作音の試聴は個別に鳴らす
+  if (button.matches('[aria-disabled="true"]')) playUi('blocked');
+  else if (button.matches('[data-close], #cNo, #debugClose, #tMenuBtn[aria-expanded="true"], #hudToggle[aria-expanded="true"]')) playUi('back');
+  else if (button.matches('#nOk, #cYes, #eTitle, #saveGrid .pick')) playUi('confirm');
+  else playUi();
+}, {capture:true});
+$('nameIn').addEventListener('input', e=>{ if (!e.isComposing) playUi('adjust'); });
+
 const VOL = {
   master: { get: ()=>Settings.get('master'), set: v=>{ Settings.set('master', v); window.HHBgm?.setMaster?.(v/100); } },
   bgm:    { get: ()=>window.HHBgm?.getVolume ? Math.round(HHBgm.getVolume()*100) : 0, set: v=>window.HHBgm?.setVolume?.(v/100) },
@@ -6274,6 +6316,7 @@ const VOL = {
   autoWait:  { get: ()=>Settings.get('autoWait'),  set: v=>Settings.set('autoWait', v) },
 };
 const SEG = {
+  uiTone:     { get: ()=>Settings.get('uiTone'), set: v=>{ Settings.set('uiTone', v); playUi(); } },
   lang:       { get: ()=>Settings.get('lang'), set: v=>Settings.set('lang', v) },
   skipUnread: { get: ()=>Settings.get('skipUnread') ? '1' : '0', set: v=>Settings.set('skipUnread', v === '1') },
   screen:     { get: ()=>document.fullscreenElement ? 'full' : 'win', set: v=>setFullscreen(v === 'full') },
@@ -6284,7 +6327,8 @@ const seg = (key, label, opts) => `<div class="seg" role="group" aria-label="${l
 const CONF_TEXT = `<section><h3>文章</h3>${range('textSpeed', '文字送り', 10)}${range('autoWait', 'オート', 10)}<p class="hint">右ほど速い。文字送りを右端にすると一度に全文が出ます</p></section>
   <section><h3>スキップ</h3>${seg('skipUnread', 'スキップ', [['0','既読だけ'],['1','未読も']])}<p class="hint">Ctrl を押している間と SKIP。未読の文に来ると止まります</p></section>
   <section><h3>画面</h3>${seg('screen', '画面', [['win','ウィンドウ'],['full','全画面']])}<p class="hint">F キーでも切り替えられます</p></section>`;
-const CONF_VOL  = `<section><h3>音量</h3>${range('master', '全体')}${range('bgm', 'BGM')}${range('se', 'SE')}</section>`;
+const CONF_VOL  = `<section><h3>音量</h3>${range('master', '全体')}${range('bgm', 'BGM')}${range('se', 'SE')}</section>
+  <section><h3>操作音</h3>${seg('uiTone', '操作音', [['classic','候補1'],['metal','鉄琴'],['glass','ガラスハープ']])}</section>`;
 const CONF_LANG = `<section><h3>言語</h3>${seg('lang', '言語', [['ja','日本語'],['en','English<small>準備中</small>', true]])}</section>`;
 $('tConf').innerHTML = CONF_LANG + CONF_VOL + CONF_TEXT;
 $('dConf').querySelector('.conf').innerHTML = `<div>${CONF_TEXT}</div><div>${CONF_VOL}${CONF_LANG}</div>`;
@@ -6298,7 +6342,13 @@ function syncConf(){
 }
 for (const root of confRoots()){
   for (const b of root.querySelectorAll('[data-seg]')) b.onclick = e=>{ e.stopPropagation(); if (b.disabled) return; SEG[b.dataset.seg].set(b.dataset.v); syncConf(); };
-  for (const r of root.querySelectorAll('[data-vol]')) r.oninput = ()=>{ const c = VOL[r.dataset.vol]; c.set(Number(r.value)); r.nextElementSibling.textContent = c.show ? c.show(Number(r.value)) : r.value; };
+  for (const r of root.querySelectorAll('[data-vol]')) r.oninput = ()=>{
+    const key = r.dataset.vol, c = VOL[key], value = Number(r.value);
+    c.set(value);
+    if (key === 'master' || key === 'se') syncUiVolume();
+    playUi('adjust');
+    r.nextElementSibling.textContent = c.show ? c.show(value) : r.value;
+  };
 }
 function setFullscreen(on){
   const el = document.documentElement;
@@ -6327,8 +6377,16 @@ const confOpen = () => !$('tConf').classList.contains('hidden');
 function openConf(){ syncConf(); $('dMenu').classList.add('hidden'); openDlg('dConf'); $('dConf').querySelector('input')?.focus({preventScroll:true}); }
 $('tMenuBtn').onclick = e=>{ e.stopPropagation(); setConf(!confOpen()); };
 $('tConf').addEventListener('click', e=>e.stopPropagation());
-$('title').addEventListener('click', ()=>{ if (confOpen()) setConf(false); });   // 板の外を押したら閉じる
-addEventListener('keydown', e=>{ if (e.key==='Escape' && $('game').classList.contains('hidden') && confOpen()){ setConf(false); $('tMenuBtn').focus(); } });
+$('title').addEventListener('click', e=>{ // 板の外を押したら閉じる
+  if (!confOpen()) return;
+  if (!e.target.closest('button')) playUi('back');
+  setConf(false);
+});
+addEventListener('keydown', e=>{
+  if (e.key==='Escape' && $('game').classList.contains('hidden') && confOpen()){
+    playUi('back'); setConf(false); $('tMenuBtn').focus();
+  }
+});
 syncConf();
 $('nDef').onclick = ()=>{ $('nameIn').value='ジョナス'; };
 $('nOk').onclick = ()=>{
@@ -6429,7 +6487,7 @@ function renderExtra(){
 }
 // EXTRA を閉じたら、音楽室で鳴らした曲をやめてタイトルの曲に戻す
 new MutationObserver(()=>{ if ($('dExtra').classList.contains('hidden')) window.HHBgm?.release?.(); }).observe($('dExtra'), {attributes:true, attributeFilter:['class']});
-$('cgView').addEventListener('click', e=>{ e.stopPropagation(); closeDlg('cgView'); });
+$('cgView').addEventListener('click', e=>{ e.stopPropagation(); playUi('back'); closeDlg('cgView'); });
 // 回想：隠し変数はすべて満たした状態で、選んだ @phase から次の @phase の手前まで流す
 const REPLAY_VARS = { filou:5, liv:4, leif:4, karil:3 };
 function startReplay(a){
@@ -6452,43 +6510,74 @@ let pressT = 0, longPressed = false;
 stage.addEventListener('click', e=>{
   if (S.modal || !inGame() || e.target.closest('button')) return;
   if (longPressed){ longPressed = false; return; }
-  if (textHidden()){ setHideText(false); return; }        // 文字を隠しているときのクリックは「戻す」だけ
-  { const [x, y] = toStage(e); if (inCorner(x, y) && !$('hud').classList.contains('awake')){ setHud(true, e.pointerType !== 'mouse'); return; } } // 隅のタップでHUD
+  if (textHidden()){ toggleText(); return; }        // 文字を隠しているときのクリックは「戻す」だけ
+  { const [x, y] = toStage(e); if (inCorner(x, y) && !$('hud').classList.contains('awake')){ playUi(); setHud(true, e.pointerType !== 'mouse'); return; } } // 隅のタップでHUD
   if (S.auto || S.skip){ setAuto(false); setSkip(false); }  // 手で送ったら自動は止める
-  fireAdvance();
+  advanceManually();
 });
 // 右クリック／長押し：文字を隠して絵だけを見る
-stage.addEventListener('contextmenu', e=>{ if (!inGame() || S.modal) return; e.preventDefault(); setHideText(!textHidden()); });
-stage.addEventListener('pointerdown', e=>{ if (e.pointerType !== 'touch' || !inGame() || S.modal) return; { const [x, y] = toStage(e); if (x < 160 && y < 160) return; } /* 左上はデバッグの長押し */ pressT = setTimeout(()=>{ longPressed = true; setHideText(!textHidden()); }, 550); });
-for (const ev of ['pointerup','pointercancel','pointermove']) stage.addEventListener(ev, e=>{ if (e.pointerType === 'touch' && (ev !== 'pointermove' || Math.hypot(e.movementX, e.movementY) > 6)) clearTimeout(pressT); });
+stage.addEventListener('contextmenu', e=>{
+  if (!inGame() || S.modal) return;
+  e.preventDefault();
+  if (e.pointerType === 'touch' || pressT || longPressed) return; // タッチは長押しのタイマーで処理する
+  toggleText();
+});
+stage.addEventListener('pointerdown', e=>{
+  longPressed = false;
+  if (e.pointerType !== 'touch') return;
+  clearTimeout(pressT); pressT = 0;
+  if (!e.isPrimary || !inGame() || S.modal || e.target.closest('button')) return;
+  const [x, y] = toStage(e);
+  if (x < 160 && y < 160) return; // 左上はデバッグの長押し
+  pressT = setTimeout(()=>{ pressT = 0; longPressed = true; toggleText(); }, 550);
+});
+for (const ev of ['pointerup','pointercancel','pointermove']) stage.addEventListener(ev, e=>{
+  if (e.pointerType === 'touch' && (ev !== 'pointermove' || Math.hypot(e.movementX, e.movementY) > 6)){
+    clearTimeout(pressT); pressT = 0;
+  }
+});
 // ホイール上：ログ。ログの一番下でホイール下：閉じる。ホイール下：読み進め
 stage.addEventListener('wheel', e=>{
   if (!inGame()) return;
   const logOpen = !$('dLog').classList.contains('hidden'), list = $('logList');
-  if (logOpen){ if (e.deltaY > 0 && list.scrollTop + list.clientHeight >= list.scrollHeight - 2) closeDlg('dLog'); return; }
+  if (logOpen){
+    if (e.deltaY > 0 && list.scrollTop + list.clientHeight >= list.scrollHeight - 2){ playUi('back'); closeDlg('dLog'); }
+    return;
+  }
   if (S.modal || textHidden()) return;
-  if (e.deltaY < 0) openLog(); else fireAdvance();
+  if (e.deltaY < 0){ playUi(); openLog(); }
+  else if (e.deltaY > 0) advanceManually();
 }, {passive:true});
 addEventListener('keydown', e=>{
   // 重なったダイアログは上から閉じる（タイトルのロード画面も）
-  if (!$('staff').classList.contains('hidden')){ if (['Escape','Enter',' '].includes(e.key)){ e.preventDefault(); staffDone?.(); } return; }   // スタッフロール中は飛ばす操作だけ
-  if (e.key==='Escape'){ for (const id of ['dConfirm','cgView','dSave','dConf','dExtra','dName']) if (!$(id).classList.contains('hidden')){ if (id==='dConfirm') confirmYes = null; closeDlg(id); return; } }
-  if ((e.key==='f' || e.key==='F') && !e.target.closest('input') && !e.ctrlKey && !e.metaKey){ setFullscreen(!document.fullscreenElement); return; }
+  if (!$('staff').classList.contains('hidden')){ if (['Escape','Enter',' '].includes(e.key)){ e.preventDefault(); skipStaff(); } return; }   // スタッフロール中は飛ばす操作だけ
+  if (e.key==='Escape'){ for (const id of ['dConfirm','cgView','dSave','dConf','dExtra','dName']) if (!$(id).classList.contains('hidden')){ if (id==='dConfirm') confirmYes = null; playUi('back'); closeDlg(id); return; } }
+  if ((e.key==='f' || e.key==='F') && !e.target.closest('input') && !e.ctrlKey && !e.metaKey){ playUi(); setFullscreen(!document.fullscreenElement); return; }
   if (!inGame() || e.target.closest('input')) return;
-  if (e.key==='Escape'){ if (textHidden()){ setHideText(false); return; } for(const id of ['dLog','dMenu']) if(!$(id).classList.contains('hidden')){ closeDlg(id); return; } if(!S.modal) openMenu(); return; }
+  if (e.key==='Escape'){
+    if (textHidden()){ toggleText(); return; }
+    for (const id of ['dLog','dMenu']) if (!$(id).classList.contains('hidden')){ playUi('back'); closeDlg(id); return; }
+    if (!S.modal){ playUi(); openMenu(); }
+    return;
+  }
   // F5 / F9：クイックセーブ／ロード（ブラウザの再読み込みは止める）
-  if (e.key==='F5'){ e.preventDefault(); if (!document.querySelector('.dlg:not(.hidden)')) quickSave(); return; }
-  if (e.key==='F9'){ e.preventDefault(); if (!document.querySelector('.dlg:not(.hidden)')) quickLoad(); return; }
+  if (e.key==='F5'){ e.preventDefault(); if (!document.querySelector('.dlg:not(.hidden)')){ playUi(player?.mark && !S.replay ? 'confirm' : 'blocked'); quickSave(); } return; }
+  if (e.key==='F9'){ e.preventDefault(); if (!document.querySelector('.dlg:not(.hidden)')){ playUi(Saves.get('quick') ? 'tap' : 'blocked'); quickLoad(); } return; }
   if (S.modal) return;
-  if (e.key==='Backspace'){ e.preventDefault(); backToChoice(); return; }
-  if (e.key==='Control' && !e.repeat){ skipHeld = true; S.skip = true; markMode(); fireAdvance(); return; }
-  if (e.key==='h' || e.key==='H'){ setHideText(!textHidden()); return; }
-  if (textHidden()){ setHideText(false); return; }
-  if (e.key==='l' || e.key==='L' || e.key==='ArrowUp'){ openLog(); return; }
-  if (e.key==='a' || e.key==='A'){ setAuto(!S.auto); return; }
-  if ((e.key==='Enter'||e.key===' '||e.key==='ArrowDown') && !e.target.closest('button')){ e.preventDefault(); fireAdvance(); }
+  if (e.key==='Backspace'){ e.preventDefault(); playUi(ChoiceHistory.any() ? 'back' : 'blocked'); backToChoice(); return; }
+  if (e.key==='Control' && !e.repeat){ playUi(); skipHeld = true; S.skip = true; markMode(); fireAdvance(); return; }
+  if (e.key==='h' || e.key==='H'){ toggleText(); return; }
+  if (textHidden()){
+    // M は BGM 側で操作音を鳴らす
+    if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey) setHideText(false);
+    else toggleText();
+    return;
+  }
+  if (e.key==='l' || e.key==='L' || e.key==='ArrowUp'){ playUi(); openLog(); return; }
+  if (e.key==='a' || e.key==='A'){ playUi(); setAuto(!S.auto); return; }
+  if ((e.key==='Enter'||e.key===' '||e.key==='ArrowDown') && !e.target.closest('button')){ e.preventDefault(); advanceManually(); }
 });
-addEventListener('keyup', e=>{ if (e.key==='Control' && skipHeld){ skipHeld = false; S.skip = false; markMode(); } });
+addEventListener('keyup', e=>{ if (e.key==='Control' && skipHeld){ playUi('back'); skipHeld = false; S.skip = false; markMode(); } });
 addEventListener('blur', ()=>{ if (skipHeld){ skipHeld = false; S.skip = false; markMode(); } });
 // タブが裏に回ったら、オートとスキップを止めておく（戻ったらオートだけ再開）。BGM は js/bgm.js が止める
 let autoPaused = false;
@@ -6568,19 +6657,19 @@ const DebugWindow = (()=>{
     if (cmd.type === 'button') el.append(btn(cmd.buttonText, cmd.onClick));
     else if (cmd.type === 'toggle'){
       const c = document.createElement('input'); c.type = 'checkbox'; c.disabled = !cmd.set;
-      c.checked = !!safe(cmd.get, false); c.onchange = ()=>safe(()=>cmd.set(c.checked));
+      c.checked = !!safe(cmd.get, false); c.onchange = ()=>{ playUi('adjust'); safe(()=>cmd.set(c.checked)); };
       el._sync = ()=>{ c.checked = !!safe(cmd.get, false); }; el.append(c);
     } else if (cmd.type === 'int' || cmd.type === 'string'){
       if (!cmd.set){ const v = document.createElement('span'); v.className = 'val'; el._sync = ()=>{ v.textContent = String(safe(cmd.get, '')); }; el._sync(); el.append(v); }
       else {
         const i = document.createElement('input'); i.type = 'text'; i.value = String(safe(cmd.get, ''));
-        i.onchange = ()=>safe(()=>{ let v = i.value; if (cmd.type==='int'){ v = Math.max(cmd.min, Math.min(cmd.max, parseInt(v,10)||0)); i.value = v; } cmd.set(v); });
+        i.onchange = ()=>{ playUi('adjust'); safe(()=>{ let v = i.value; if (cmd.type==='int'){ v = Math.max(cmd.min, Math.min(cmd.max, parseInt(v,10)||0)); i.value = v; } cmd.set(v); }); };
         el._sync = ()=>{ if (document.activeElement !== i) i.value = String(safe(cmd.get, '')); }; el.append(i);
       }
     } else if (cmd.type === 'input'){
       const i = document.createElement('input'); i.type = 'text'; i.placeholder = cmd.placeholder; i.value = cmd.last;
       const go = ()=>{ cmd.last = i.value; safe(()=>cmd.onSubmit(i.value)); };
-      i.onkeydown = e=>{ e.stopPropagation(); if (e.key==='Enter') go(); };
+      i.onkeydown = e=>{ e.stopPropagation(); if (e.key==='Enter'){ playUi('confirm'); go(); } };
       el.append(i, btn(cmd.buttonText, go));
     } else if (cmd.type === 'view') el.append(btn(cmd.buttonText, ()=>{ viewing = cmd; build(); }));
     return el;
@@ -6590,7 +6679,7 @@ const DebugWindow = (()=>{
     for (const el of rows.children) el._sync?.();
   }
   // デバッグ画面の操作がゲームに届かないようにする
-  for (const ev of ['click','pointerdown','wheel','contextmenu']) root.addEventListener(ev, e=>{ e.stopPropagation(); if (ev==='click' && e.target===root) close(); }, {passive: ev!=='contextmenu'});
+  for (const ev of ['click','pointerdown','wheel','contextmenu']) root.addEventListener(ev, e=>{ e.stopPropagation(); if (ev==='click' && e.target===root){ playUi('back'); close(); } }, {passive: ev!=='contextmenu'});
   $('debugClose').onclick = close;
   $('debugBtn').onclick = e=>{ e.stopPropagation(); open(); };
   return { open, close, isOpen, refresh };
@@ -6599,8 +6688,8 @@ const DebugWindow = (()=>{
 // 開き方：Tab ／ Esc で閉じる（ゲーム側の keydown より先に拾う）
 addEventListener('keydown', e=>{
   if (!DebugService.isAvailable) return;
-  if (e.key==='Tab' && !e.target.closest('input')){ e.preventDefault(); e.stopImmediatePropagation(); DebugService.toggleWindow(); return; }
-  if (DebugWindow.isOpen()){ if (e.key==='Escape') DebugService.close(); e.stopImmediatePropagation(); }
+  if (e.key==='Tab' && !e.target.closest('input')){ e.preventDefault(); e.stopImmediatePropagation(); playUi(DebugWindow.isOpen() ? 'back' : 'tap'); DebugService.toggleWindow(); return; }
+  if (DebugWindow.isOpen()){ if (e.key==='Escape'){ playUi('back'); DebugService.close(); } e.stopImmediatePropagation(); }
 }, true);
 // 左上の長押し（0.8秒）／3本指の長押し
 {
@@ -6609,7 +6698,7 @@ addEventListener('keydown', e=>{
     if (!DebugService.isAvailable || DebugWindow.isOpen()) return;
     fingers.add(e.pointerId);
     const b = stage.getBoundingClientRect(), x = (e.clientX-b.left)/scale, y = (e.clientY-b.top)/scale;
-    if ((x < 160 && y < 160) || fingers.size >= 3){ clearTimeout(t); t = setTimeout(()=>{ longPressed = true; DebugService.open(); }, 800); }
+    if ((x < 160 && y < 160) || fingers.size >= 3){ clearTimeout(t); t = setTimeout(()=>{ longPressed = true; playUi(); DebugService.open(); }, 800); }
   }, true);
   for (const ev of ['pointerup','pointercancel']) stage.addEventListener(ev, e=>{ fingers.delete(e.pointerId); clearTimeout(t); }, true);
 }
@@ -6692,7 +6781,7 @@ function registerHothouseDebug(){
 }
 if (DebugService.isAvailable){ registerHothouseDebug(); window.HH = { R, S, SCENE, ANCHORS, playFrom, setSkip, setAuto, Items, evalCond, renderShelf, Saves, loadGame, Read, Extra, Settings, ChoiceHistory, Jumps, SE, staffRoll, openExtra, get player(){ return player; } }; } // コンソールから触るための入口
 Stage?.install({ R, S, GameCommandSink, DebugService });   // fx コマンドを GameCommand で受ける
-window.HHBgm?.install({ R, S, GameCommandSink, DebugService, toast: m=>view.toast(m) });   // BGM（js/bgm.js）
+window.HHBgm?.install({ R, S, GameCommandSink, DebugService, playUi, toast: m=>view.toast(m) });   // BGM（js/bgm.js）
 
 /* ============ 6. WebGL：背景・仮立ち絵・liquid glass ============ */
 const FS = `precision highp float;
@@ -6963,6 +7052,10 @@ function frame(t){
   for (const el of document.querySelectorAll('#choices:not(.hidden) .ink')){
     const k = Number(el.dataset.slot), t0 = Number(el.dataset.t0);
     cP[k] = clamp01((t - t0) / 1600); cH[k] = el.matches(':hover,:focus-visible') ? 1 : 0;
+    if (el.dataset.inkSoundPending && cP[k] > 0){
+      delete el.dataset.inkSoundPending;
+      if (cP[k] < 1 && !el.dataset.pt) playUi('inkReveal'); // 最初に墨を描くフレームで鳴らす
+    }
     if (el.dataset.pt){   // 選んだあと
       const pt = Number(el.dataset.pt), s = (t - pt) / CHOICE_PICK_MS;
       if (el.classList.contains('picked')){ cK[k] = clamp01(s); cH[k] = 1; }
