@@ -1,7 +1,7 @@
 （HOTHOUSE シナリオ（2026-11-29）。Googleドキュメント「HOTHOUSE」の本文と同じ。index.html の PROLOGUE にも同じものが入っている）
 （末尾の追加章は、まだドキュメントにない仮の骨組み。index.html では EXTRA に入っている）
 
-@monologue 2027年、3月。フランス。
+@monologue 2015年、3月。フランス。
 @phase プロローグ|坂道
 @bg slope
 +@sparkle .35 .1
