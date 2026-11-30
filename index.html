@@ -226,7 +226,70 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #toast.on{scale:1 1}
 @media (prefers-reduced-motion:reduce){.shake,.prow.glitch,#dialog .nx{animation:none}}
 /* ゲーム中のメニュー：3列 */
-#dMenu .row{display:grid;grid-template-columns:repeat(3,260px);gap:18px 20px}
+#dMenu .row{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 20px;width:1100px}
+#dMenu .row .gbtn{width:260px}
+/* ---- 人物：夜空に写真を留め、わかった関係を金の糸で結ぶ ---- */
+#dPeople .panel{width:1560px;height:900px;padding:44px 60px;display:grid;grid-template-rows:auto 1fr auto}
+#dPeople h2{margin-bottom:14px}
+#dPeople .row{margin-top:20px}
+#pBody{min-height:0}
+.pwrap{display:grid;grid-template-columns:1fr 430px;gap:28px;height:100%;min-height:640px}
+.pmap{position:relative;border-radius:26px;overflow:hidden;
+  background:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.5),transparent 60%),radial-gradient(1px 1px at 37% 72%,rgba(255,255,255,.35),transparent 60%),
+    radial-gradient(1.5px 1.5px at 64% 12%,rgba(255,240,210,.55),transparent 60%),radial-gradient(1px 1px at 82% 58%,rgba(255,255,255,.4),transparent 60%),
+    radial-gradient(1px 1px at 22% 90%,rgba(255,255,255,.3),transparent 60%),radial-gradient(1.5px 1.5px at 92% 86%,rgba(255,240,210,.4),transparent 60%),
+    radial-gradient(1px 1px at 52% 34%,rgba(255,255,255,.4),transparent 60%),radial-gradient(1px 1px at 7% 62%,rgba(255,255,255,.35),transparent 60%),radial-gradient(1px 1px at 74% 28%,rgba(255,255,255,.3),transparent 60%),radial-gradient(1px 1px at 46% 94%,rgba(255,255,255,.3),transparent 60%),
+    radial-gradient(ellipse at 50% 50%,rgba(120,140,220,.08),transparent 65%),rgba(4,4,8,.35);
+  border:1px solid rgba(255,255,255,.08)}
+.plinks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.plinks line{stroke:rgba(230,214,170,.42);stroke-width:1;filter:drop-shadow(0 0 2px rgba(217,174,85,.6));transition:stroke .3s,stroke-width .3s}
+.plinks line.hot{stroke:rgba(255,236,190,.95);stroke-width:1.6}
+.plinks circle{fill:#fff4d8;filter:drop-shadow(0 0 3px rgba(255,230,170,.9))}
+.plabel{position:absolute;translate:-50% -50%;padding:1px 8px;border-radius:10px;font-size:15px;letter-spacing:.1em;white-space:nowrap;pointer-events:none;
+  color:rgba(217,174,85,.7);background:rgba(4,4,8,.55);transition:color .3s}
+.plabel.hot{color:#f3dca6}
+/* 人物：顔を閉じこめた硝子玉。光は左上から、縁に照り返し */
+.pcard{position:absolute;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0;color:var(--ink);
+  transition:scale .45s cubic-bezier(.3,1.5,.45,1);outline:none}
+.pcard .pph{position:relative;display:block;width:96px;height:96px;border-radius:50%;background:#0b0b12 no-repeat;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 -14px 24px rgba(0,0,0,.55),inset 0 10px 18px rgba(255,255,255,.08),0 0 28px rgba(150,170,255,.12),0 14px 30px rgba(0,0,0,.6);
+  transition:box-shadow .35s}
+.pcard .pph::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(42% 30% at 34% 22%,rgba(255,255,255,.55),rgba(255,255,255,.08) 60%,transparent 72%),
+    radial-gradient(60% 40% at 68% 92%,rgba(255,236,200,.22),transparent 70%),
+    radial-gradient(circle at 50% 50%,transparent 58%,rgba(255,255,255,.1) 70%,rgba(0,0,0,.35) 100%)}
+.pcard .pph::after{content:"";position:absolute;left:24%;top:13%;width:14%;height:8%;border-radius:50%;background:rgba(255,255,255,.85);filter:blur(1.5px);rotate:-30deg}
+.pcard.fresh .pph{animation:pGlow 2s ease-in-out infinite}
+@keyframes pGlow{50%{box-shadow:inset 0 0 0 1px rgba(255,236,190,.8),inset 0 -14px 24px rgba(0,0,0,.55),0 0 34px rgba(255,220,150,.55),0 14px 30px rgba(0,0,0,.6)}}
+.pcard .pnm{font-size:19px;letter-spacing:.16em;text-shadow:0 2px 8px #000,0 0 12px #000;white-space:nowrap}
+.pcard.me .pph{width:112px;height:112px;display:grid;place-items:center;font-size:46px;color:#ffe7b0;
+  background:radial-gradient(circle,rgba(217,174,85,.35),rgba(10,10,18,.9) 62%);text-shadow:0 0 18px rgba(255,214,140,.95),0 0 40px rgba(217,174,85,.8)}
+.pcard.me .pnm{font-size:24px}
+.pcard.unk .pph{width:76px;height:76px;display:grid;place-items:center;font:600 34px/1 "Cormorant Garamond",serif;color:rgba(255,255,255,.2);
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.05),rgba(8,8,14,.6) 70%)}
+.pcard.unk .pph::after{opacity:.35}
+.pcard.unk .pnm{color:var(--mute)}
+.pcard:is(:hover,:focus-visible){scale:1.08}
+.pcard:is(:hover,:focus-visible) .pph,.pcard.sel .pph{box-shadow:inset 0 0 0 1.5px rgba(255,230,170,.9),inset 0 -14px 24px rgba(0,0,0,.5),0 0 36px rgba(255,214,140,.45),0 14px 30px rgba(0,0,0,.6)}
+.pcount{position:absolute;right:22px;bottom:16px;font:500 18px/1 "Cormorant Garamond",serif;letter-spacing:.14em;color:var(--mute)}
+.pdetail{position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;border-radius:26px;background:rgba(4,4,8,.3);border:1px solid rgba(255,255,255,.08)}
+.pdetail .pimg{flex:none;height:300px;background:no-repeat 50% 0/86% auto;
+  -webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.pdetail .pimg.sil{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.35));opacity:.7}
+.pdetail .pimg.me{display:grid;place-items:center;font-size:96px;color:var(--gold);text-shadow:0 0 40px rgba(217,174,85,.7);-webkit-mask-image:none;mask-image:none}
+.pdetail .pin{padding:0 30px 26px;margin-top:-34px;overflow-y:auto;min-height:0}
+.pdetail h3{margin:0 0 14px;font-size:34px;font-weight:600;letter-spacing:.16em}
+.pdetail dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 18px;font-size:19px}
+.pdetail dt{color:var(--gold);letter-spacing:.12em}
+.pdetail dd{margin:0}
+.pdetail h4{margin:0 0 8px;font-size:16px;font-weight:500;letter-spacing:.2em;color:var(--mute)}
+.pdetail ul{margin:0;padding:0;list-style:none}
+.pdetail li{position:relative;padding:7px 0 7px 20px;font-size:19px;line-height:1.55;border-top:1px solid rgba(255,255,255,.07)}
+.pdetail li::before{content:"";position:absolute;left:3px;top:18px;width:6px;height:6px;rotate:45deg;background:var(--gold);opacity:.8}
+.pdetail .unk{color:var(--mute);letter-spacing:.2em}
+.pdetail li.unk::before{background:rgba(255,255,255,.25)}
+#xBody:has(.pwrap){overflow:hidden;padding-right:0}
+#xBody .pwrap{height:100%;min-height:0}
 #dMenu .gbtn[aria-disabled=true]{color:var(--mute);cursor:default}
 /* ログ：選んだ選択肢と、その場面からやり直す印 */
 #logList p{position:relative;padding-right:150px}
@@ -348,7 +411,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 
   <div id="dMenu" class="dlg hidden"><div class="glass panel"><h2>MENU</h2>
     <div class="row"><button class="gbtn glass" data-close="dMenu">再開</button><button class="gbtn glass" id="mSave">セーブ</button><button class="gbtn glass" id="mLoad">ロード</button>
-      <button class="gbtn glass" id="mConf">設定</button><button class="gbtn glass" id="mBack">前の選択肢へ</button><button class="gbtn glass" id="mTitle">タイトルへ</button></div></div></div>
+      <button class="gbtn glass" id="mPeople">人物</button><button class="gbtn glass" id="mConf">設定</button><button class="gbtn glass" id="mBack">前の選択肢へ</button><button class="gbtn glass" id="mTitle">タイトルへ</button></div></div></div>
 
   <div id="dConf" class="dlg hidden"><div class="glass panel"><h2>設定</h2>
     <div class="conf"></div>
@@ -361,9 +424,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <div id="endRec" class="rec"></div>
     <div class="row"><button class="gbtn glass" id="eTitle">タイトルへ</button></div></div></div>
 
+  <div id="dPeople" class="dlg hidden"><div class="glass panel"><h2>人物</h2>
+    <div id="pBody"></div>
+    <div class="row"><button class="gbtn glass" data-close="dPeople">閉じる</button></div>
+  </div></div>
+
   <div id="dExtra" class="dlg hidden"><div class="glass panel"><h2>EXTRA</h2>
     <div class="xtabs" role="tablist">
-      <button role="tab" data-xtab="cg">スチル</button><button role="tab" data-xtab="scene">回想</button><button role="tab" data-xtab="music">音楽</button><button role="tab" data-xtab="end">結末</button>
+      <button role="tab" data-xtab="cg">スチル</button><button role="tab" data-xtab="scene">回想</button><button role="tab" data-xtab="music">音楽</button><button role="tab" data-xtab="end">結末</button><button role="tab" data-xtab="people">人物</button>
     </div>
     <div id="xBody"></div>
     <div class="row"><button class="gbtn glass" data-close="dExtra">閉じる</button></div></div></div>
@@ -470,6 +538,8 @@ function fromScript(src, id){
       else if (c==='add')     add(join,'GameCommand',0,'var '+a[0]+' +'+(a[1]||1));
       else if (c==='set')     add(join,'GameCommand',0,'var '+a[0]+' ='+(a[1]??1));
       else if (c==='item')    add(join,'GameCommand',0,'item '+a[0]);
+      // 人物の記録：@know 人物 項目（名前・年齢・関係・事実の鍵）／@know 線 人物-人物（相関の線）
+      else if (c==='know')    add(join,'GameCommand',0,'know '+a[0]+' '+(a[1]||''));
       else if (c==='cmd')     add(join,'GameCommand',0,a.join(' '));
       else if (c==='monologue') add(join,'Descriptive',0,a.join(' '),'','','monologue');
       else if (c==='head')    head = a.join(' ');
@@ -571,6 +641,7 @@ const PROLOGUE = `
 ＞「それ」
 テオ：父さんの。今日だけ貸してくれた。
 テオ：今夜、父さんの星が来るんだ。
++@know テオ 星
 ルネ：お父さんの星？
 テオ：父さんが見つけた彗星。……僕の名前がついてる。
 テオは言ってから、レンズのふたを何度も開けたり閉めたりした。
@@ -673,6 +744,7 @@ const PROLOGUE = `
 ルネは両手を組んで、目をぎゅっと閉じた。
 @cg cg_03 1.4
 ルネ：三人で、ずっと一緒にいられますように。
++@know ルネ 願い
 テオ：ルネぇ、もう、声に出したら叶わないんだよ。
 ルネ：えっ！？　そうなのお！？　やだあ……
 テオ：{player}は？　お願いした？
@@ -705,6 +777,7 @@ const PROLOGUE = `
 足の下が、なくなった。
 +@shake
 誰かの手が、僕の手首をつかんだ。
++@know テオ 手首
 テオ：{player}！
 細い指が、痛いくらいに食い込んだ。
 でも。
@@ -801,6 +874,7 @@ const PROLOGUE = `
 ？？？＝カリル：{player}君。よく聞いてね。
 その人は、ゆっくり言った。言い聞かせるみたいに。
 ？？？＝カリル：君は、死んでしまった。
++@know ジョナス 死
 
 @wait .8
 しんでしまった。
@@ -946,6 +1020,8 @@ const PROLOGUE = `
 ＞「あなたは、だれ？」
 その人は、少しだけ首をかしげた。
 カリル：カリル。
++@know カリル 名前
++@know カリル 関係
 それだけだった。
 @face カリル Stargaze
 その人は、もう僕を見ていなかった。
@@ -1487,6 +1563,7 @@ const PROLOGUE = `
 小さな部屋が、急に明るくなった気がした。
 ルネのママは、街でいちばんきれいな人だ。
 雑誌の表紙にも、テレビにも出てる。駅の大きな看板の中で、笑ってたこともある。
++@know ルネのママ 表紙
 今日も、撮影の途中だったのかもしれない。
 長い髪は、きれいに巻いたままだった。耳もとで、小さな石がきらきら光ってた。
 コートのすそが揺れるたび、甘い香水のにおいがした。ルネの部屋と、同じにおい。
@@ -1530,9 +1607,11 @@ const PROLOGUE = `
 ｜声に出してた。
 あの夜、テオと一緒に落ちたはずなのに。
 テオの父さん。
++@know ルネのママ 望遠鏡
 展望台に、来なかった人。
 僕は、テオの父さんの顔を、一回も見たことがない。
 ルネは、望遠鏡を見たまま、しばらく動かなかった。
++@know ルネ 望遠鏡
 @face ルネ Pout
 ルネ：……テオのお父さま、来なかったのに。あの夜。
 ルネのママ：……うん。
@@ -1577,6 +1656,8 @@ const PROLOGUE = `
 その人は、星の下の椅子に座って、僕を待ってた。
 @face カリル Smile
 カリル：おかえり。どうだった？
++@know カリル おかえり
++@know 線 カリル-ジョナス
 ルネのことを、言わなきゃいけない気がした。
 学校のこと。門のこと。望遠鏡のこと。
 ルネが、テオの名前だけ呼んだこと。
@@ -1608,6 +1689,7 @@ const PROLOGUE = `
 ｜足音は、その人のぶんも、僕のぶんも、しなかった。
 @face カリル Cold
 カリル：……あの丘には、行けなかったんだね。
++@know ルネ 丘
 ひとりごとみたいな声だった。
 僕は、まだ何も話してないのに。
 聞き返そうとしたときには、もう、その人は廊下のいちばん奥の扉を開けてた。
@@ -1755,6 +1837,8 @@ const PROLOGUE = `
 ｜「……{player}」
 ｜フィルウ：ふーん。まあ、ちびでいいや。
 フィルウ：僕は、フィルウ。
++@know フィルウ 名前
++@know フィルウ 関係
 フィルウ：ここに来て、けっこう長いよ。君より、ずっと先輩。
 ＞「フィルウ」
 ｜フィルウ：呼び捨て？　まあいいけど。
@@ -1784,6 +1868,7 @@ const PROLOGUE = `
 その人は、スーツの上着とシャツのすそを、ぺろっとめくった。
 白いおなかに、黒い穴があいてた。
 フィルウ：撃たれたんだ！　ココとココ、あっ、それからココも……
++@know フィルウ 撃たれた
 数えるみたいに、指で穴をとんとんさわっていく。
 痛くないんだって、その顔でわかった。
 ＞「なんで、撃たれたの」
@@ -1840,6 +1925,8 @@ const PROLOGUE = `
 フィルウ：僕も。
 ＞「フィルウも？」
 ｜フィルウ：うん。僕の博士だし、博士の僕。
+｜+@know フィルウ 博士
+｜+@know 線 フィルウ-カリル
 ｜当たり前みたいに、そう言った。
 ＞「どこで会ったの？」
 ｜フィルウ：ないしょ。
@@ -2149,6 +2236,7 @@ const PROLOGUE = `
 @in フィルウ Center .1
 +@fadein 1
 小さな部屋に戻ると、フィルウは床の帳面を一冊ひろって、ぱらぱらめくった。
++@know フィルウ 帳面
 どのページにも、細い線がびっしり引いてあった。
 数えきれないくらい。
 そこに、一本、二本、三本、四本。線を引いた。
@@ -2199,6 +2287,7 @@ const PROLOGUE = `
 いつもと同じ、やさしい声だった。
 星の下の椅子に、座ろうとして、気づいた。
 となりの椅子に、琥珀色のマフラーが掛けてあった。
++@know リヴ マフラー
 前は、なかった。
 @fadeout 1
 +@clear 1
@@ -2212,6 +2301,8 @@ const PROLOGUE = `
 その人は、マフラーを首に巻きなおした。琥珀色が、赤い髪によく似合ってた。
 @face リヴ Smile
 リヴ：リヴ。よろしくね。
++@know リヴ 名前
++@know リヴ 関係
 リヴ：……ようこそ、じゃないよね。こういうの。
 ＞「{player}です」
 ｜リヴ：知ってる。博士が、ずっと君の話してるもん。
@@ -2749,6 +2840,7 @@ const PROLOGUE = `
 ｜？？？＝レイフ：夢と、起きてるのの、あいだのとこ。
 ＞「さっきの歌、なに？」
 ｜？？？＝レイフ：ソルヴェイの歌。
+｜+@know レイフ 歌
 ｜@face レイフ Gentle
 ｜？？？＝レイフ：……知らないか。古い劇の歌なんだ。俺のとこじゃ、みんな知ってる。
 ｜？？？＝レイフ：続きは、また今度ね。
@@ -3037,6 +3129,8 @@ const PROLOGUE = `
 ＞「……リヴは、だれを見てるの？」
 リヴ：……
 リヴ：手伝ってくれる？
++@know 島の医者 リヴ
++@know 線 リヴ-島の医者
 @fadeout 1.2
 +@clear 1
 @phase 第3章|島
@@ -3054,6 +3148,7 @@ const PROLOGUE = `
 リヴは、海峡を見てた。
 すぐ向こうに見えてるのに、ずいぶん遠い島だった。
 リヴ：この岸に、診療所があるの。島の人はみんな、ここに来る。
++@know リヴ 島
 リヴ：先生が、一人だけいてね。若くて、きれいな顔の。
 ＞「その人を、咲かせたいの？」
 ｜リヴ：うん。
@@ -3102,6 +3197,7 @@ const PROLOGUE = `
 ｜リヴは、ちょっとだけ笑った。
 ｜リヴ：わたしのことも、話しとく。フェアじゃないから。
 リヴ：弟がね、いるの。双子の弟。
++@know リヴ 双子
 リヴ：毎朝、二人で、あの船に乗って学校に行ってた。
 リヴ：わたしのほうが、ちょっとだけ先に生まれたから、わたしがねえちゃん。
 @face リヴ Smile
@@ -3118,6 +3214,8 @@ const PROLOGUE = `
 リヴは、海の真ん中のほうを見てた。
 リヴ：先生が、岸に上げてくれて。
 リヴ：それから、ずっと、胸を押してくれた。
++@know 島の医者 胸
++@know 島の医者 関係
 リヴ：何回も、何回も。先生の手のほうが、先に真っ赤になってた。
 リヴ：わたしは、横で、名前を呼んでるだけだった。
 ＞「弟の、名前は？」
@@ -3126,6 +3224,7 @@ const PROLOGUE = `
 リヴ：先生、最後に、ごめんって言ったの。
 リヴ：先生のせいじゃないのに。
 リヴ：……あの人、あのあと、ずっと診療所の窓のとこに座ってた。
++@know 島の医者 窓
 リヴ：海のほう見て。だれかが帰ってくるの、待ってるみたいに。
 リヴ：だから、わかるの。
 リヴ：いちばん「戻ってきて」って思ってるの、あの人だって。
@@ -3137,6 +3236,7 @@ const PROLOGUE = `
 ｜リヴは、少しだけ、黙った。
 リヴ：それから、ひと月くらいして。
 リヴ：海峡が、ぜんぶ凍った朝があったの。
++@know リヴ 海峡
 リヴ：真っ白で、向こうの島まで、ずっと歩いていけそうだった。
 リヴ：だから、歩いてみたの。
 リヴ：あの子が落ちたあたりまで。
@@ -3232,6 +3332,9 @@ const PROLOGUE = `
 ＞「……リヴの、弟？」
 ｜？？？＝レイフ：せいかい！
 ｜レイフ：俺、弟のレイフ。よろしく。
+｜+@know レイフ 名前
+｜+@know レイフ 関係
+｜+@know 線 リヴ-レイフ
 ＞「名前、ないしょって言ってた」
 ｜？？？＝レイフ：言ったね。
 ｜？？？＝レイフ：でも、もうばれてるでしょ。顔、そっくりだもん。
@@ -3602,6 +3705,8 @@ const PROLOGUE = `
 フィルウは、なんだか得意そうだった。
 フィルウ：僕、賢いから。
 フィルウ：タダじゃないけどね。こいつ、今は僕のパシリ。
++@know 線 フィルウ-レイフ
++@know 線 レイフ-島の医者
 @face レイフ Tease
 レイフ：パシリって言うな！
 フィルウ：じゃあ、なんて言うの。
@@ -3668,6 +3773,7 @@ const PROLOGUE = `
 レイフ：……あのさ。
 レイフ：ねえちゃんは、知らないんだよね。
 レイフ：このレイフが、ねえちゃんの世界の、本当の弟じゃないって。
++@know レイフ 秘密
 ＞「……え」
 ＞「どういうこと？」
 レイフ：ねえちゃんの世界では、俺が先に海に行った。
@@ -3684,6 +3790,9 @@ const PROLOGUE = `
 レイフ：先生がさ、寒いから入れって、毎日言いに来るの。
 レイフ：入らなかったけどね。
 レイフ：十六になった冬に、俺も、同じ海に行った。
++@know レイフ 海
++@know レイフ 年齢
++@know リヴ 年齢
 レイフ：……で、気がついたら、ここにいた。
 レイフ：最初は、ひとりだった。星の下で、ずっと座ってた。
 レイフ：ここでも待ってるの。笑えるでしょ。
@@ -3799,6 +3908,7 @@ const PROLOGUE = `
 ｜博士＝カリル：僕がつけた名前なんだけどね。……もう、呼ぶ人がいないから。
 @face カリル Stargaze
 博士＝カリル：僕にもね、子どもがいたんだ。
++@know カリル 子ども
 あの人は、星を見たまま言った。
 博士＝カリル：星が好きな子でね。
 博士＝カリル：ちっちゃいころ、あの星の話をしたら、目をまるくして。
@@ -3884,6 +3994,7 @@ const PROLOGUE = `
 +@fadein 1
 部屋に戻った。
 ベッドと、星のない窓。
++@know ジョナス 部屋
 いつもと同じ部屋だった。
 窓のすみに、なにか、あった。
 ＞近づく
@@ -4152,6 +4263,10 @@ const PROLOGUE = `
 やさしい声だった。
 研究室で、僕に「おかえり」って言う声と、同じ声だった。
 テオのお父さんの顔を、僕は一度も見たことがなかった。
++@know テオ 父
++@know カリル 年齢
++@know カリル 関係
++@know 線 カリル-テオ
 今、見てた。
 @face フィルウ Angry
 フィルウ：……なんで。
@@ -4217,6 +4332,7 @@ const PROLOGUE = `
 ｜いつもと同じ、やさしい声だった。
 博士＝カリル：このあとね。
 博士＝カリル：僕は、フィルウ君に殺されちゃったんだ。
++@know カリル 殺された
 あの人が、フィルウの名前を呼ぶのを、はじめて聞いた。
 笑ってた。天気の話でもするみたいに。
 ＞「……火事で？」
@@ -4291,6 +4407,8 @@ const PROLOGUE = `
 ｜@face フィルウ Default
 ｜フィルウ：そう。ちびと、同じ。
 ｜フィルウ：同じ学年。同じ学校。……気づいてなかったでしょ。
+｜+@know フィルウ 学校
+｜+@know 線 フィルウ-ジョナス
 ＞「同じ学校……」
 ｜フィルウ：そうだよ。しゃべったこと、ほとんどないけどね。
 思い出した。
@@ -4300,6 +4418,8 @@ const PROLOGUE = `
 あの子の名前を、僕は一回も呼んだことがなかった。
 フィルウ：ちびのときに、十一だったことはあるよ、って言ったでしょ。
 フィルウ：僕は、六年ぶん、先に行っちゃっただけ。
++@know フィルウ 年齢
++@know フィルウ 関係
 フィルウ：……で。ノートを届けたら、そこに博士がいたの。
 @face フィルウ Default
 フィルウ：博士、星の計算を見せてくれたの。紙の裏に線いっぱい引いて、早口で。
@@ -4319,6 +4439,7 @@ const PROLOGUE = `
 フィルウ：お金の作りかたは、さっき見たでしょ。
 フィルウ：あっちのお姉さんたちも、同じ。かわいいね、かわいいねって、頭なでてさ。
 フィルウ：……だから、女の子はキライ。
++@know フィルウ キライ
 ＞「……痛かった？」
 ｜@face フィルウ Blank
 ｜フィルウ：痛かったよ。死ぬほど。
@@ -4711,6 +4832,7 @@ const PROLOGUE = `
 +@fadein 1.6
 男の子は、僕の前まで来て、止まった。
 うつむいたまま。片方の靴がないまま。
++@know テオ 靴
 @face テオ Default
 テオ：……
 テオ：ぼくのこと、覚えてる？
@@ -4885,6 +5007,7 @@ const PROLOGUE = `
 フィルウ：見たでしょ。博士が、あれに向けた顔。
 フィルウ：僕が十一のときに見たのと、同じだった。星の話をしてたときの顔。
 フィルウ：……あの星ね。名前、テオっていうの。
++@know カリル 彗星
 フィルウ：計算してる途中で、知った。知ってて、最後まで計算した。
 @face フィルウ Broken
 フィルウ：ばかみたいでしょ。
@@ -5466,6 +5589,104 @@ const Extra = (()=>{
     unlockAll(){ for (const k of Object.keys(CG_IMG)) mem.cg[k] ||= 1; for (const a of ANCHORS) mem.scene[a.label] ||= 1; for (const e of ENDINGS) mem.end[e.id] ||= 1; save(); },
   };
 })();
+/* ---- 人物の記録（MENU・EXTRA の「人物」）。docs/plot.md から下書き。周回をまたいで残る（localStorage の hothouse.people）
+   ・原稿の @know 人物 項目 で解放する。項目：名前／年齢／関係／facts の k。線は @know 線 人物-人物
+   ・「会った」は立ち絵が出たか台詞を言ったときに自動で付く（名前が ？？？ のままでも顔は出る）
+   ・start：最初から知っている項目。face：カードに切り出す顔の位置 [中心x, 上端y, 幅]（画像に対する割合）
+   ・x, y：相関図の上の位置（1000×760 の中） */
+const PEOPLE = [
+  { n:'ジョナス', show:'{player}', id:0, x:480, y:370, age:'11歳', rel:'あなた', start:['会った','名前','年齢','関係'],
+    facts:[ {k:'死', t:'流れ星の夜、テオといっしょに展望台から落ちて死んだ。'},
+            {k:'部屋', t:'研究室に自分の部屋がある。ベッドと、星のない窓。'} ] },
+  { n:'ルネ', id:7, x:310, y:115, age:'11歳', rel:'幼なじみ', start:['会った','名前','年齢','関係'], face:[.48,.02,.46],
+    facts:[ {k:'願い', t:'流れ星に「三人で、ずっと一緒にいられますように」と願った。'},
+            {k:'望遠鏡', t:'テオの真鍮の望遠鏡を預かった。'},
+            {k:'丘', t:'あの丘には、まだ行けていない。'} ] },
+  { n:'テオ', id:3, x:650, y:115, age:'11歳', rel:'幼なじみ', start:['会った','名前','年齢','関係'], face:[.49,.02,.46],
+    facts:[ {k:'星', t:'「父さんの星」が来る夜を、楽しみにしていた。'},
+            {k:'手首', t:'落ちていくジョナスの手首を、つかんだ。'},
+            {k:'靴', t:'片方の靴がない。'},
+            {k:'父', t:'父さんは、カリル。'} ] },
+  { n:'カリル', id:1, x:900, y:330, age:'46歳', rel:'研究室の主', start:[], face:[.49,.0,.46],
+    facts:[ {k:'おかえり', t:'帰るといつも「おかえり。どうだった？」と訊く。'},
+            {k:'子ども', t:'星が好きな子どもがいた。'},
+            {k:'殺された', t:'「フィルウ君に殺されちゃった」と、笑って言う。'},
+            {k:'彗星', t:'見つけた彗星に「テオ」と名づけた。'} ] },
+  { n:'フィルウ', id:2, x:860, y:615, age:'17歳', rel:'研究室の住人', start:[], face:[.49,.0,.46],
+    facts:[ {k:'撃たれた', t:'撃たれて死んだ。'},
+            {k:'博士', t:'「僕の博士だし、博士の僕」。'},
+            {k:'帳面', t:'帳面に線を引いて、何かを数えている。'},
+            {k:'学校', t:'同じ学年、同じ学校の、窓ぎわの白い髪の子だった。'},
+            {k:'キライ', t:'女の子はキライ。'} ] },
+  { n:'リヴ', id:5, x:250, y:615, age:'15歳', rel:'研究室の住人', start:[], face:[.5,.01,.42],
+    facts:[ {k:'マフラー', t:'琥珀色のマフラーを巻いている。'},
+            {k:'島', t:'診療所のある、フィヨルドの島で育った。'},
+            {k:'双子', t:'双子の弟がいる。'},
+            {k:'海峡', t:'海峡がぜんぶ凍った朝、氷の上を歩いていった。'} ] },
+  { n:'レイフ', id:6, x:560, y:630, age:'16歳', rel:'リヴの弟', start:[], face:[.47,.0,.46],
+    facts:[ {k:'歌', t:'眠りかけの人にだけ届く声で、ソルヴェイの歌を歌う。'},
+            {k:'海', t:'十六になった冬に、同じ海で死んだ。'},
+            {k:'秘密', t:'リヴの世界の、本当の弟ではない。'} ] },
+  { n:'ルネのママ', id:10, x:90, y:130, age:'', rel:'ルネの母', start:['名前','関係'], face:[.46,.0,.44],
+    facts:[ {k:'表紙', t:'雑誌の表紙にも、テレビにも出ている。'},
+            {k:'望遠鏡', t:'テオの父さんから預かった望遠鏡を、ルネに渡した。'} ] },
+  { n:'島の医者', id:11, x:85, y:400, age:'', rel:'島の診療所の先生', start:['名前'], face:[.43,.0,.44],
+    facts:[ {k:'胸', t:'海から上げた子の胸を、ずっと押し続けた。'},
+            {k:'窓', t:'あのあと、ずっと診療所の窓のところに座っていた。'},
+            {k:'リヴ', t:'リヴが咲かせたい人。'} ] },
+];
+// 相関の線。key は「@know 線 a-b」の a-b（どちらの向きでもよい）。start なら最初から見える
+const PEOPLE_LINKS = [
+  { a:'ジョナス', b:'ルネ', t:'幼なじみ', start:true },
+  { a:'ジョナス', b:'テオ', t:'幼なじみ', start:true },
+  { a:'ルネ', b:'テオ', t:'三人の場所', start:true },
+  { a:'ルネ', b:'ルネのママ', t:'母と娘', meet:true },
+  { a:'カリル', b:'ジョナス', t:'「おかえり」' },
+  { a:'カリル', b:'テオ', t:'父と子' },
+  { a:'フィルウ', b:'カリル', t:'「僕の博士」' },
+  { a:'フィルウ', b:'ジョナス', t:'同じ学校' },
+  { a:'フィルウ', b:'レイフ', t:'パシリ' },
+  { a:'リヴ', b:'レイフ', t:'双子の姉と弟' },
+  { a:'リヴ', b:'島の医者', t:'咲かせたい人' },
+  { a:'レイフ', b:'島の医者', t:'船に乗り遅れてもらう' },
+];
+const People = (()=>{
+  const KEY = 'hothouse.people'; let mem = {}, seen = {};
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d){ mem = d.k || {}; seen = d.seen || {}; } } catch { }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({k:mem, seen})); } catch { } };
+  const byName = Object.fromEntries(PEOPLE.map(p=>[p.n, p]));
+  const linkKey = (a, b) => [a, b].sort().join('-');
+  const has = (n, k) => byName[n]?.start.includes(k) || !!mem[n+'.'+k];
+  const add = k => { if (mem[k]) return false; mem[k] = Date.now(); save(); return true; };
+  return {
+    byName, has,
+    met: n => has(n, '会った'),
+    know(n, k){
+      if (n === '線'){ const [a, b] = String(k||'').split('-'); if (!byName[a] || !byName[b]) { console.warn('@know 線 の名前が PEOPLE にありません', k); return; } add('線.'+linkKey(a, b)); return; }
+      const p = byName[n]; if (!p){ console.warn('@know の名前が PEOPLE にありません', n); return; }
+      if (!k) return;
+      if (!['会った','名前','年齢','関係'].includes(k) && !p.facts.some(f=>f.k===k)){ console.warn('@know の項目がありません', n, k); return; }
+      add(n+'.会った'); add(n+'.'+k);
+    },
+    meetId(id){ const p = PEOPLE.find(p=>p.id===id && id); if (p) add(p.n+'.会った'); },
+    linkOn(l){ return l.start || (l.meet ? this.met(l.a) && this.met(l.b) : !!mem['線.'+linkKey(l.a, l.b)]); },
+    // 記録の数（会った・名前・年齢・関係・事実・線）
+    count(){
+      let n = 0, all = 0;
+      for (const p of PEOPLE){
+        const keys = ['会った','名前', ...(p.age ? ['年齢'] : []), '関係', ...p.facts.map(f=>f.k)];
+        all += keys.length; n += keys.filter(k=>has(p.n, k)).length;
+      }
+      all += PEOPLE_LINKS.length; n += PEOPLE_LINKS.filter(l=>this.linkOn(l)).length;
+      return [n, all];
+    },
+    // 見ていない記録がある人（カードに印を出す）
+    fresh(n){ const t = Object.entries(mem).filter(([k])=>k.startsWith(n+'.')).reduce((m,[,v])=>Math.max(m,v),0); return t > (seen[n]||0); },
+    look(n){ seen[n] = Date.now(); save(); },
+    reset(){ mem = {}; seen = {}; save(); },
+    unlockAll(){ for (const p of PEOPLE){ for (const k of ['会った','名前','年齢','関係', ...p.facts.map(f=>f.k)]) mem[p.n+'.'+k] ||= 1; } for (const l of PEOPLE_LINKS) mem['線.'+linkKey(l.a,l.b)] ||= 1; save(); },
+  };
+})();
 /* ---- 結末の一覧。@end を通ったときの @phase で、どの結末かを決める（docs/plot.md「結末と分岐」） ----
    roll：スタッフロールを流す */
 const ENDINGS = [
@@ -5673,6 +5894,7 @@ const GameCommandSink = { exec(cmd){
       S.v[n] = v[0]==='=' ? Number(v.slice(1)) : (Number(S.v[n]) || 0) + Number(v);
     }
     else if (op==='item'){ if (!S.replay) Items.set(a[0], true); }   // 回想では棚の記録を増やさない
+    else if (op==='know'){ People.know(a[0], a[1]); }
     else if (op==='param' || op==='anomaly'){
       S.p[a[0]] = Math.max(0, Math.min(100, S.p[a[0]] + Number(a[1])));
     }
@@ -5682,12 +5904,14 @@ const GameCommandSink = { exec(cmd){
 OrderHandler('Start', ()=>{});
 OrderHandler('End', ()=>({end:true}));
 OrderHandler('Talk', o=>{
+  People.meetId(o.speaker_id);
   const ch = CHARS[o.speaker_id]; const k = slotOf(o.speaker_id);
   R.chars.forEach((c,i)=>c.sp = (k<0 || i===k) ? 1 : .5);
   return view.setDialog(fill(o.override_display_name || (ch?ch.n:S.player)), ch?hex(ch.c):'#d9ae55', fill(o.dialog_text));
 });
 OrderHandler('Descriptive', o=>{ R.chars.forEach(c=>c.sp=1); return view.setDialog('', '', fill(o.dialog_text), o.position); });
 OrderHandler('CharacterEntry', o=>{
+  People.meetId(o.speaker_id);
   const ch = CHARS[o.speaker_id]; const c = R.chars[POS[o.position] ?? 1];
   Object.assign(c, {id:o.speaker_id, s:ch.s, c:ch.c, g: R.scene===0 && R.bg!=='slope' && R.bg!=='observatory' ? 1 : 0, sp:1, fx:o.facial_expression||'Default', pose:o.file_path||''});
   return tween(o.duration, k=>c.a=k);
@@ -6054,7 +6278,7 @@ function closeDlg(id){ $(id).classList.add('hidden'); S.modal = !$('choices').cl
 function haltPlayer(){
   if (player) player.alive = false;
   playGen++; advance = null; clearTimeout(autoT);
-  for (const id of ['dMenu','dEnd','dLog','dName','dSave','dConfirm','dConf','staff','dExtra','cgView']) $(id).classList.add('hidden');
+  for (const id of ['dMenu','dEnd','dLog','dName','dSave','dConfirm','dConf','dPeople','staff','dExtra','cgView']) $(id).classList.add('hidden');
   SE.stopAll();
   clearTimeout(view.pickTimer); $('choices').classList.remove('picking');
   $('choices').classList.add('hidden'); $('game').classList.remove('choosing','silent'); view.resetDialog();
@@ -6351,6 +6575,7 @@ $('hLoad').onclick = e=>{ e.stopPropagation(); openSavesWithShot('load'); };
 $('mSave').onclick = e=>{ e.stopPropagation(); openSaves('save'); };
 $('mLoad').onclick = e=>{ e.stopPropagation(); openSaves('load'); };
 $('mConf').onclick = e=>{ e.stopPropagation(); openConf(); };
+$('mPeople').onclick = e=>{ e.stopPropagation(); openPeople(); };
 $('mBack').onclick = e=>{ e.stopPropagation(); if (ChoiceHistory.any()){ closeDlg('dMenu'); backToChoice(); } };
 $('bLoad').onclick = ()=>{ Saves.any() ? openSaves('load') : view.toast('セーブデータがありません'); };
 $('bExtra').onclick = e=>{ e.stopPropagation(); setConf(false); openExtra(); };
@@ -6377,6 +6602,83 @@ $('mTitle').onclick = e=>{ e.stopPropagation(); if (S.replay){ toTitle(); return
 $('eTitle').onclick = toTitle;
 
 /* ---- EXTRA：スチル／回想／音楽／結末。見たもの・通ったもの・聴いたものだけ開く ---- */
+/* ---- 人物の画面（MENU の「人物」と、EXTRA の「人物」タブで共有） ---- */
+let pSel = 'ジョナス';
+const P_IMG = id => CHARS[id]?.img;
+const pName = p => People.has(p.n, '名前') ? (p.show ? fill(p.show) : p.n) : '？？？';
+function pFaceStyle(el, p, w, h){
+  const url = P_IMG(p.id); if (!url || !p.face) return;
+  const [cx, top, fw] = p.face, bw = w / fw;
+  el.style.backgroundImage = `url(${url})`;
+  el.style.backgroundSize = `${bw}px auto`;
+  // 縦横比は読み込み後でないとわからないので、上端だけ合わせる（上半身の立ち絵なので、上端の少し下に顔がある）
+  el.style.backgroundPosition = `${-(cx*bw - w/2)}px ${-(top + .075)*bw*1.5}px`;
+}
+function renderPeople(host){
+  host.innerHTML = '';
+  const wrap = document.createElement('div'); wrap.className = 'pwrap';
+  const map = document.createElement('div'); map.className = 'pmap';
+  const det = document.createElement('aside'); det.className = 'pdetail'; det.setAttribute('aria-live', 'polite');
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'plinks');
+  svg.setAttribute('viewBox', '0 0 1000 760'); svg.setAttribute('preserveAspectRatio', 'none');
+  map.append(svg);
+  const T = (x, y) => [x, y];   // 1000×760 の中の位置（PEOPLE の x, y にふちの余白をとってある）
+  const pos = n => { const p = People.byName[n]; return T(p.x, p.y); };
+  const links = [];
+  for (const l of PEOPLE_LINKS){
+    if (!People.linkOn(l)) continue;
+    const [x1, y1] = pos(l.a), [x2, y2] = pos(l.b), mx = (x1+x2)/2, my = (y1+y2)/2;
+    // 星座の線：玉の縁から縁へまっすぐ。両端に小さな星
+    const dx = x2-x1, dy = y2-y1, len = Math.hypot(dx, dy) || 1, ux = dx/len, uy = dy/len, r = 58;
+    const ax = x1+ux*r, ay = y1+uy*r*1.3, bx = x2-ux*r, by = y2-uy*r*1.3;
+    const path = document.createElementNS(NS, 'line');
+    for (const [k, v] of [['x1',ax],['y1',ay],['x2',bx],['y2',by]]) path.setAttribute(k, v);
+    path.setAttribute('vector-effect', 'non-scaling-stroke');
+    const dots = [[ax,ay],[bx,by]].map(([x,y])=>{ const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 1.4); return c; });
+    const tx = document.createElement('span'); tx.className = 'plabel'; tx.textContent = l.t;
+    tx.style.left = (mx/10)+'%'; tx.style.top = (my/7.6)+'%';
+    svg.append(path, ...dots); map.append(tx); links.push({l, path, tx});
+  }
+  const hot = n => links.forEach(({l, path, tx})=>{ const on = !!n && (l.a===n || l.b===n); path.classList.toggle('hot', on); tx.classList.toggle('hot', on); });
+  const cards = {};
+  PEOPLE.forEach((p, i)=>{
+    const met = People.met(p.n), me = p.id === 0;
+    const b = document.createElement('button'); b.className = 'pcard' + (me ? ' me' : '') + (met ? '' : ' unk') + (People.fresh(p.n) ? ' fresh' : '');
+    const [px, py] = T(p.x, p.y); b.style.left = (px/10)+'%'; b.style.top = (py/7.6)+'%';
+    const ph = document.createElement('span'); ph.className = 'pph'; 
+    if (me) ph.textContent = '✦'; else if (!met) ph.textContent = '?'; else pFaceStyle(ph, p, 96, 96);
+    const nm = document.createElement('span'); nm.className = 'pnm'; nm.textContent = met ? pName(p) : '？？？';
+    b.append(ph, nm);
+    b.setAttribute('aria-label', (met ? pName(p) : 'まだ会っていない人') + 'の記録');
+    b.onclick = e=>{ e.stopPropagation(); select(p.n); };
+    b.onmouseenter = ()=>hot(p.n); b.onmouseleave = ()=>hot(pSel); b.onfocus = ()=>hot(p.n);
+    map.append(b); cards[p.n] = b;
+  });
+  const [have, all] = People.count();
+  const cnt = document.createElement('div'); cnt.className = 'pcount'; cnt.textContent = `RECORD  ${have} / ${all}`; map.append(cnt);
+  function select(n){
+    pSel = n; const p = People.byName[n], met = People.met(n), me = p.id === 0;
+    for (const [k, c] of Object.entries(cards)) c.classList.toggle('sel', k === n);
+    cards[n].classList.remove('fresh'); People.look(n); hot(n);
+    det.innerHTML = '';
+    const img = document.createElement('div'); img.className = 'pimg';
+    if (me){ img.classList.add('me'); img.textContent = '✦'; }
+    else if (P_IMG(p.id)){ img.style.backgroundImage = `url(${P_IMG(p.id)})`; if (!met) img.classList.add('sil'); }
+    const box = document.createElement('div'); box.className = 'pin';
+    const h = document.createElement('h3'); h.textContent = met ? pName(p) : '？？？';
+    const dl = document.createElement('dl');
+    const row = (k, v, ok) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = ok ? v : '？？？'; if (!ok) dd.className = 'unk'; dl.append(dt, dd); };
+    if (p.age) row('年齢', p.age, People.has(n, '年齢'));
+    row('関係', p.rel, People.has(n, '関係'));
+    const h4 = document.createElement('h4'); h4.textContent = 'わかっていること';
+    const ul = document.createElement('ul');
+    for (const f of p.facts){ const li = document.createElement('li'); const ok = People.has(n, f.k); li.textContent = ok ? fill(f.t) : '？？？？？？'; if (!ok) li.className = 'unk'; ul.append(li); }
+    box.append(h, dl, h4, ul); det.append(img, box);
+  }
+  wrap.append(map, det); host.append(wrap);
+  select(People.byName[pSel] ? pSel : 'ジョナス');
+}
+function openPeople(){ renderPeople($('pBody')); $('dMenu').classList.add('hidden'); openDlg('dPeople'); $('pBody').querySelector('.pcard.sel')?.focus({preventScroll:true}); }
 let xTab = 'cg';
 function openExtra(tab){
   if (tab) xTab = tab;
@@ -6407,6 +6709,8 @@ function renderExtra(){
       const on = Extra.has('scene', a.label);
       list.append(btn(on ? esc(chapter === '回想' ? '回想｜' + scene : scene || chapter) : '？？？', on, ()=>startReplay(a)));
     }
+  } else if (xTab === 'people'){
+    renderPeople(body);
   } else if (xTab === 'music'){
     const T = window.HHBgm?.TRACKS || {}, now = window.HHBgm?.now?.() || '';
     const list = document.createElement('div'); list.className = 'xlist wide';
@@ -6472,7 +6776,7 @@ stage.addEventListener('wheel', e=>{
 addEventListener('keydown', e=>{
   // 重なったダイアログは上から閉じる（タイトルのロード画面も）
   if (!$('staff').classList.contains('hidden')){ if (['Escape','Enter',' '].includes(e.key)){ e.preventDefault(); staffDone?.(); } return; }   // スタッフロール中は飛ばす操作だけ
-  if (e.key==='Escape'){ for (const id of ['dConfirm','cgView','dSave','dConf','dExtra','dName']) if (!$(id).classList.contains('hidden')){ if (id==='dConfirm') confirmYes = null; closeDlg(id); return; } }
+  if (e.key==='Escape'){ for (const id of ['dConfirm','cgView','dSave','dConf','dPeople','dExtra','dName']) if (!$(id).classList.contains('hidden')){ if (id==='dConfirm') confirmYes = null; closeDlg(id); return; } }
   if ((e.key==='f' || e.key==='F') && !e.target.closest('input') && !e.ctrlKey && !e.metaKey){ setFullscreen(!document.fullscreenElement); return; }
   if (!inGame() || e.target.closest('input')) return;
   if (e.key==='Escape'){ if (textHidden()){ setHideText(false); return; } for(const id of ['dLog','dMenu']) if(!$(id).classList.contains('hidden')){ closeDlg(id); return; } if(!S.modal) openMenu(); return; }
@@ -6681,6 +6985,8 @@ function registerHothouseDebug(){
   DebugService.int(REC, '見た結末', ()=>ENDINGS.filter(e=>Extra.has('end', e.id)).length, null, {order:10});
   DebugService.button(REC, 'EXTRA をすべて開く', ()=>{ Extra.unlockAll(); window.HHBgm?.heardAll?.(); renderTitleMenu(); view.toast('EXTRA をすべて開きました'); }, {buttonText:'開く', order:11, note:'スチル・回想・音楽・結末'});
   DebugService.button(REC, 'EXTRA の記録を消す', ()=>{ Extra.reset(); window.HHBgm?.heardReset?.(); renderTitleMenu(); view.toast('EXTRA の記録を消しました'); }, {buttonText:'消す', order:12});
+  DebugService.button(REC, '人物の記録をすべて開く', ()=>{ People.unlockAll(); view.toast('人物の記録をすべて開きました'); }, {buttonText:'開く', order:13});
+  DebugService.button(REC, '人物の記録を消す', ()=>{ People.reset(); view.toast('人物の記録を消しました'); }, {buttonText:'消す', order:14});
   DebugService.button(REC, 'スタッフロールを流す', ()=>{ DebugService.close(); staffRoll(true); }, {buttonText:'流す', order:20});
 
   DebugService.string(INFO, '現在の場面', ()=>S.phase || '—', null, {order:10});
@@ -6928,7 +7234,7 @@ const gBuf = new Float32Array(56), gR = new Float32Array(14), gA = new Float32Ar
 /* 硝子ごとのホバー／押下をなめらかに追う。ポインタ位置は鏡面ハイライトの向きに使う */
 const glassState = new WeakMap(); const ptr = { x: 360, y: -200 }, ptrS = { x: 360, y: -200 }; let dimNow = 0, blurNow = 0;
 addEventListener('pointermove', e=>{ const r = stage.getBoundingClientRect(); ptr.x = (e.clientX-r.left)/scale; ptr.y = (e.clientY-r.top)/scale; });
-const cP = new Float32Array(4), cH = new Float32Array(4), cK = new Float32Array(4), cHs = new Float32Array(4);   // cHs：ホバーをなめらかにした値
+const cP = new Float32Array(4), cPd = new Float32Array(4), cH = new Float32Array(4), cK = new Float32Array(4), cHs = new Float32Array(4);   // cHs：ホバーをなめらかにした値
 const cBuf = new Float32Array(12), colBuf = new Float32Array(9), spBuf = new Float32Array(3).fill(1);
 let lastFrame = 0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -6976,7 +7282,7 @@ function frame(t){
   gl.uniform4fv(U.uGlass,gBuf); gl.uniform1fv(U.uGR,gR); gl.uniform1fv(U.uGA,gA); gl.uniform1i(U.uGN,n);
   gl.uniform4fv(U.uGS,gS); { const k = reducedMotion.matches ? 1 : 1 - Math.exp(-dt/90); ptrS.x += (ptr.x-ptrS.x)*k; ptrS.y += (ptr.y-ptrS.y)*k; }
   gl.uniform2f(U.uPtr,ptrS.x,ptrS.y); gl.uniform1f(U.uDim,dimNow); gl.uniform1f(U.uBlur,blurNow);
-  gl.uniform4fv(U.uCP,cP); { const he = reducedMotion.matches ? 1 : 1 - Math.exp(-dt/140); for (let k=0;k<4;k++) cHs[k] += (cH[k]-cHs[k])*he; }
+  { const k = 1 - blurNow; for (let j=0;j<4;j++) cPd[j] = cP[j]*k; } gl.uniform4fv(U.uCP,cPd); { const he = reducedMotion.matches ? 1 : 1 - Math.exp(-dt/140); for (let k=0;k<4;k++) cHs[k] += (cH[k]-cHs[k])*he; }
   gl.uniform4fv(U.uCH,cHs); gl.uniform4fv(U.uCK,cK);
   const inGame = !$('game').classList.contains('hidden');
   if (look){ gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, look.bg); gl.uniform1f(U.uBgOn, 1); }
