@@ -6506,9 +6506,26 @@ stage.addEventListener('click', e=>{
   advanceManually();
 });
 // 右クリック／長押し：文字を隠して絵だけを見る
-stage.addEventListener('contextmenu', e=>{ if (!inGame() || S.modal) return; e.preventDefault(); toggleText(); });
-stage.addEventListener('pointerdown', e=>{ if (e.pointerType !== 'touch' || !inGame() || S.modal) return; { const [x, y] = toStage(e); if (x < 160 && y < 160) return; } /* 左上はデバッグの長押し */ pressT = setTimeout(()=>{ longPressed = true; toggleText(); }, 550); });
-for (const ev of ['pointerup','pointercancel','pointermove']) stage.addEventListener(ev, e=>{ if (e.pointerType === 'touch' && (ev !== 'pointermove' || Math.hypot(e.movementX, e.movementY) > 6)) clearTimeout(pressT); });
+stage.addEventListener('contextmenu', e=>{
+  if (!inGame() || S.modal) return;
+  e.preventDefault();
+  if (e.pointerType === 'touch' || pressT || longPressed) return; // タッチは長押しのタイマーで処理する
+  toggleText();
+});
+stage.addEventListener('pointerdown', e=>{
+  longPressed = false;
+  if (e.pointerType !== 'touch') return;
+  clearTimeout(pressT); pressT = 0;
+  if (!e.isPrimary || !inGame() || S.modal || e.target.closest('button')) return;
+  const [x, y] = toStage(e);
+  if (x < 160 && y < 160) return; // 左上はデバッグの長押し
+  pressT = setTimeout(()=>{ pressT = 0; longPressed = true; toggleText(); }, 550);
+});
+for (const ev of ['pointerup','pointercancel','pointermove']) stage.addEventListener(ev, e=>{
+  if (e.pointerType === 'touch' && (ev !== 'pointermove' || Math.hypot(e.movementX, e.movementY) > 6)){
+    clearTimeout(pressT); pressT = 0;
+  }
+});
 // ホイール上：ログ。ログの一番下でホイール下：閉じる。ホイール下：読み進め
 stage.addEventListener('wheel', e=>{
   if (!inGame()) return;
