@@ -1,36 +1,58 @@
-/* 硝子を軽く叩いたような、短い操作音。初回の入力で合成し、以後はバッファを再利用する。 */
+/* 澄んだ操作音と、墨のにじみに合わせる効果音。初回の再生時に合成し、バッファを再利用する。 */
 (function(){
 'use strict';
 
 // 1音ごとの [開始秒, 基音 Hz, 余韻の長さ（秒）, 強さ]
-const CUES = {
-  tap:     [[0, 740, .085, .11]],
-  advance: [[0, 560, .060, .063]],
-  confirm: [[0, 620, .108, .11], [.035, 930, .17, .085]],
-  back:    [[0, 670, .075, .085], [.026, 460, .115, .075]],
-  adjust:  [[0, 840, .045, .064]],
-  blocked: [[0, 300, .095, .085]],
+const CHIMES = {
+  tap:     [[0, 880, .16, .09]],
+  advance: [[0, 739.99, .10, .056]],
+  confirm: [[0, 783.99, .15, .092], [.038, 1174.66, .21, .058]],
+  back:    [[0, 830.61, .11, .070], [.03, 554.37, .16, .068]],
+  adjust:  [[0, 1046.50, .07, .045]],
+  blocked: [[0, 587.33, .12, .065]],
+  inkPick: [[0, 783.99, .17, .078]],
 };
-// すぐに減衰する非整数倍音を重ね、硬い電子音にならないようにする。
-const PARTIALS = [[1, .76, 1], [2.32, .19, 2.1], [3.63, .05, 3.4]];
+// 墨の音は [長さ（秒）, 立ち上がり（秒）, 始点 Hz, 終点 Hz, 強さ]。
+const INK = {
+  inkReveal: [.38, .065, 680, 450, .18],
+  inkPick:   [.86, .085, 620, 235, .22],
+};
 const buffers = new Map();
 let ctx, output, volume = 1, lastAdjust = -Infinity;
 
-function makeBuffer(notes){
+function addInk(samples, rate, [duration, attack, from, to, level]){
+  const lowPass = 1 - Math.exp(-2 * Math.PI * 1550 / rate);
+  const highPass = 1 - Math.exp(-2 * Math.PI * 240 / rate);
+  const count = Math.ceil(duration * rate);
+  let seed = 1061, low = 0, rumble = 0, phase = 0;
+  for (let i = 0; i < count; i++){
+    const t = i / rate, progress = t / duration;
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const white = seed / 2147483648 - 1;
+    low += (white - low) * lowPass;
+    rumble += (low - rumble) * highPass;
+    phase += 2 * Math.PI * (from + (to - from) * progress) / rate;
+    const swell = (1 - Math.exp(-t / attack)) * Math.exp(-3.6 * progress);
+    const tail = Math.min(1, (duration - t) / .05);
+    samples[i] += level * swell * tail * (.62 * (low - rumble) + .23 * Math.sin(phase));
+  }
+}
+
+function makeBuffer(cue){
+  const notes = CHIMES[cue] || [], ink = INK[cue];
   const rate = ctx.sampleRate;
-  const length = Math.max(...notes.map(([delay, , duration])=>delay + duration));
+  const length = Math.max(ink?.[0] || 0, ...notes.map(([delay, , duration])=>delay + duration));
   const buffer = ctx.createBuffer(1, Math.ceil(length * rate), rate);
   const samples = buffer.getChannelData(0);
+  if (ink) addInk(samples, rate, ink);
   for (const [delay, hz, duration, level] of notes){
     const start = Math.round(delay * rate), count = Math.floor(duration * rate);
     for (let i = 0; i < count; i++){
-      const t = i / rate;
-      const edge = Math.min(1, t / .003, (duration - t) / .012);
-      let sample = 0;
-      for (const [ratio, weight, decay] of PARTIALS){
-        sample += weight * Math.sin(2 * Math.PI * hz * ratio * t) * Math.exp(-4 * decay * t / duration);
-      }
-      samples[start + i] += sample * edge * level;
+      const t = i / rate, phase = 2 * Math.PI * hz * t;
+      const edge = Math.min(1, t / .006, (duration - t) / .016);
+      // 基音を中心にし、倍音は立ち上がりにだけ淡く添える。
+      const ring = .94 * Math.sin(phase) + Math.exp(-60 * t) * (.05 * Math.sin(2 * phase) + .01 * Math.sin(3 * phase));
+      samples[start + i] += level * edge * Math.exp(-4 * t / duration) * ring;
     }
   }
   return buffer;
@@ -55,7 +77,7 @@ function play(cue){
     output.connect(ctx.destination);
   }
   resume();
-  if (!buffers.has(cue)) buffers.set(cue, makeBuffer(CUES[cue]));
+  if (!buffers.has(cue)) buffers.set(cue, makeBuffer(cue));
   const source = ctx.createBufferSource();
   source.buffer = buffers.get(cue);
   source.connect(output);
