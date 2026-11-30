@@ -73,6 +73,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .conf .seg{display:flex;gap:12px}
 .conf .seg button{flex:1;height:52px;border-radius:26px;font-size:21px;letter-spacing:.1em;border:1px solid rgba(255,255,255,.2);color:var(--silver)}
 .conf .seg button[aria-pressed=true]{border-color:var(--gold);color:var(--ink);background:rgba(217,174,85,.14)}
+.conf .seg [data-seg="uiTone"]{font-size:19px;letter-spacing:0}
 .conf .seg button:disabled{cursor:default;opacity:.45}
 .conf .seg small{margin-left:8px;font-size:15px;letter-spacing:.05em}
 .conf .vol{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:18px;height:48px;font-size:21px}
@@ -5638,7 +5639,7 @@ const view = {
           clearTimeout(this.choicePromptTimer);
           // 選んだ墨が画面いっぱいに広がって引き、残りは隅へ戻る（描画は GL 側。dataset.pt が合図）
           const quick = S.skip || matchMedia('(prefers-reduced-motion: reduce)').matches;
-          playUi(quick ? 'confirm' : 'inkPick');
+          playUi(quick ? 'inkQuick' : 'inkPick');
           const pt = performance.now();
           box.querySelectorAll('.ink').forEach(x=>x.dataset.pt = pt);
           b.classList.add('picked'); box.classList.add('picking');
@@ -6280,10 +6281,10 @@ $('staff').addEventListener('click', e=>{ e.stopPropagation(); skipStaff(); });
 
 $('bStart').onclick = ()=>{ openDlg('dName'); $('nameIn').focus(); };
 /* ---- 設定：タイトル右上の板（#tConf）と、ゲーム中の MENU › 設定（#dConf）で同じ部品を使う ----
-   言語・全体・SE・文章・スキップは hothouse.settings に保存。BGM の音量は js/bgm.js が持っている値をそのまま読み書きする
+   言語・全体・SE・操作音・文章・スキップは hothouse.settings に保存。BGM の音量は js/bgm.js が持っている値をそのまま読み書きする
    textSpeed / autoWait は 0〜100（既定 50）。textSpeed 100 は一瞬で全文を出す */
 const Settings = (()=>{
-  const KEY = 'hothouse.settings', DEF = { lang:'ja', master:100, se:80, textSpeed:50, autoWait:50, skipUnread:false };
+  const KEY = 'hothouse.settings', DEF = { lang:'ja', master:100, se:80, uiTone:'classic', textSpeed:50, autoWait:50, skipUnread:false };
   const mem = {...DEF};
   try { Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { }
   return {
@@ -6292,14 +6293,14 @@ const Settings = (()=>{
     volume: kind => (mem.master/100) * ((mem[kind] ?? 100)/100)
   };
 })();
-function playUi(cue = 'tap'){ window.HHUiSound?.play(cue); }
+function playUi(cue = 'tap'){ window.HHUiSound?.play(cue, Settings.get('uiTone')); }
 function syncUiVolume(){ window.HHUiSound?.setVolume(Settings.volume('se')); }
 syncUiVolume();
 
 // キャプチャで拾い、途中で伝播を止めるボタンや動的に生成するボタンにも同じ操作音を付ける。
 stage.addEventListener('click', e=>{
   const button = e.target.closest('button');
-  if (!button || button.matches(':disabled, .cbtn')) return; // 選択肢は決定できたときに鳴らす
+  if (!button || button.matches(':disabled, .cbtn, [data-seg="uiTone"]')) return; // 選択肢と操作音の試聴は個別に鳴らす
   if (button.matches('[aria-disabled="true"]')) playUi('blocked');
   else if (button.matches('[data-close], #cNo, #debugClose, #tMenuBtn[aria-expanded="true"], #hudToggle[aria-expanded="true"]')) playUi('back');
   else if (button.matches('#nOk, #cYes, #eTitle, #saveGrid .pick')) playUi('confirm');
@@ -6315,6 +6316,7 @@ const VOL = {
   autoWait:  { get: ()=>Settings.get('autoWait'),  set: v=>Settings.set('autoWait', v) },
 };
 const SEG = {
+  uiTone:     { get: ()=>Settings.get('uiTone'), set: v=>{ Settings.set('uiTone', v); playUi(); } },
   lang:       { get: ()=>Settings.get('lang'), set: v=>Settings.set('lang', v) },
   skipUnread: { get: ()=>Settings.get('skipUnread') ? '1' : '0', set: v=>Settings.set('skipUnread', v === '1') },
   screen:     { get: ()=>document.fullscreenElement ? 'full' : 'win', set: v=>setFullscreen(v === 'full') },
@@ -6325,7 +6327,8 @@ const seg = (key, label, opts) => `<div class="seg" role="group" aria-label="${l
 const CONF_TEXT = `<section><h3>文章</h3>${range('textSpeed', '文字送り', 10)}${range('autoWait', 'オート', 10)}<p class="hint">右ほど速い。文字送りを右端にすると一度に全文が出ます</p></section>
   <section><h3>スキップ</h3>${seg('skipUnread', 'スキップ', [['0','既読だけ'],['1','未読も']])}<p class="hint">Ctrl を押している間と SKIP。未読の文に来ると止まります</p></section>
   <section><h3>画面</h3>${seg('screen', '画面', [['win','ウィンドウ'],['full','全画面']])}<p class="hint">F キーでも切り替えられます</p></section>`;
-const CONF_VOL  = `<section><h3>音量</h3>${range('master', '全体')}${range('bgm', 'BGM')}${range('se', 'SE')}</section>`;
+const CONF_VOL  = `<section><h3>音量</h3>${range('master', '全体')}${range('bgm', 'BGM')}${range('se', 'SE')}</section>
+  <section><h3>操作音</h3>${seg('uiTone', '操作音', [['classic','候補1'],['metal','鉄琴'],['glass','ガラスハープ']])}</section>`;
 const CONF_LANG = `<section><h3>言語</h3>${seg('lang', '言語', [['ja','日本語'],['en','English<small>準備中</small>', true]])}</section>`;
 $('tConf').innerHTML = CONF_LANG + CONF_VOL + CONF_TEXT;
 $('dConf').querySelector('.conf').innerHTML = `<div>${CONF_TEXT}</div><div>${CONF_VOL}${CONF_LANG}</div>`;

@@ -10,49 +10,55 @@ const CHIMES = {
   back:    [[0, 830.61, .11, .070], [.03, 554.37, .16, .068]],
   adjust:  [[0, 1046.50, .07, .045]],
   blocked: [[0, 587.33, .12, .065]],
-  inkPick: [[0, 783.99, .17, .078]],
+};
+// 倍音は [周波数の比, 強さ, 基音に対する追加減衰]。
+const TIMBRES = {
+  classic: { attack:.006, partials:[[1,.94,0], [2,.05,60], [3,.01,60]] },
+  metal:   { attack:.003, partials:[[1,.70,0], [2.76,.21,25], [5.40,.07,70], [8.93,.02,125]] },
+  glass:   { attack:.015, decay:3.1, partials:[[1,.90,0], [2,.075,4], [3.98,.025,25]] },
 };
 // 墨の音は [長さ（秒）, 立ち上がり（秒）, 始点 Hz, 終点 Hz, 強さ]。
 const INK = {
-  inkReveal: [.38, .065, 680, 450, .18],
-  inkPick:   [.86, .085, 620, 235, .22],
+  inkReveal: [.38, .047, 84, 66, .070],
+  inkPick:   [.86, .058, 69, 47, .093],
+  inkQuick:  [.27, .039, 76, 56, .077],
 };
 const buffers = new Map();
 let ctx, output, volume = 1, lastAdjust = -Infinity;
 
 function addInk(samples, rate, [duration, attack, from, to, level]){
-  const lowPass = 1 - Math.exp(-2 * Math.PI * 1550 / rate);
-  const highPass = 1 - Math.exp(-2 * Math.PI * 240 / rate);
-  const count = Math.ceil(duration * rate);
-  let seed = 1061, low = 0, rumble = 0, phase = 0;
-  for (let i = 0; i < count; i++){
+  let phase = 0;
+  for (let i = 0; i < samples.length; i++){
     const t = i / rate, progress = t / duration;
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    const white = seed / 2147483648 - 1;
-    low += (white - low) * lowPass;
-    rumble += (low - rumble) * highPass;
-    phase += 2 * Math.PI * (from + (to - from) * progress) / rate;
-    const swell = (1 - Math.exp(-t / attack)) * Math.exp(-3.6 * progress);
-    const tail = Math.min(1, (duration - t) / .05);
-    samples[i] += level * swell * tail * (.62 * (low - rumble) + .23 * Math.sin(phase));
+    const hz = to + (from - to) * Math.exp(-5 * progress);
+    phase += 2 * Math.PI * hz / rate;
+    const swell = (1 - Math.exp(-t / attack)) * Math.exp(-3.4 * progress);
+    const tail = Math.min(1, (duration - t) / .055);
+    // 低音に短い倍音を添え、小さなスピーカーでも立ち上がりが分かるようにする。
+    const overtone = Math.exp(-2.2 * progress) * (.24 * Math.sin(2 * phase) + .12 * Math.sin(3 * phase));
+    samples[i] = level * swell * tail * (.64 * Math.sin(phase) + overtone);
   }
 }
 
-function makeBuffer(cue){
-  const notes = CHIMES[cue] || [], ink = INK[cue];
+function makeBuffer(cue, timbre){
+  const notes = CHIMES[cue], ink = INK[cue];
   const rate = ctx.sampleRate;
-  const length = Math.max(ink?.[0] || 0, ...notes.map(([delay, , duration])=>delay + duration));
+  const length = ink ? ink[0] : Math.max(...notes.map(([delay, , duration])=>delay + duration));
   const buffer = ctx.createBuffer(1, Math.ceil(length * rate), rate);
   const samples = buffer.getChannelData(0);
-  if (ink) addInk(samples, rate, ink);
+  if (ink){
+    addInk(samples, rate, ink);
+    return buffer;
+  }
+  const {attack, decay: decayRate = 4, partials} = TIMBRES[timbre];
   for (const [delay, hz, duration, level] of notes){
     const start = Math.round(delay * rate), count = Math.floor(duration * rate);
     for (let i = 0; i < count; i++){
       const t = i / rate, phase = 2 * Math.PI * hz * t;
-      const edge = Math.min(1, t / .006, (duration - t) / .016);
-      // 基音を中心にし、倍音は立ち上がりにだけ淡く添える。
-      const ring = .94 * Math.sin(phase) + Math.exp(-60 * t) * (.05 * Math.sin(2 * phase) + .01 * Math.sin(3 * phase));
-      samples[start + i] += level * edge * Math.exp(-4 * t / duration) * ring;
+      const edge = Math.min(1, t / attack, (duration - t) / .016);
+      let ring = 0;
+      for (const [ratio, weight, decay] of partials) ring += weight * Math.exp(-decay * t) * Math.sin(ratio * phase);
+      samples[start + i] += level * edge * Math.exp(-decayRate * t / duration) * ring;
     }
   }
   return buffer;
@@ -61,7 +67,7 @@ function makeBuffer(cue){
 function resume(){
   if (ctx && ctx.state !== 'running') ctx.resume().catch(()=>{});
 }
-function play(cue){
+function play(cue, timbre = 'classic'){
   if (!volume || document.hidden) return;
   if (cue === 'adjust'){
     const now = performance.now();
@@ -77,9 +83,11 @@ function play(cue){
     output.connect(ctx.destination);
   }
   resume();
-  if (!buffers.has(cue)) buffers.set(cue, makeBuffer(cue));
+  if (!Object.hasOwn(TIMBRES, timbre)) timbre = 'classic';
+  const key = INK[cue] ? cue : `${timbre}:${cue}`;
+  if (!buffers.has(key)) buffers.set(key, makeBuffer(cue, timbre));
   const source = ctx.createBufferSource();
-  source.buffer = buffers.get(cue);
+  source.buffer = buffers.get(key);
   source.connect(output);
   source.onended = () => source.disconnect();
   source.start();
