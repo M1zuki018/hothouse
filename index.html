@@ -189,7 +189,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .panel h2{margin:0 0 28px;font-size:34px;font-weight:600;letter-spacing:.15em}
 .panel .row{display:flex;gap:20px;justify-content:center;margin-top:34px}
 .panel .row .gbtn{width:260px}
-#nameIn{width:560px;height:76px;padding:0 30px;font:36px "Shippori Mincho",serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.25);border-radius:20px}
+#nameIn{width:540px;height:76px;padding:0 30px;font:36px "Shippori Mincho",serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.25);border-radius:20px}
+#dName .panel{text-align:center}
+#dName #nameIn{display:block;margin:0 auto;text-align:center}
+#nameIn::placeholder{color:var(--ink);opacity:.38}
+#dName .hint{margin:14px 0 0;font-size:18px;letter-spacing:.06em;color:var(--mute)}
 #logList{width:1300px;height:640px;overflow-y:auto;padding-right:16px}
 #logList p{margin:0 0 22px;font-size:26px;line-height:1.6}
 #logList b{display:block;font-size:20px;color:var(--gold)}
@@ -339,8 +343,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 
   <div id="dName" class="dlg hidden"><div class="glass panel">
     <h2>名前を入力</h2>
-    <input id="nameIn" maxlength="8" value="ジョナス" aria-label="名前">
-    <div class="row"><button class="gbtn glass" data-close="dName">閉じる</button><button class="gbtn glass" id="nDef">デフォルト</button><button class="gbtn glass" id="nOk">決定</button></div>
+    <input id="nameIn" maxlength="8" placeholder="ジョナス" autocomplete="off" spellcheck="false" aria-label="名前（空欄ならジョナス）">
+    <p class="hint">空欄のままなら「ジョナス」になります</p>
+    <div class="row"><button class="gbtn glass" data-close="dName">閉じる</button><button class="gbtn glass" id="nOk">決定</button></div>
   </div></div>
 
   <div id="dLog" class="dlg hidden"><div class="glass panel"><h2>LOG</h2><div id="logList"></div>
@@ -5497,7 +5502,20 @@ function evalCond(expr){
   }));
 }
 const R = { scene:0, bg:'', meteor:0, cg:'', cgA:0, shower:0, sparkle:0, chars:[0,1,2].map(()=>({id:0,a:0,s:1,g:0,c:[1,1,1],sp:1})) };
-const fill = t => t.replaceAll('{player}', S.player);
+/* 主人公の名前：入力・セーブ・デバッグのどこから来ても同じ形に整える
+   ・表示は textContent なので HTML は効かないが、文字の向きを変える制御文字（U+202E など）や
+     ゼロ幅文字、改行・タブは画面を崩すので取りのぞく。空ならジョナス。8文字（書記素）まで */
+const DEFAULT_NAME = 'ジョナス';
+function cleanName(v){
+  const t = String(v ?? '').normalize('NFC')
+    .replace(/(?!\u200D)[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '')   // 制御・書式（向き反転・ゼロ幅など）・改行。絵文字をつなぐ ZWJ は残す
+    .replace(/\s+/gu, ' ').trim();
+  const g = [...new Intl.Segmenter('ja', {granularity:'grapheme'}).segment(t)].map(x=>x.segment).slice(0, 8).join('').trim();
+  return g || DEFAULT_NAME;
+}
+// 置き換えは関数で渡す（文字列で渡すと、名前の $& や $' が置換パターンとして解釈される）
+const putName = (t, name) => String(t ?? '').replaceAll('{player}', () => name);
+const fill = t => putName(t, S.player);
 const hex = c => '#' + c.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
 
 let playGen = 0;   // 再生を止める（タイトル・ロード・デバッグの飛び）たびに増やす。古い再生の tween が新しい画面を書き換えないように
@@ -6102,7 +6120,7 @@ const pad2 = n => String(n).padStart(2,'0');
 const fmtAt = t => { const d = new Date(t); return `${d.getFullYear()}.${pad2(d.getMonth()+1)}.${pad2(d.getDate())}　${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 const esc = t => String(t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function lineOf(d){
-  const f = t => String(t || '').replaceAll('{player}', d.player || 'ジョナス');
+  const f = t => putName(t || '', cleanName(d.player));
   return d.line?.n ? `${f(d.line.n)}「${f(d.line.t).replace(/^「|」$/g,'')}」` : f(d.line?.t);
 }
 function renderSaves(flashKey){
@@ -6184,7 +6202,7 @@ function loadGame(d){
 function resumeFrom(d, idx, {moved = false, from = 'load', prevMark = null} = {}){
   const log = d.log ? clone(d.log) : S.log.slice(0, d.logLen);
   haltPlayer();
-  S.player = d.player || S.player || 'ジョナス';
+  S.player = cleanName(d.player || S.player);
   S.v = clone(d.v) || {}; S.p = { love_j:30, love_t:30, mourn:20, limit:100, ...(clone(d.p) || {}) };
   S.log = log; S.phase = d.phase || ''; S.phaseRaw = d.phaseRaw || '';
   Jumps.prune(S.log.length);
@@ -6330,10 +6348,8 @@ $('tConf').addEventListener('click', e=>e.stopPropagation());
 $('title').addEventListener('click', ()=>{ if (confOpen()) setConf(false); });   // 板の外を押したら閉じる
 addEventListener('keydown', e=>{ if (e.key==='Escape' && $('game').classList.contains('hidden') && confOpen()){ setConf(false); $('tMenuBtn').focus(); } });
 syncConf();
-$('nDef').onclick = ()=>{ $('nameIn').value='ジョナス'; };
 $('nOk').onclick = ()=>{
-  const v = $('nameIn').value.trim(); if (!v){ view.toast('名前を入力してください'); return; }
-  S.player = v; closeDlg('dName');
+  S.player = cleanName($('nameIn').value); closeDlg('dName');
   S.p = { love_j:30, love_t:30, mourn:20, limit:100 }; S.v = {}; S.log=[]; S.replay = null; S.phase = ''; S.phaseRaw = '';
   Jumps.clear(); ChoiceHistory.clear();
   enterFromTitle(()=>{
@@ -6629,7 +6645,7 @@ function playFrom(orderId, bg){
   const idx = SCENE.orders.findIndex(o=>o.order_id===orderId);
   if (idx < 0){ view.toast('order_id が見つかりません：' + orderId); return; }
   haltPlayer();
-  if (!S.player) S.player = 'ジョナス';
+  S.player = cleanName(S.player);
   if (bg){ R.bg = bg; R.scene = SCENES[bg] ?? 0; }
   $('fader').style.opacity = 0;
   $('title').classList.add('hidden'); $('game').classList.remove('hidden');
@@ -6655,7 +6671,7 @@ function registerHothouseDebug(){
   DebugService.toggle(SYS, 'AUTO', ()=>S.auto, v=>setAuto(v), {order:10});
   DebugService.toggle(SYS, 'SKIP', ()=>S.skip, v=>setSkip(v), {order:11});
   DebugService.toggle(SYS, '文字を隠す', ()=>textHidden(), v=>setHideText(v), {order:12});
-  DebugService.string(SYS, '主人公の名前', ()=>S.player, v=>{ S.player = v || 'ジョナス'; }, {order:20});
+  DebugService.string(SYS, '主人公の名前', ()=>S.player, v=>{ S.player = cleanName(v); }, {order:20});
   DebugService.toggle(SYS, '画面にデバッグボタンを出す', ()=>!$('debugBtn').classList.contains('hidden'), v=>$('debugBtn').classList.toggle('hidden', !v), {order:30});
   DebugService.button(SYS, 'タイトルへ戻る', ()=>{ DebugService.close(); toTitle(); }, {buttonText:'戻る', order:40});
   DebugService.view(SYS, 'セーブ枠', ()=>SAVE_KEYS.map(k=>{ const d = Saves.get(k); return `${k.padEnd(4)} ${d ? fmtAt(d.at)+'　order_id '+d.order_id+'　'+(d.phase||'—') : '—'}`; }).join('\n'), {order:50});
