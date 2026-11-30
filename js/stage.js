@@ -81,7 +81,10 @@ function stepTweens(){
 function applyLook(key, dur){
   lookKey = key;
   const L = LOOKS[key] || LOOKS.lab;
-  for (const k of Object.keys(BASE)) set(k, k in L ? L[k] : BASE[k], dur);
+  // bgx／bgy は場面ごとの小道具の値（画像の背景では 0〜1 の間で彗星が空を渡る）。
+  // 見た目と一緒に補間すると、場面や @phase が変わるたびに彗星が一瞬横切るので、すぐ切り替える
+  const SNAP = new Set(['bgx','bgy']);
+  for (const k of Object.keys(BASE)) set(k, k in L ? L[k] : BASE[k], SNAP.has(k) ? 0 : dur);
   events.length = 0;
 }
 // 背景と @phase の変化を拾う。fx を実行する前にも呼ぶ（同じ群の @phase を先に反映させるため）
