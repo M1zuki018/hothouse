@@ -196,7 +196,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #dName #nameIn{display:block;margin:0 auto;text-align:center}
 #nameIn::placeholder{color:var(--ink);opacity:.38}
 #logList{width:1300px;height:640px;overflow-y:auto;padding-right:16px}
-#logList p{margin:0 0 22px;font-size:26px;line-height:1.6}
+#logList p{margin:0 0 22px;font-size:26px;line-height:1.6;white-space:pre-line}
 #logList b{display:block;font-size:20px;color:var(--gold)}
 #fader{position:absolute;inset:0;background:#000;pointer-events:none;opacity:1}
 #flash{position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0}
@@ -500,8 +500,9 @@ const NAME2ID = { カリル:1, フィルウ:2, テオ:3, ジョナス:0, リヴ:
 let curBg = '';      // 直前の @bg。飛び先に背景を持たせるため
 function fromScript(src, id){
   const out = [], on = new Set(), blocks = []; let head = '';
+  // 本文の /n は改行（同じ台詞の中で行を変える）。台詞・地の文・独白だけに効かせる
   const add = (join, type, spk=0, text='', over='', file='', pos='Center', dur=0, face='Default') =>
-    out.push(r(id++, type, join?J:'Append', spk, text, over, file, pos, dur, face));
+    out.push(r(id++, type, join?J:'Append', spk, (type==='Talk' || type==='Descriptive') ? String(text).replaceAll('/n', '\n') : text, over, file, pos, dur, face));
   const clear = (join, d) => { let first = true; for (const s of on){ add(join || !first, 'CharacterExit', s, '', '', '', 'Center', d); first = false; } on.clear(); };
   const lines = src.split('\n').map(s=>s.trim()).filter(Boolean);
   for (let i = 0; i < lines.length; i++){
@@ -6000,7 +6001,7 @@ OrderHandler('Jump', o=>({jump:Number(o.dialog_text)}));
 OrderHandler('If', o=>evalCond(o.dialog_text) ? null : {jump:Number(o.file_path)});
 OrderHandler('Label', ()=>{});
 OrderHandler('Choice', o=>{
-  let items = o.dialog_text.split(',').map(s=>{ const i=s.lastIndexOf('-'); return {label:s.slice(0,i), id:Number(s.slice(i+1))}; });
+  let items = o.dialog_text.split(',').map(s=>{ const i=s.lastIndexOf('-'); return {label:s.slice(0,i).replaceAll('/n', ''), id:Number(s.slice(i+1))}; });   // 選択肢のボタンでは /n を詰める
   if (o.file_path){   // 条件つきの選択肢。満たさないものは出さない。ひとつも残らなければ選択ごと飛ばす
     const {c, after} = JSON.parse(o.file_path);
     items = items.filter((it,k)=>!c[k] || evalCond(c[k]));
