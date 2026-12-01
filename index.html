@@ -5868,16 +5868,19 @@ const view = {
       };
     });
   },
-  /* 干渉の声の出入り。入るたびに砂嵐の音と画面のずれ、出るときに曲と画面を戻す */
+  /* 干渉の声の出入り。入るたびに砂嵐の音と画面のずれ、出るときに画面を戻す
+     ・曲は最初の声で消える（bgm stop）。次の @phase で場面の曲に戻る
+     ・砂嵐の音は assets/se/voice.mp3。ファイルがなければ js/bgm.js で作った音を鳴らす */
   voiceOn:false,
   voice(on){
     if (on){
-      window.HHStage?.fx?.(this.voiceOn ? 'jolt .35' : 'voice 1 .2'); window.HHBgm?.noise?.(this.voiceOn ? .22 : .34, .5);
-      if (!this.voiceOn) window.HHBgm?.hush?.(.18, .3);
+      window.HHStage?.fx?.(this.voiceOn ? 'jolt .35' : 'voice 1 .2');
+      SE.play('voice', this.voiceOn ? .6 : .8, ()=>window.HHBgm?.noise?.(this.voiceOn ? .22 : .34, .5));
+      if (!this.voiceOn) window.HHBgm?.play?.('stop 1.6');
       this.voiceOn = true; return;
     }
     if (!this.voiceOn) return;
-    this.voiceOn = false; window.HHStage?.fx?.('voice 0 .9'); window.HHBgm?.hush?.(1, 1.6);
+    this.voiceOn = false; window.HHStage?.fx?.('voice 0 .9');
   },
   resetDialog(){
     this.finishReveal?.();
@@ -6070,16 +6073,18 @@ OrderHandler('Choice', o=>{
    ・スキップ中は鳴らさない ・file:// でも鳴る（<audio> で再生するため） ・読めないファイルは一度だけ警告 */
 const SE = (()=>{
   const playing = new Set(), missing = new Set();
-  function play(name, vol = 1){
+  // onMissing：ファイルが見つからないときに代わりに呼ぶ（干渉の声の砂嵐など）
+  function play(name, vol = 1, onMissing){
     if (!name) return;
     if (name === 'stop' || name === 'off'){ for (const a of playing){ a.pause(); } playing.clear(); return; }
-    if (S.skip || skipHeld || missing.has(name)) return;
+    if (S.skip || skipHeld) return;
+    if (missing.has(name)){ onMissing?.(); return; }
     const v = Settings.volume('se') * (Number(vol) || 1);
     if (v <= 0) return;
     const a = new Audio(name.includes('.') ? name : `assets/se/${name}.mp3`);
     a.volume = Math.max(0, Math.min(1, v));
     a.onended = () => playing.delete(a);
-    a.onerror = () => { playing.delete(a); if (!missing.has(name)){ missing.add(name); console.warn('[HHSe] 読めませんでした', a.src); } };
+    a.onerror = () => { playing.delete(a); if (!missing.has(name)){ missing.add(name); if (!onMissing) console.warn('[HHSe] 読めませんでした', a.src); } onMissing?.(); };
     playing.add(a);
     a.play().catch(()=>playing.delete(a));
   }
