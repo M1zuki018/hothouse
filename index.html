@@ -6485,10 +6485,12 @@ function onEnd(){
       + (firstEver ? '<br>タイトルに EXTRA が開きました' : '');
     openDlg('dEnd'); $('eTitle').focus({preventScroll:true});
   };
-  e.roll ? staffRoll(!isNew).then(show) : show();
+  e.roll && STAFF_ROLL_ON ? staffRoll(!isNew).then(show) : show();
 }
 // 初めて見た結末は最後まで流す。見たことのある結末は、クリック／Enter／Esc で飛ばせる
 let staffDone = null;
+// 結末のあとにスタッフロールを流すか。いまは止めている（true に戻せば、roll のある結末で流れる。デバッグの「スタッフロールを流す」はいつでも使える）
+const STAFF_ROLL_ON = false;
 function staffRoll(skippable){
   const roll = $('staffRoll');
   const tracks = Object.values(window.HHBgm?.TRACKS || {}).map(t=>t.title);
