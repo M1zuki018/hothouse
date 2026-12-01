@@ -10,6 +10,7 @@
    ・タブが裏に回ったら止め、戻ったら続きから鳴らす
    ・場面の曲が替わるときは、前の曲を消してから少し間をあけて次を鳴らす（重ねない）
    ・暗転（#fader）の濃さに合わせて音も沈む。同じ曲が続く場面でも、暗転の間は一緒に暗くなる
+   ・干渉の声（@voice）の間は曲を遠くし、砂嵐の音を鳴らす（bgm hush 音量 秒／bgm noise 秒 音量 でも呼べる）
    ・タイトルとゲームを行き来したら、同じ曲でも頭から流し直す。ゲームの最初（@phase の前）は無音 */
 (function(){
 'use strict';
@@ -55,7 +56,8 @@ let ctx = null, master = null, duck = null, api = null, masterScale = 1;   // du
 let volume = num(localStorage.getItem(LS_VOL), .55), muted = localStorage.getItem(LS_MUTE) === '1';
 const raw = {}, decoded = new Map();          // 圧縮データは全部、展開済みは直近 3 曲だけ持つ
 let cur = null;                                // { name, bus, sources:[], nextAt, iterStart, timer }
-let want = '', override = null, lastPhase = null, lastInGame = null, hold = false;   // hold：タイトルを出るところで消したまま待つ
+let want = '', override = null, lastPhase = null, lastInGame = null, hold = false;
+let hush = 1, hushTau = .12;   // 干渉の声の間だけ曲を遠くする（1 で元の音量）   // hold：タイトルを出るところで消したまま待つ
 /* 曲の替わり方（秒）。out：前の曲を消す／gap：無音の間／in：次の曲が立ち上がる */
 const MOVE = {
   scene:  { out:1.8, gap:.5, in:2.5 },   // @phase で曲が替わる
@@ -170,11 +172,24 @@ setInterval(()=>{
   if (!duck || ctx.state !== 'running') return;
   const game = !document.getElementById('game').classList.contains('hidden');
   const f = game ? Math.min(1, Math.max(0, parseFloat(document.getElementById('fader').style.opacity) || 0)) : 0;
-  duck.gain.setTargetAtTime(1 - .65*f, ctx.currentTime, .12);
+  duck.gain.setTargetAtTime((1 - .65*f) * hush, ctx.currentTime, hushTau);
 }, 100);
 
+// 曲を遠くする：bgm hush 音量(0〜1) 秒。1 で戻す
+function setHush(v, sec){ hush = Math.max(0, Math.min(1, v)); hushTau = Math.max(.02, sec * skipK() / 3); }
+// 砂嵐の音（ざっ、という短いノイズ）。ファイルを使わずに作る
+function noise(sec = .35, vol = .5){
+  if (!ctx || ctx.state !== 'running' || muted) return;
+  const n = Math.ceil(ctx.sampleRate * sec), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++){ const k = i / n; d[i] = (Math.random()*2-1) * (k < .04 ? k/.04 : Math.pow(1-k, 1.6)) * (Math.random() < .03 ? 2.2 : 1); }
+  const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+  bp.type = 'bandpass'; bp.frequency.value = 1800 + Math.random()*1400; bp.Q.value = .7; g.gain.value = vol * .35;
+  src.buffer = buf; src.connect(bp); bp.connect(g); g.connect(master); src.start();
+}
 function runBgm(line){
-  const [a, b] = line.trim().split(/\s+/);
+  const [a, b, c] = line.trim().split(/\s+/);
+  if (a === 'hush'){ setHush(num(b, .25), num(c, .3)); return; }
+  if (a === 'noise'){ noise(num(b, .35), num(c, .5)); return; }
   apply(false);    // 同じ群の @phase を先に反映
   const f = num(b, 2), mv = { out:f, gap:.3, in:f };
   if (a === 'stop' || a === 'off'){ override = { name:'', mv }; }
@@ -186,7 +201,7 @@ function runBgm(line){
 function setVolume(v){ volume = Math.max(0, Math.min(1, v)); localStorage.setItem(LS_VOL, volume); applyVolume(); }
 // 裏に回ったら止める（ctx を止めれば、次の周回の予定もそのまま後ろにずれる）
 document.addEventListener('visibilitychange', ()=>{ if (!ctx) return; if (document.hidden) ctx.suspend(); else if (ctx.state === 'suspended') ctx.resume(); });
-const HHBgm = window.HHBgm = { TRACKS, SCENE_BGM, play:runBgm,
+const HHBgm = window.HHBgm = { TRACKS, SCENE_BGM, play:runBgm, hush:setHush, noise,
   release(){ if (override !== null){ override = null; apply(false); } },
   // タイトルを出るとき：今の曲を sec 秒で消して、ゲームの最初の @phase まで無音で待つ
   leaveTitle(sec = MOVE.enter.out){ hold = true; if (ctx && ctx.state === 'running') play('', { out:sec, gap:0, in:0 }); },   // play で上書きした曲をやめ、場面（タイトル）の曲に戻す

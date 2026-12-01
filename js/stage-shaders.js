@@ -890,7 +890,7 @@ void main(){vec2 uv=gl_FragCoord.xy*uTexel;vec2 d=uDir*uTexel;
    uK の並びは stage.js の POST_KEYS と同じ */
 const POST = `precision highp float;
 uniform sampler2D uSrc,uBloomA,uBloomB;uniform vec2 uRes,uView;uniform float uTime;
-uniform float uK[39];uniform vec3 uLift,uGain;
+uniform float uK[40];uniform vec3 uLift,uGain;
 #define EXPO uK[0]
 #define CON uK[1]
 #define SAT uK[2]
@@ -930,6 +930,7 @@ uniform float uK[39];uniform vec3 uLift,uGain;
 #define HANDFLINCH uK[36]
 #define SHUT uK[37]
 #define HANDY uK[38]
+#define VOICE uK[39]
 #define TAU 6.2831853
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n*17.31+3.7));}
@@ -1033,13 +1034,16 @@ void main(){
   if(TOUCH>0.){vec2 tp=vec2(TOUCHX,TOUCHY);float d=length(p-tp);float R=TOUCH*1100.;
    float w=exp(-pow((d-R)/38.,2.))*(1.-TOUCH);vec2 n=(p-tp)/max(d,1.);du+=vec2(n.x,-n.y)*w*.012;}
   du*=1.;
+  // 干渉の声：横に裂けるずれ（帯の高さと位置はコマごとに変わる）
+  if(VOICE>0.){float tq=floor(t*13.);float bh=14.+70.*h21(vec2(tq,1.));float row=floor(p.y/bh);float r=h21(vec2(row,tq+3.));
+   du.x+=step(.84,r)*(r-.92)*.09*VOICE;du.x+=(vn(vec2(p.y*.05,t*30.))-.5)*.0025*VOICE;}
   vec2 cc=uv-.5;du-=cc*PULSE*.012;
   if(SHATTER>0.){vec2 q=p-vec2(960.,560.);float a=atan(q.y,q.x);float id=floor(a/TAU*13.+vn(vec2(length(q)*.01,0.))*.6);
    float ring=floor(length(q)/180.);du+=(h22(vec2(id,ring))-.5)*.012*smoothstep(0.,.2,SHATTER)*(1.-SHATTER)*step(length(q),SHATTER*1400.);}
  }
  vec2 u=uv+du;
  float ca=(CA+COLD*.35+PULSE*.8+JOLT*2.)*(.0015+.006*dot(uv-.5,uv-.5));
- vec2 cd=(uv-.5)*ca;
+ vec2 cd=(uv-.5)*ca+vec2(VOICE*MOTION*(.003+.004*vn(vec2(t*9.,4.))),0.);
  vec3 col=vec3(src(u+cd).r,src(u).g,src(u-cd).b);
  // やわらかいぼかし（回想・夢・目覚め）
  float blur=SOFT*.6+WAKEBLUR+FLASHBACK*.35+JOLT*.5;
@@ -1098,10 +1102,16 @@ void main(){
   vec2 d=p-vec2(960.,-300.);d.y*=1.45;float rr=length(d);float aa=atan(d.y,d.x);
   float rib=exp(-pow(abs(fract(aa/TAU*24.)-.5)*TAU/24.*rr/1.3,2.)*.5);
   col+=vec3(.86,.68,.33)*rib*.06*OBSERVE;}
+ // 干渉の声：沈む・色が抜ける・走査線と砂嵐・ときどき点滅
+ if(VOICE>0.){float lv=dot(col,vec3(.3,.59,.11));col=mix(col,vec3(lv)*vec3(.86,.9,1.05),VOICE*.55);
+  col*=1.-VOICE*.35;
+  col*=1.-VOICE*.18*(.5+.5*sin(p.y*1.6+t*40.*MOTION));
+  col+=(h21(fc*.71+fract(t*17.)*53.)-.5)*VOICE*.2;
+  col*=1.-VOICE*.55*MOTION*step(.82,h21(vec2(floor(t*16.),9.)));}
  // 白く飛ぶ
  col=mix(col,vec3(1.,.97,.93),clamp(WHITE,0.,1.)*.8);
  // ビネット・鼓動
- vec2 v=uv-.5;float vg=dot(v,v);col*=1.-vg*(VIG+PULSE*1.6+DIM*.4);
+ vec2 v=uv-.5;float vg=dot(v,v);col*=1.-vg*(VIG+PULSE*1.6+DIM*.4+VOICE*2.4);
  // まぶた（目覚め）
  // まぶた（目覚め・目をつぶる）
  float op=min(WAKE,1.-SHUT);
