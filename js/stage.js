@@ -14,11 +14,11 @@ const Stage = window.HHStage = { active:false, missing:[] };
 // 仕上げシェーダーの uK[] と同じ並び
 const POST_KEYS = ['exposure','contrast','sat','temp','bloom','grain','ca','vignette','haze','ripple','flashback','observe',
   'snow','embers','dust','motes','leaves','soft','unravel','unravelX','flower','flowerA','shatter','wake','wakeBlur','white',
-  'pulse','jolt','touch','touchX','touchY','dim','cold','motion','hand','handGap','handFlinch','shut','handY','voice'];
+  'pulse','jolt','touch','touchX','touchY','dim','cold','motion','hand','handGap','handFlinch','shut','handY','voice','far'];
 // 既定値。場面の見た目（LOOKS）はここからの差分だけ書く
 const BASE = { exposure:1, contrast:1, sat:1, temp:0, bloom:.6, bloomTh:.7, grain:.18, ca:0, vignette:.35, haze:0, ripple:0,
   flashback:0, observe:0, snow:0, embers:0, dust:0, motes:0, leaves:0, soft:0, unravel:0, unravelX:960, dim:0, cold:0, warm:0, desat:0,
-  hand:0, handGap:0, shut:0, handY:0, voice:0,
+  hand:0, handGap:0, shut:0, handY:0, voice:0, far:0,
   bgx:1, bgy:0, rimA:.55, lift:[0,0,0], gain:[1,1,1], rimC:[.86,.68,.33], amb:[1,1,1], rimD:[-.6,-.8] };
 // 場面ごとの見た目。背景キーで引く
 const LOOKS = {
@@ -138,6 +138,8 @@ function runFx(line){
     case 'wake':    addEvent('wake', num(a[0], 3)); return;
     // 干渉の声：暗く沈み、走査線のノイズと横ずれ、ときどき点滅する。0 で戻す（@voice の行で自動的に出入りする）
     case 'voice':   set('voice', num(a[0], 1), num(a[1], .25)); return;
+    // 視界が遠のく：景色が奥へ引き、まわりから暗く狭まって、外側ほどぼける。0 で戻す
+    case 'far':     set('far', num(a[0], .5), num(a[1], 1)); return;
     case 'pulse':   addEvent('pulse', .9, [num(a[0],1)]); return;
     case 'jolt':    addEvent('jolt', .7, [num(a[0],1)]); return;
     case 'flinch':  addEvent('flinch', num(a[1], 1.1), [num(a[0],1)]); return;
@@ -395,7 +397,7 @@ function registerDebug(D){
   D.inputAction(C, 'fx を実行', v=>v.split(';').forEach(s=>runFx(s.replace(/^\s*fx\s+/, ''))), {placeholder:'例：snow 1 2 ／ flower 1 4 ／ wake 3', order:3});
   D.group(C, 'ためし撃ち', {order:10});
   const tries = [['目覚め','wake 3'],['鼓動','pulse'],['干渉の波紋','touch 960 560'],['光の花','flower 1 4'],['つぼみ（咲かない）','flower .35 3'],
-    ['割れる','shatter 1.4'],['白く飛ぶ','whiteout 1 2.4'],['ほどける（左）','unravel Left 1 1'],['回想','flashback 1 1'],['干渉の声','voice 1 .25'],['声が消える','voice 0 .8'],['冷える','cold 1 .6'],['目を隠す手','hand 1 .3; handGap .15 0'],['指のすきまが開く','handGap 1 1.6'],['手がびくっとする','flinch'],['手をどける','hand 0 .7'],['目をつぶる','shut 1 .45'],['目を開ける','shut 0 1.4'],
+    ['割れる','shatter 1.4'],['白く飛ぶ','whiteout 1 2.4'],['ほどける（左）','unravel Left 1 1'],['回想','flashback 1 1'],['干渉の声','voice 1 .25'],['声が消える','voice 0 .8'],['視界が遠のく','far .6 1'],['視界が戻る','far 0 1'],['冷える','cold 1 .6'],['目を隠す手','hand 1 .3; handGap .15 0'],['指のすきまが開く','handGap 1 1.6'],['手がびくっとする','flinch'],['手をどける','hand 0 .7'],['目をつぶる','shut 1 .45'],['目を開ける','shut 0 1.4'],
     ['雪','snow 1 1'],['火の粉','embers 1 1'],['彗星（展望台）','comet 7'],['火が走る（夜の廊下）','firerush 1.8'],['元に戻す','reset']];
   tries.forEach(([l, c], i)=>D.button(C, l, ()=>{ D.close(); runFx(c); }, {buttonText:'見る', order:11+i, note:'fx '+c}));
   D.view(C, '置けなかった演出', ()=>Stage.missing.length ? Stage.missing.join('\n') : 'なし（すべての演出が原稿の行に付いています）', {order:40});

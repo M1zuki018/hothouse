@@ -890,7 +890,7 @@ void main(){vec2 uv=gl_FragCoord.xy*uTexel;vec2 d=uDir*uTexel;
    uK の並びは stage.js の POST_KEYS と同じ */
 const POST = `precision highp float;
 uniform sampler2D uSrc,uBloomA,uBloomB;uniform vec2 uRes,uView;uniform float uTime;
-uniform float uK[40];uniform vec3 uLift,uGain;
+uniform float uK[41];uniform vec3 uLift,uGain;
 #define EXPO uK[0]
 #define CON uK[1]
 #define SAT uK[2]
@@ -931,6 +931,7 @@ uniform float uK[40];uniform vec3 uLift,uGain;
 #define SHUT uK[37]
 #define HANDY uK[38]
 #define VOICE uK[39]
+#define FAR uK[40]
 #define TAU 6.2831853
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n*17.31+3.7));}
@@ -1042,6 +1043,8 @@ void main(){
    float ring=floor(length(q)/180.);du+=(h22(vec2(id,ring))-.5)*.012*smoothstep(0.,.2,SHATTER)*(1.-SHATTER)*step(length(q),SHATTER*1400.);}
  }
  vec2 u=uv+du;
+ // 視界が遠のく：景色を奥へ引く（拡大の逆）。息に合わせてわずかに寄せ引きする
+ if(FAR>0.){float br=MOTION*sin(t*1.7)*.012*FAR;u=.5+(u-.5)*(1.+FAR*.22+br);}
  float ca=(CA+COLD*.35+PULSE*.8+JOLT*2.)*(.0015+.006*dot(uv-.5,uv-.5));
  vec2 cd=(uv-.5)*ca+vec2(VOICE*MOTION*(.003+.004*vn(vec2(t*9.,4.))),0.);
  vec3 col=vec3(src(u+cd).r,src(u).g,src(u-cd).b);
@@ -1050,6 +1053,11 @@ void main(){
  if(blur>.01){vec3 acc=vec3(0.);float rad=blur*9./uRes.x;
   for(int i=0;i<8;i++){float a=float(i)*.785+.3;acc+=src(u+vec2(cos(a),sin(a))*rad*vec2(1.,1.7778));}
   col=mix(col,acc/8.,clamp(blur*1.2,0.,1.));}
+ // 視界が遠のく：外側ほどぼかす
+ vec2 fq=(uv-.5)*vec2(1.7778,1.);float fr=length(fq);
+ if(FAR>0.){float fb=FAR*smoothstep(.15,.75,fr);vec3 acc=vec3(0.);float rad=fb*16./uRes.x;
+  for(int i=0;i<8;i++){float a=float(i)*.785+.1;acc+=src(u+vec2(cos(a),sin(a))*rad*vec2(1.,1.7778));}
+  col=mix(col,acc/8.,clamp(fb*1.4,0.,1.));}
  // ブルーム
  vec3 bl=texture2D(uBloomA,u).rgb*.75+texture2D(uBloomB,u).rgb*1.;
  col+=bl*(BLOOM*.9+WHITE*2.+FLOWERA*FLOWER*.5);
@@ -1112,6 +1120,8 @@ void main(){
  col=mix(col,vec3(1.,.97,.93),clamp(WHITE,0.,1.)*.8);
  // ビネット・鼓動
  vec2 v=uv-.5;float vg=dot(v,v);col*=1.-vg*(VIG+PULSE*1.6+DIM*.4+VOICE*2.4);
+ // 視界が狭まる：まわりから暗く閉じる（FAR が 1 で中心だけ残る）
+ if(FAR>0.){float R=mix(1.15,.28,FAR)+MOTION*sin(t*1.7)*.015*FAR;col*=smoothstep(R,R-.35-.2*(1.-FAR),fr);col*=1.-FAR*.25;}
  // まぶた（目覚め）
  // まぶた（目覚め・目をつぶる）
  float op=min(WAKE,1.-SHUT);

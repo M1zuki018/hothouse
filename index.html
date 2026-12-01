@@ -5868,19 +5868,20 @@ const view = {
       };
     });
   },
-  /* 干渉の声の出入り。入るたびに砂嵐の音と画面のずれ、出るときに画面を戻す
-     ・曲は最初の声で消える（bgm stop）。次の @phase で場面の曲に戻る
-     ・砂嵐の音は assets/se/voice.mp3。ファイルがなければ js/bgm.js で作った音を鳴らす */
+  /* 干渉の声の出入り。入るたびに画面のずれと砂嵐のふくらみ、出るときに画面を戻す
+     ・最初の声で曲が消え（bgm stop）、砂嵐（bgm hiss）が鳴りはじめる。声の行では大きく、その後は小さく鳴り続ける
+     ・曲も砂嵐も次の @phase で戻る／消える。assets/se/voice.mp3 があれば、声のたびに重ねて鳴らす */
   voiceOn:false,
   voice(on){
     if (on){
       window.HHStage?.fx?.(this.voiceOn ? 'jolt .35' : 'voice 1 .2');
-      SE.play('voice', this.voiceOn ? .6 : .8, ()=>window.HHBgm?.noise?.(this.voiceOn ? .22 : .34, .5));
+      SE.play('voice', this.voiceOn ? .6 : .8, ()=>{});
+      window.HHBgm?.hiss?.(1, this.voiceOn ? .15 : .6);
       if (!this.voiceOn) window.HHBgm?.play?.('stop 1.6');
       this.voiceOn = true; return;
     }
     if (!this.voiceOn) return;
-    this.voiceOn = false; window.HHStage?.fx?.('voice 0 .9');
+    this.voiceOn = false; window.HHStage?.fx?.('voice 0 .9'); window.HHBgm?.hiss?.(.35, 1.4);
   },
   resetDialog(){
     this.finishReveal?.();
