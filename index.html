@@ -129,7 +129,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #dialog .tx .ch{display:inline;animation:chIn .62s cubic-bezier(.25,.7,.25,1) both;animation-delay:var(--d)}
 @keyframes chIn{0%{opacity:0;filter:blur(7px);color:#f6e2ad;text-shadow:0 0 22px rgba(217,174,85,.9),0 2px 12px #000}55%{opacity:1;filter:blur(0);color:#fbf1d8}100%{opacity:1;filter:none}}
 #dialog .tx.done .ch{animation:none}
-#dialog .nm:empty,.monologue .nm{display:none}
+#dialog .nm:empty,.monologue .nm,#dialog.voice .nm{display:none}
+/* 干渉の声：画面のまん中に、冷たい色で、にじんでずれながら出る */
+#dialog.voice{z-index:3}
+#dialog.voice::before{inset:0;background:radial-gradient(ellipse at center,rgba(4,5,10,.5),rgba(2,2,6,.72) 80%)}
+#dialog.voice .caption{top:50%;bottom:auto;translate:-50% -50%;width:1080px;text-align:center}
+#dialog.voice .tx{color:#dde5ff;letter-spacing:.14em;text-align:center;animation:vShake 2.4s steps(1) infinite}
+#dialog.voice .tx .ch{animation-name:vIn}
+@keyframes vIn{0%{opacity:0;filter:blur(6px);text-shadow:-6px 0 rgba(255,60,90,.8),6px 0 rgba(80,160,255,.8)}40%{opacity:1;filter:blur(1px);text-shadow:-3px 0 rgba(255,60,90,.6),3px 0 rgba(80,160,255,.6)}100%{opacity:1;filter:none;text-shadow:-1.5px 0 rgba(255,60,90,.45),1.5px 0 rgba(80,160,255,.45),0 2px 12px #000}}
+#dialog.voice .tx.done .ch{text-shadow:-1.5px 0 rgba(255,60,90,.45),1.5px 0 rgba(80,160,255,.45),0 2px 12px #000}
+@keyframes vShake{0%,100%{translate:0 0;opacity:1}23%{translate:-4px 0}24%{translate:3px 1px;opacity:.55}25%{translate:0 0;opacity:1}61%{translate:5px 0}62%{translate:-2px 0;opacity:.7}63%{translate:0 0;opacity:1}}
+@media (prefers-reduced-motion: reduce){#dialog.voice .tx{animation:none}}
 #dialog .tx{min-height:1.65em;font-size:42px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:pretty}
 #dialog.still .tx{font-size:36px}
 #dialog .tx.long{text-align:left}
@@ -485,7 +495,7 @@ const J = 'Join';
    @in 名前 位置 秒 表情（表情は省略可：Default / Live など）
    @meteor 秒  @flash 秒  @shake  @wait 秒  @phase 大|小  @head 場面|題|説明
    @cmd 命令（GameCommand をそのまま渡す。例：@cmd param love_j 10; param mourn 6）
-   @cg 名前 秒 / @cg off 秒  @shower 強さ 秒  @sparkle 強さ 秒  @monologue 本文  @se 名前 [音量] / @se stop
+   @cg 名前 秒 / @cg off 秒  @shower 強さ 秒  @sparkle 強さ 秒  @monologue 本文  @voice 本文  @se 名前 [音量] / @se stop
    ＞ラベル（連続行で複数）。直後の ｜行 はその選択肢だけの分岐、分岐後は次の行に合流
    ＞「台詞」のようにラベルを「」で囲むと、選んだあと主人公の台詞として表示
    「台詞」だけの行（または ジョナス：台詞）は、選択肢1つの選択になる。主人公のセリフはすべてプレイヤーが選んで言う
@@ -551,6 +561,8 @@ function fromScript(src, id){
       else if (c==='know')    add(join,'GameCommand',0,'know '+a[0]+' '+(a[1]||''));
       else if (c==='cmd')     add(join,'GameCommand',0,a.join(' '));
       else if (c==='monologue') add(join,'Descriptive',0,a.join(' '),'','','monologue');
+      // 干渉の声：死者の声が生きている側に届くところ。画面が沈んでノイズが走り、曲が遠くなる。次の行で元に戻る
+      else if (c==='voice')   add(join,'Descriptive',0,a.join(' '),'','','voice');
       else if (c==='head')    head = a.join(' ');
       else if (c==='cg')      add(join,'ShowCG',0,'','',a[0],'Center',a[1]!==undefined?+a[1]:1);
       else if (c==='shower')  add(join,'Effect',0,'Shower:'+a[0],'','','Center',a[1]!==undefined?+a[1]:1.5);
@@ -772,13 +784,27 @@ const PROLOGUE = `
 ルネ：テオ、あぶない。
 テオ：平気。
 そのとき、耳のすぐそばで、声がした。
-？？？＝カリル：――こっちだよ。
+@voice ――こっちだよ。
 振り返った。誰もいない。
-？？？＝カリル：こっちだよ。ほら、ここならよく見える。
+＞「だれ？」
+｜ルネ：{player}？　だれと話してるの？
+｜ルネには、聞こえていないみたいだった。
+＞ルネとテオを見る
+｜テオは望遠鏡をのぞいたまま。ルネは空を見上げたまま。
+｜二人とも、何も聞こえていないみたいだった。
+@voice こっちだよ。ほら、ここならよく見える。
 知らない男の人の声だった。優しくて、急いでいた。
+@voice ……テオの星が。
+テオの星。
+テオがあんなに身を乗り出して探している星が、そっちなら見える。
 @head 展望台|誘導|声がする
 ＞声のほうへ行く
-考えるより先に、足が動いていた。
+｜考えるより先に、足が動いていた。
+｜テオ：{player}？　どこ行くの。
+＞「テオ、こっち。よく見えるって」
+｜テオ：え、ほんと？
+｜返事を聞く前に、足が動いていた。
+｜テオが、望遠鏡を下ろしてついてきた。
 床が、鳴った。
 +@shake
 +@flash .5
@@ -2989,13 +3015,13 @@ const PROLOGUE = `
 テオ：父さんの星、どれだろう。
 その声が、聞こえた。
 耳のすぐそばで。
-？？？＝カリル：――こっちだよ。
+@voice ――こっちだよ。
 知ってる声だった。
 あの夜は、知らない男の人の声だと思った。
 でも、今は知ってる。
 研究室で、毎日聞いてる声。
 おかえり、どうだった、って言う声。
-？？？＝カリル：こっちだよ。ほら、ここならよく見える。
+@voice こっちだよ。ほら、ここならよく見える。
 ＞声のほうへ行かない
 ＞耳をふさぐ
 ｜両手で、耳をふさいだ。
@@ -5803,6 +5829,8 @@ const view = {
     d.classList.remove('ready');
     d.classList.toggle('still', !!R.cg);
     d.classList.toggle('monologue', !R.cg && mode === 'monologue');
+    d.classList.toggle('voice', mode === 'voice');
+    this.voice(mode === 'voice' && !!text);
     const nm = d.querySelector('.nm');
     nm.textContent = name;
     nm.style.color = color;
@@ -5840,11 +5868,27 @@ const view = {
       };
     });
   },
+  /* 干渉の声の出入り。入るたびに画面のずれと砂嵐のふくらみ、出るときに画面を戻す
+     ・最初の声で曲が消え（bgm stop）、砂嵐（bgm hiss）が鳴りはじめる。声の行では大きく、その後は小さく鳴り続ける
+     ・曲も砂嵐も次の @phase で戻る／消える。assets/se/voice.mp3 があれば、声のたびに重ねて鳴らす */
+  voiceOn:false,
+  voice(on){
+    if (on){
+      window.HHStage?.fx?.(this.voiceOn ? 'jolt .35' : 'voice 1 .2');
+      SE.play('voice', this.voiceOn ? .6 : .8, ()=>{});
+      window.HHBgm?.hiss?.(1, this.voiceOn ? .15 : .6);
+      if (!this.voiceOn) window.HHBgm?.play?.('stop 1.6');
+      this.voiceOn = true; return;
+    }
+    if (!this.voiceOn) return;
+    this.voiceOn = false; window.HHStage?.fx?.('voice 0 .9'); window.HHBgm?.hiss?.(.35, 1.4);
+  },
   resetDialog(){
     this.finishReveal?.();
     const d = $('dialog');
     this.show(d, false);
-    d.classList.remove('still','monologue','ready');
+    d.classList.remove('still','monologue','voice','ready');
+    this.voice(false);
     this.lastName = null;
     d.querySelector('.tx').textContent = '';
     d.querySelector('.nm').textContent = '';
@@ -5860,7 +5904,8 @@ const view = {
     d.classList.remove('ready');
     // いったん瞬時に消してから中央に入れ替え、ゆっくり出す（古い位置の文が一瞬映らないように）
     d.style.transition = 'none'; this.show(d, false); void d.offsetWidth; d.style.transition = '';
-    d.classList.remove('still','monologue');
+    d.classList.remove('still','monologue','voice');
+    this.voice(false);
     nm.classList.remove('enter');
     if (hasHead){
       nm.textContent = [head[0],head[1]].filter(Boolean).join('　'); nm.style.color = '#d9ae55';
@@ -5947,7 +5992,9 @@ OrderHandler('Talk', o=>{
   R.chars.forEach((c,i)=>c.sp = (k<0 || i===k) ? 1 : .5);
   return view.setDialog(fill(o.override_display_name || (ch?ch.n:S.player)), ch?hex(ch.c):'#d9ae55', fill(o.dialog_text));
 });
-OrderHandler('Descriptive', o=>{ R.chars.forEach(c=>c.sp=1); return view.setDialog('', '', fill(o.dialog_text), o.position); });
+OrderHandler('Descriptive', o=>{ R.chars.forEach(c=>c.sp=1);
+  if (o.position === 'voice') return view.setDialog('？？？', '#9fb0d8', fill(o.dialog_text), 'voice');   // 名前は出さない（ログにだけ残る）
+  return view.setDialog('', '', fill(o.dialog_text), o.position); });
 OrderHandler('CharacterEntry', o=>{
   People.meetId(o.speaker_id);
   const ch = CHARS[o.speaker_id]; const c = R.chars[POS[o.position] ?? 1];
@@ -6027,16 +6074,18 @@ OrderHandler('Choice', o=>{
    ・スキップ中は鳴らさない ・file:// でも鳴る（<audio> で再生するため） ・読めないファイルは一度だけ警告 */
 const SE = (()=>{
   const playing = new Set(), missing = new Set();
-  function play(name, vol = 1){
+  // onMissing：ファイルが見つからないときに代わりに呼ぶ（干渉の声の砂嵐など）
+  function play(name, vol = 1, onMissing){
     if (!name) return;
     if (name === 'stop' || name === 'off'){ for (const a of playing){ a.pause(); } playing.clear(); return; }
-    if (S.skip || skipHeld || missing.has(name)) return;
+    if (S.skip || skipHeld) return;
+    if (missing.has(name)){ onMissing?.(); return; }
     const v = Settings.volume('se') * (Number(vol) || 1);
     if (v <= 0) return;
     const a = new Audio(name.includes('.') ? name : `assets/se/${name}.mp3`);
     a.volume = Math.max(0, Math.min(1, v));
     a.onended = () => playing.delete(a);
-    a.onerror = () => { playing.delete(a); if (!missing.has(name)){ missing.add(name); console.warn('[HHSe] 読めませんでした', a.src); } };
+    a.onerror = () => { playing.delete(a); if (!missing.has(name)){ missing.add(name); if (!onMissing) console.warn('[HHSe] 読めませんでした', a.src); } onMissing?.(); };
     playing.add(a);
     a.play().catch(()=>playing.delete(a));
   }

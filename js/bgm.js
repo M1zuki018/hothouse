@@ -10,6 +10,7 @@
    ・タブが裏に回ったら止め、戻ったら続きから鳴らす
    ・場面の曲が替わるときは、前の曲を消してから少し間をあけて次を鳴らす（重ねない）
    ・暗転（#fader）の濃さに合わせて音も沈む。同じ曲が続く場面でも、暗転の間は一緒に暗くなる
+   ・干渉の声（@voice）の最初の一言で曲を消し、砂嵐（bgm hiss）を鳴らしはじめる。曲も砂嵐も次の @phase で戻る／消える
    ・タイトルとゲームを行き来したら、同じ曲でも頭から流し直す。ゲームの最初（@phase の前）は無音 */
 (function(){
 'use strict';
@@ -155,6 +156,7 @@ function apply(force){
   if (ph !== lastPhase || inGame !== lastInGame){
     const fromNothing = lastInGame === null;
     lastPhase = ph; lastInGame = inGame; override = null;
+    hiss(0, .8);   // 砂嵐は場面が変わったら消す
     if (inGame) hold = false;
     if (!inGame) want = TITLE_BGM;
     else if (ph in SCENE_BGM) want = SCENE_BGM[ph];
@@ -173,8 +175,42 @@ setInterval(()=>{
   duck.gain.setTargetAtTime(1 - .65*f, ctx.currentTime, .12);
 }, 100);
 
+// 砂嵐の音（ざっ、という短いノイズ）。ファイルを使わずに作る。assets/se/voice.mp3 がないときの代わり
+function noise(sec = .35, vol = .5){
+  if (!ctx || ctx.state !== 'running' || muted) return;
+  const n = Math.ceil(ctx.sampleRate * sec), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++){ const k = i / n; d[i] = (Math.random()*2-1) * (k < .04 ? k/.04 : Math.pow(1-k, 1.6)) * (Math.random() < .03 ? 2.2 : 1); }
+  const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+  bp.type = 'bandpass'; bp.frequency.value = 1800 + Math.random()*1400; bp.Q.value = .7; g.gain.value = vol * .35;
+  src.buffer = buf; src.connect(bp); bp.connect(g); g.connect(master); src.start();
+}
+/* 砂嵐の床（サーっと鳴り続けるノイズ）。bgm hiss 大きさ(0〜1) 秒。0 で消える。場面が変わると自動で消える
+   ・ゆっくり波打ち、ときどきぷつっと鳴る。干渉の声の行では 1、その後は小さく鳴り続ける */
+let hissBus = null, hissSrc = null, hissOff = 0;
+function hiss(level = .5, sec = 1){
+  if (!ctx || ctx.state !== 'running'){ return; }
+  const t = ctx.currentTime, tau = Math.max(.02, sec * skipK() / 3);
+  if (level <= 0){ if (!hissBus) return; hissBus.gain.setTargetAtTime(0, t, tau); clearTimeout(hissOff);
+    const src = hissSrc, bus = hissBus; hissOff = setTimeout(()=>{ try { src.stop(); } catch(e){} bus.disconnect(); if (hissBus === bus){ hissBus = hissSrc = null; } }, (tau*6 + .1)*1000); return; }
+  clearTimeout(hissOff);
+  if (!hissBus){
+    const n = ctx.sampleRate * 4, buf = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++){ const d = buf.getChannelData(ch); let w = 0;
+      for (let i = 0; i < n; i++){ const k = i / n;
+        const swell = .75 + .25*Math.sin(k*Math.PI*2*3 + ch) * Math.sin(k*Math.PI*2*.5);   // ゆっくり波打つ（4 秒でつながる）
+        w = w*.55 + (Math.random()*2-1)*.45; d[i] = w * swell;
+        if (Math.random() < .00012){ const len = 60 + (Math.random()*240|0); for (let j = 0; j < len && i+j < n; j++) d[i+j] = (Math.random()*2-1) * (1 - j/len) * 1.6; i += len; } } }   // ぷつっ
+    hissSrc = ctx.createBufferSource(); hissSrc.buffer = buf; hissSrc.loop = true;
+    const hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 350; lp.type = 'lowpass'; lp.frequency.value = 7000;
+    hissBus = ctx.createGain(); hissBus.gain.value = 0;
+    hissSrc.connect(hp); hp.connect(lp); lp.connect(hissBus); hissBus.connect(master); hissSrc.start();
+  }
+  hissBus.gain.setTargetAtTime(Math.min(1, level) * .09, t, tau);
+}
 function runBgm(line){
-  const [a, b] = line.trim().split(/\s+/);
+  const [a, b, c] = line.trim().split(/\s+/);
+  if (a === 'hiss'){ hiss(num(b, .5), num(c, 1)); return; }
+  if (a === 'noise'){ noise(num(b, .35), num(c, .5)); return; }
   apply(false);    // 同じ群の @phase を先に反映
   const f = num(b, 2), mv = { out:f, gap:.3, in:f };
   if (a === 'stop' || a === 'off'){ override = { name:'', mv }; }
@@ -186,7 +222,7 @@ function runBgm(line){
 function setVolume(v){ volume = Math.max(0, Math.min(1, v)); localStorage.setItem(LS_VOL, volume); applyVolume(); }
 // 裏に回ったら止める（ctx を止めれば、次の周回の予定もそのまま後ろにずれる）
 document.addEventListener('visibilitychange', ()=>{ if (!ctx) return; if (document.hidden) ctx.suspend(); else if (ctx.state === 'suspended') ctx.resume(); });
-const HHBgm = window.HHBgm = { TRACKS, SCENE_BGM, play:runBgm,
+const HHBgm = window.HHBgm = { TRACKS, SCENE_BGM, play:runBgm, noise, hiss,
   release(){ if (override !== null){ override = null; apply(false); } },
   // タイトルを出るとき：今の曲を sec 秒で消して、ゲームの最初の @phase まで無音で待つ
   leaveTitle(sec = MOVE.enter.out){ hold = true; if (ctx && ctx.state === 'running') play('', { out:sec, gap:0, in:0 }); },   // play で上書きした曲をやめ、場面（タイトル）の曲に戻す
