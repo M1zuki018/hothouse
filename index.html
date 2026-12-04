@@ -42,7 +42,9 @@ body{font:16px/1.55 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;c
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 /* title */
-#title .logo{position:absolute;left:0;right:0;top:590px;text-align:center;font:600 132px/1 "Cormorant Garamond",serif;letter-spacing:.32em;padding-left:.32em;background:linear-gradient(180deg,#f6e2ad,#b8892f 70%,#7a5a1d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:grid;justify-items:center}
+.logo img{display:block;width:var(--logo-width);height:var(--logo-height);object-fit:contain}
+#title .logo{position:absolute;inset:567px 0 auto;--logo-width:1080px;--logo-height:168px}
 #title .menu{position:absolute;left:760px;top:790px;width:400px;display:grid;gap:14px}
 #title .menu .gbtn{height:68px}
 .gbtn{position:relative;height:76px;border-radius:38px;font-size:28px;letter-spacing:.2em;color:var(--ink)}
@@ -318,7 +320,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 /* 結末：スタッフロール */
 #staff{z-index:4;background:linear-gradient(rgba(4,4,7,.92),rgba(4,4,7,.82) 40%,rgba(4,4,7,.92))}
 #staffRoll{position:absolute;left:0;right:0;top:100%;text-align:center;will-change:transform}
-#staffRoll .logo{font:600 92px/1 "Cormorant Garamond",serif;letter-spacing:.32em;padding-left:.32em;margin-bottom:220px;background:linear-gradient(180deg,#f6e2ad,#b8892f 70%,#7a5a1d);-webkit-background-clip:text;background-clip:text;color:transparent}
+#staffRoll .logo{--logo-width:750px;--logo-height:117px;margin-bottom:220px}
 #staffRoll .role{margin-bottom:96px}
 #staffRoll .role h4{margin:0 0 18px;font-size:22px;font-weight:600;letter-spacing:.4em;color:var(--gold)}
 #staffRoll .role p{margin:0;font-size:32px;line-height:1.8;letter-spacing:.14em}
@@ -383,7 +385,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 
   <div id="title" class="layer">
     <div id="shelf" class="hidden" aria-hidden="true"></div>
-    <div class="logo">HOTHOUSE</div>
+    <div class="logo"><img src="assets/logo_hothouse.webp" alt="HOTHOUSE"></div>
     <div class="menu">
       <button class="gbtn glass" id="bStart">はじめから</button>
       <button class="gbtn glass" id="bLoad">つづきから</button>
@@ -6589,10 +6591,10 @@ const STAFF_ROLL_ON = false;
 function staffRoll(skippable){
   const roll = $('staffRoll');
   const tracks = Object.values(window.HHBgm?.TRACKS || {}).map(t=>t.title);
-  roll.innerHTML = '<div class="logo">HOTHOUSE</div>'
-    + STAFF.map(([role, names])=>`<div class="role"><h4>${esc(role)}</h4>${names.map(n=>`<p>${esc(n)}</p>`).join('')}</div>`).join('')
+  roll.innerHTML = STAFF.map(([role, names])=>`<div class="role"><h4>${esc(role)}</h4>${names.map(n=>`<p>${esc(n)}</p>`).join('')}</div>`).join('')
     + (tracks.length ? `<div class="role"><h4>使用曲</h4>${tracks.map(n=>`<p>${esc(n)}</p>`).join('')}</div>` : '')
     + '<div class="end">Thank you for playing</div>';
+  roll.prepend($('title').querySelector('.logo').cloneNode(true));
   $('staffSkip').textContent = skippable ? 'クリックで飛ばす' : '';
   setHud(false); openDlg('staff');
   const dist = 1080 + roll.offsetHeight - 540 + roll.lastElementChild.offsetHeight / 2;   // 最後の一行が画面の中央で止まる
